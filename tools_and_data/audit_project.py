@@ -449,6 +449,93 @@ def audit_v09_release() -> bool:
     return True
 
 
+def audit_v10_artifacts() -> bool:
+    print("Auditing v1.0.0 breakthrough artifacts...")
+    ok = True
+
+    build_log = RES_DIR / "lake_v10_build.log"
+    if not build_log.exists() or build_log.stat().st_size == 0:
+        print("  FAIL: lake_v10_build.log missing or empty")
+        ok = False
+    else:
+        btxt = build_log.read_text(encoding="utf-8", errors="ignore")
+        if "Build completed successfully" not in btxt:
+            print("  FAIL: lake_v10_build.log missing 'Build completed successfully'")
+            ok = False
+        else:
+            print("  OK: lake_v10_build.log")
+
+    ax_log = RES_DIR / "axioms_v10_audit.log"
+    if not ax_log.exists():
+        print("  FAIL: axioms_v10_audit.log missing")
+        ok = False
+    else:
+        atxt = ax_log.read_text(encoding="utf-8")
+        thm_lines = [
+            ln for ln in atxt.splitlines()
+            if "depends on axioms:" in ln or "does not depend on any axioms" in ln
+        ]
+        if len(thm_lines) != 105 or "sorryAx" in atxt or "Lean.ofReduceBool" in atxt:
+            print(
+                f"  FAIL: axioms_v10_audit.log count={len(thm_lines)}, "
+                f"sorryAx={'sorryAx' in atxt}, ofReduceBool={'Lean.ofReduceBool' in atxt}"
+            )
+            ok = False
+        else:
+            print(f"  OK: axioms_v10_audit.log ({len(thm_lines)} theorems, 0 sorryAx, 0 ofReduceBool)")
+
+    mut10_file = RES_DIR / "v10_mutation_report.json"
+    if not mut10_file.exists():
+        print("  FAIL: v10_mutation_report.json missing")
+        ok = False
+    else:
+        m10 = json.loads(mut10_file.read_text(encoding="utf-8"))
+        if not (
+            m10.get("mutation_score_pct") == 100.0
+            and m10.get("killed_count") == 21
+            and m10.get("total_mutations") == 21
+            and m10.get("all_source_hashes_restored") is True
+        ):
+            print(f"  FAIL: v10_mutation_report.json -> {m10.get('killed_count')}/{m10.get('total_mutations')}")
+            ok = False
+        else:
+            print("  OK: v10_mutation_report.json (21/21 killed = 100.0%, hashes restored)")
+
+    reg89_file = RES_DIR / "v10_89_regions_report.json"
+    if not reg89_file.exists():
+        print("  FAIL: v10_89_regions_report.json missing")
+        ok = False
+    else:
+        r89 = json.loads(reg89_file.read_text(encoding="utf-8"))
+        if not (
+            r89.get("regions_count") == 89
+            and r89.get("all_have_poverty_trap") is True
+            and r89.get("all_joint_reform_monotone") is True
+        ):
+            print(f"  FAIL: v10_89_regions_report.json summary mismatch: {list(r89.keys())}")
+            ok = False
+        else:
+            print("  OK: v10_89_regions_report.json (89/89 federal subjects, all monotone)")
+
+    docs_index = BASE / "docs" / "index.html"
+    pages_yml = BASE / ".github" / "workflows" / "pages.yml"
+    if not docs_index.exists() or docs_index.stat().st_size == 0 or not pages_yml.exists():
+        print("  FAIL: docs/index.html or .github/workflows/pages.yml missing")
+        ok = False
+    else:
+        dtxt = docs_index.read_text(encoding="utf-8")
+        zero_cdn = ("http://" not in dtxt) and ("https://" not in dtxt)
+        if not zero_cdn:
+            print("  FAIL: docs/index.html contains external http/https link")
+            ok = False
+        else:
+            print("  OK: docs/index.html (zero-CDN interactive GitHub Pages) & pages.yml")
+
+    if ok:
+        print("ALL V1.0.0 ARTIFACTS OK")
+    return ok
+
+
 if __name__ == "__main__":
     ok1 = audit_reports()
     ok2 = audit_lean_sources()
@@ -457,5 +544,6 @@ if __name__ == "__main__":
     ok5 = audit_v4_artifacts()
     ok6 = audit_v5_artifacts()
     ok7 = audit_v09_release()
-    if not (ok1 and ok2 and ok3 and ok4 and ok5 and ok6 and ok7):
+    ok8 = audit_v10_artifacts()
+    if not (ok1 and ok2 and ok3 and ok4 and ok5 and ok6 and ok7 and ok8):
         raise SystemExit(1)

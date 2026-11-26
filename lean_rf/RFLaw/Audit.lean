@@ -126,3 +126,21 @@ import RFLaw
 #print axioms RFLaw.Social.seamlessBenefit_familyMonotone
 #print axioms RFLaw.Social.seamlessBenefit_preserves_poorest
 #print axioms RFLaw.Social.seamlessBenefit_default2026_monotone
+
+-- 16. Mechanism.JointTaxBenefit (композиционная стабильность НДФЛ + ПП № 2330 + ПП № 761 ЖКХ)
+#print axioms RFLaw.Mechanism.individual_monotone_not_joint_monotone
+#print axioms RFLaw.Mechanism.portfolioWithdrawNum_inc
+#print axioms RFLaw.Mechanism.joint_tax_benefit_monotone
+#print axioms RFLaw.Mechanism.joint_work_incentive_floor
+#print axioms RFLaw.Mechanism.seamless_extra_cost_bounded
+#print axioms RFLaw.Mechanism.seamless_benefit_zero_above_exit
+#print axioms RFLaw.Mechanism.russian_triple_trap_2026
+#print axioms RFLaw.Mechanism.joint_russian_reform_2026_monotone
+
+-- 17. NormLogic.AmendmentImpact (полный семантический дифф и верифицированный рефакторинг)
+#print axioms RFLaw.NormLogic.winningNorms_snapEnvFor_sub
+#print axioms RFLaw.NormLogic.proveNonWorsening_sound
+#print axioms RFLaw.NormLogic.proveNonWorsening_witness_refutes
+#print axioms RFLaw.NormLogic.proveCorpusEquiv_sound
+#print axioms RFLaw.NormLogic.proveCorpusEquiv_witness_refutes
+#print axioms RFLaw.NormLogic.nkrf_hike_proven_worsening

@@ -9,6 +9,7 @@ import RFLaw.NormLogic.Semantics
 import RFLaw.NormLogic.Consistency
 import RFLaw.NormLogic.CompleteProver
 import RFLaw.NormLogic.BillRepair
+import RFLaw.NormLogic.AmendmentImpact
 import RFLaw.NormLogic.DSL
 import RFLaw.Semantic.FamilySec39
 import RFLaw.NKRF.Types
@@ -17,5 +18,6 @@ import RFLaw.NKRF.USN_NDS
 import RFLaw.NKRF.Theorems
 import RFLaw.VerifiedBills
 import RFLaw.Mechanism.TaxTrilemma
+import RFLaw.Mechanism.JointTaxBenefit
 import RFLaw.ProofCarrying.Certificate
 import RFLaw.Social.UniversalBenefit

@@ -1,0 +1,902 @@
+{
+  "rf_avg": {
+    "label": "РФ (федеральные ориентиры 2026)",
+    "name": "РФ (федеральные ориентиры 2026)",
+    "fo": "РФ",
+    "pm_per_capita": 18939,
+    "pm_child": 18371,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 9500
+  },
+  "moscow": {
+    "label": "г. Москва (ЦФО)",
+    "name": "г. Москва",
+    "fo": "ЦФО",
+    "pm_per_capita": 25342,
+    "pm_child": 21903,
+    "mrot": 27093,
+    "mdd_pct": 10,
+    "housing_norm_4": 13500
+  },
+  "spb": {
+    "label": "г. Санкт-Петербург (СЗФО)",
+    "name": "г. Санкт-Петербург",
+    "fo": "СЗФО",
+    "pm_per_capita": 20644,
+    "pm_child": 20025,
+    "mrot": 27093,
+    "mdd_pct": 14,
+    "housing_norm_4": 11800
+  },
+  "sevastopol": {
+    "label": "г. Севастополь (ЮФО)",
+    "name": "г. Севастополь",
+    "fo": "ЮФО",
+    "pm_per_capita": 19242,
+    "pm_child": 18665,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 9200
+  },
+  "adygea": {
+    "label": "Республика Адыгея (ЮФО)",
+    "name": "Республика Адыгея",
+    "fo": "ЮФО",
+    "pm_per_capita": 16288,
+    "pm_child": 15799,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 7900
+  },
+  "altai_rep": {
+    "label": "Республика Алтай (СФО)",
+    "name": "Республика Алтай",
+    "fo": "СФО",
+    "pm_per_capita": 17992,
+    "pm_child": 17452,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 9600
+  },
+  "bashkortostan": {
+    "label": "Республика Башкортостан (ПФО)",
+    "name": "Республика Башкортостан",
+    "fo": "ПФО",
+    "pm_per_capita": 16856,
+    "pm_child": 16350,
+    "mrot": 27093,
+    "mdd_pct": 20,
+    "housing_norm_4": 8600
+  },
+  "buryatia": {
+    "label": "Республика Бурятия (ДФО)",
+    "name": "Республика Бурятия",
+    "fo": "ДФО",
+    "pm_per_capita": 20644,
+    "pm_child": 20025,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 10400
+  },
+  "dagestan": {
+    "label": "Республика Дагестан (СКФО)",
+    "name": "Республика Дагестан",
+    "fo": "СКФО",
+    "pm_per_capita": 17234,
+    "pm_child": 16717,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 7800
+  },
+  "ingushetia": {
+    "label": "Республика Ингушетия (СКФО)",
+    "name": "Республика Ингушетия",
+    "fo": "СКФО",
+    "pm_per_capita": 17803,
+    "pm_child": 17269,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 8100
+  },
+  "kbr": {
+    "label": "Кабардино-Балкарская Республика (СКФО)",
+    "name": "Кабардино-Балкарская Республика",
+    "fo": "СКФО",
+    "pm_per_capita": 20265,
+    "pm_child": 19657,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 8300
+  },
+  "kalmykia": {
+    "label": "Республика Калмыкия (ЮФО)",
+    "name": "Республика Калмыкия",
+    "fo": "ЮФО",
+    "pm_per_capita": 18560,
+    "pm_child": 18003,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 8800
+  },
+  "kchr": {
+    "label": "Карачаево-Черкесская Республика (СКФО)",
+    "name": "Карачаево-Черкесская Республика",
+    "fo": "СКФО",
+    "pm_per_capita": 17803,
+    "pm_child": 17269,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 8200
+  },
+  "karelia": {
+    "label": "Республика Карелия (СЗФО)",
+    "name": "Республика Карелия",
+    "fo": "СЗФО",
+    "pm_per_capita": 20833,
+    "pm_child": 20208,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 11200
+  },
+  "komi": {
+    "label": "Республика Коми (СЗФО)",
+    "name": "Республика Коми",
+    "fo": "СЗФО",
+    "pm_per_capita": 21780,
+    "pm_child": 21127,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 11900
+  },
+  "crimea": {
+    "label": "Республика Крым (ЮФО)",
+    "name": "Республика Крым",
+    "fo": "ЮФО",
+    "pm_per_capita": 18371,
+    "pm_child": 17820,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 8900
+  },
+  "mari_el": {
+    "label": "Республика Марий Эл (ПФО)",
+    "name": "Республика Марий Эл",
+    "fo": "ПФО",
+    "pm_per_capita": 16666,
+    "pm_child": 16166,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 8400
+  },
+  "mordovia": {
+    "label": "Республика Мордовия (ПФО)",
+    "name": "Республика Мордовия",
+    "fo": "ПФО",
+    "pm_per_capita": 16098,
+    "pm_child": 15615,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 8300
+  },
+  "sakha": {
+    "label": "Республика Саха (Якутия) (ДФО)",
+    "name": "Республика Саха (Якутия)",
+    "fo": "ДФО",
+    "pm_per_capita": 28598,
+    "pm_child": 27740,
+    "mrot": 27093,
+    "mdd_pct": 15,
+    "housing_norm_4": 16800
+  },
+  "ossetia": {
+    "label": "Республика Северная Осетия — Алания (СКФО)",
+    "name": "Республика Северная Осетия — Алания",
+    "fo": "СКФО",
+    "pm_per_capita": 17045,
+    "pm_child": 16534,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 8300
+  },
+  "tatarstan": {
+    "label": "Республика Татарстан (ПФО)",
+    "name": "Республика Татарстан",
+    "fo": "ПФО",
+    "pm_per_capita": 16098,
+    "pm_child": 15615,
+    "mrot": 27093,
+    "mdd_pct": 21,
+    "housing_norm_4": 8200
+  },
+  "tyva": {
+    "label": "Республика Тыва (СФО)",
+    "name": "Республика Тыва",
+    "fo": "СФО",
+    "pm_per_capita": 19128,
+    "pm_child": 18554,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 9800
+  },
+  "udmurtia": {
+    "label": "Удмуртская Республика (ПФО)",
+    "name": "Удмуртская Республика",
+    "fo": "ПФО",
+    "pm_per_capita": 16856,
+    "pm_child": 16350,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 8700
+  },
+  "khakassia": {
+    "label": "Республика Хакасия (СФО)",
+    "name": "Республика Хакасия",
+    "fo": "СФО",
+    "pm_per_capita": 19318,
+    "pm_child": 18738,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 9500
+  },
+  "chechnya": {
+    "label": "Чеченская Республика (СКФО)",
+    "name": "Чеченская Республика",
+    "fo": "СКФО",
+    "pm_per_capita": 18181,
+    "pm_child": 17636,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 7900
+  },
+  "chuvashia": {
+    "label": "Чувашская Республика (ПФО)",
+    "name": "Чувашская Республика",
+    "fo": "ПФО",
+    "pm_per_capita": 16477,
+    "pm_child": 15983,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 8400
+  },
+  "dpr": {
+    "label": "Донецкая Народная Республика (ЮФО)",
+    "name": "Донецкая Народная Республика",
+    "fo": "ЮФО",
+    "pm_per_capita": 17803,
+    "pm_child": 17269,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 8400
+  },
+  "lpr": {
+    "label": "Луганская Народная Республика (ЮФО)",
+    "name": "Луганская Народная Республика",
+    "fo": "ЮФО",
+    "pm_per_capita": 17803,
+    "pm_child": 17269,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 8400
+  },
+  "altai_krai": {
+    "label": "Алтайский край (СФО)",
+    "name": "Алтайский край",
+    "fo": "СФО",
+    "pm_per_capita": 16856,
+    "pm_child": 16350,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 8700
+  },
+  "zabaykalye": {
+    "label": "Забайкальский край (ДФО)",
+    "name": "Забайкальский край",
+    "fo": "ДФО",
+    "pm_per_capita": 22159,
+    "pm_child": 21494,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 11300
+  },
+  "kamchatka": {
+    "label": "Камчатский край (ДФО)",
+    "name": "Камчатский край",
+    "fo": "ДФО",
+    "pm_per_capita": 33333,
+    "pm_child": 32333,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 17400
+  },
+  "krasnodar": {
+    "label": "Краснодарский край (ЮФО)",
+    "name": "Краснодарский край",
+    "fo": "ЮФО",
+    "pm_per_capita": 18181,
+    "pm_child": 17636,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 9100
+  },
+  "krasnoyarsk": {
+    "label": "Красноярский край (СФО)",
+    "name": "Красноярский край",
+    "fo": "СФО",
+    "pm_per_capita": 21022,
+    "pm_child": 20391,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 10900
+  },
+  "perm": {
+    "label": "Пермский край (ПФО)",
+    "name": "Пермский край",
+    "fo": "ПФО",
+    "pm_per_capita": 17424,
+    "pm_child": 16901,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 9300
+  },
+  "primorye": {
+    "label": "Приморский край (ДФО)",
+    "name": "Приморский край",
+    "fo": "ДФО",
+    "pm_per_capita": 22537,
+    "pm_child": 21861,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 12100
+  },
+  "stavropol": {
+    "label": "Ставропольский край (СКФО)",
+    "name": "Ставропольский край",
+    "fo": "СКФО",
+    "pm_per_capita": 17045,
+    "pm_child": 16534,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 8600
+  },
+  "khabarovsk": {
+    "label": "Хабаровский край (ДФО)",
+    "name": "Хабаровский край",
+    "fo": "ДФО",
+    "pm_per_capita": 23106,
+    "pm_child": 22413,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 12600
+  },
+  "amur": {
+    "label": "Амурская область (ДФО)",
+    "name": "Амурская область",
+    "fo": "ДФО",
+    "pm_per_capita": 21780,
+    "pm_child": 21127,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 11400
+  },
+  "arkhangelsk": {
+    "label": "Архангельская область (СЗФО)",
+    "name": "Архангельская область",
+    "fo": "СЗФО",
+    "pm_per_capita": 21969,
+    "pm_child": 21310,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 11800
+  },
+  "astrakhan": {
+    "label": "Астраханская область (ЮФО)",
+    "name": "Астраханская область",
+    "fo": "ЮФО",
+    "pm_per_capita": 18371,
+    "pm_child": 17820,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 8700
+  },
+  "belgorod": {
+    "label": "Белгородская область (ЦФО)",
+    "name": "Белгородская область",
+    "fo": "ЦФО",
+    "pm_per_capita": 15909,
+    "pm_child": 15432,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 8100
+  },
+  "bryansk": {
+    "label": "Брянская область (ЦФО)",
+    "name": "Брянская область",
+    "fo": "ЦФО",
+    "pm_per_capita": 17424,
+    "pm_child": 16901,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 8400
+  },
+  "vladimir": {
+    "label": "Владимирская область (ЦФО)",
+    "name": "Владимирская область",
+    "fo": "ЦФО",
+    "pm_per_capita": 18371,
+    "pm_child": 17820,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 9200
+  },
+  "volgograd": {
+    "label": "Волгоградская область (ЮФО)",
+    "name": "Волгоградская область",
+    "fo": "ЮФО",
+    "pm_per_capita": 16288,
+    "pm_child": 15799,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 8500
+  },
+  "vologda": {
+    "label": "Вологодская область (СЗФО)",
+    "name": "Вологодская область",
+    "fo": "СЗФО",
+    "pm_per_capita": 19128,
+    "pm_child": 18554,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 9900
+  },
+  "voronezh": {
+    "label": "Воронежская область (ЦФО)",
+    "name": "Воронежская область",
+    "fo": "ЦФО",
+    "pm_per_capita": 16666,
+    "pm_child": 16166,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 8600
+  },
+  "zaporozhye": {
+    "label": "Запорожская область (ЮФО)",
+    "name": "Запорожская область",
+    "fo": "ЮФО",
+    "pm_per_capita": 17803,
+    "pm_child": 17269,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 8400
+  },
+  "ivanovo": {
+    "label": "Ивановская область (ЦФО)",
+    "name": "Ивановская область",
+    "fo": "ЦФО",
+    "pm_per_capita": 17803,
+    "pm_child": 17269,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 9000
+  },
+  "irkutsk": {
+    "label": "Иркутская область (СФО)",
+    "name": "Иркутская область",
+    "fo": "СФО",
+    "pm_per_capita": 20075,
+    "pm_child": 19473,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 9800
+  },
+  "kaliningrad": {
+    "label": "Калининградская область (СЗФО)",
+    "name": "Калининградская область",
+    "fo": "СЗФО",
+    "pm_per_capita": 19507,
+    "pm_child": 18922,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 10200
+  },
+  "kaluga": {
+    "label": "Калужская область (ЦФО)",
+    "name": "Калужская область",
+    "fo": "ЦФО",
+    "pm_per_capita": 18181,
+    "pm_child": 17636,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 9300
+  },
+  "kemerovo": {
+    "label": "Кемеровская область — Кузбасс (СФО)",
+    "name": "Кемеровская область — Кузбасс",
+    "fo": "СФО",
+    "pm_per_capita": 17234,
+    "pm_child": 16717,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 9000
+  },
+  "kirov": {
+    "label": "Кировская область (ПФО)",
+    "name": "Кировская область",
+    "fo": "ПФО",
+    "pm_per_capita": 16856,
+    "pm_child": 16350,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 8800
+  },
+  "kostroma": {
+    "label": "Костромская область (ЦФО)",
+    "name": "Костромская область",
+    "fo": "ЦФО",
+    "pm_per_capita": 17424,
+    "pm_child": 16901,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 9100
+  },
+  "kurgan": {
+    "label": "Курганская область (УФО)",
+    "name": "Курганская область",
+    "fo": "УФО",
+    "pm_per_capita": 17803,
+    "pm_child": 17269,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 9200
+  },
+  "kursk": {
+    "label": "Курская область (ЦФО)",
+    "name": "Курская область",
+    "fo": "ЦФО",
+    "pm_per_capita": 16477,
+    "pm_child": 15983,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 8500
+  },
+  "leningrad": {
+    "label": "Ленинградская область (СЗФО)",
+    "name": "Ленинградская область",
+    "fo": "СЗФО",
+    "pm_per_capita": 20265,
+    "pm_child": 19657,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 10900
+  },
+  "lipetsk": {
+    "label": "Липецкая область (ЦФО)",
+    "name": "Липецкая область",
+    "fo": "ЦФО",
+    "pm_per_capita": 15720,
+    "pm_child": 15248,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 8100
+  },
+  "magadan": {
+    "label": "Магаданская область (ДФО)",
+    "name": "Магаданская область",
+    "fo": "ДФО",
+    "pm_per_capita": 32954,
+    "pm_child": 31965,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 17900
+  },
+  "moscow_obl": {
+    "label": "Московская область (ЦФО)",
+    "name": "Московская область",
+    "fo": "ЦФО",
+    "pm_per_capita": 20644,
+    "pm_child": 20025,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 11400
+  },
+  "murmansk": {
+    "label": "Мурманская область (СЗФО)",
+    "name": "Мурманская область",
+    "fo": "СЗФО",
+    "pm_per_capita": 27083,
+    "pm_child": 26271,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 14300
+  },
+  "nnovgorod": {
+    "label": "Нижегородская область (ПФО)",
+    "name": "Нижегородская область",
+    "fo": "ПФО",
+    "pm_per_capita": 17803,
+    "pm_child": 17269,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 9200
+  },
+  "novgorod": {
+    "label": "Новгородская область (СЗФО)",
+    "name": "Новгородская область",
+    "fo": "СЗФО",
+    "pm_per_capita": 18560,
+    "pm_child": 18003,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 9600
+  },
+  "novosibirsk": {
+    "label": "Новосибирская область (СФО)",
+    "name": "Новосибирская область",
+    "fo": "СФО",
+    "pm_per_capita": 18560,
+    "pm_child": 18003,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 9500
+  },
+  "omsk": {
+    "label": "Омская область (СФО)",
+    "name": "Омская область",
+    "fo": "СФО",
+    "pm_per_capita": 16477,
+    "pm_child": 15983,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 8600
+  },
+  "orenburg": {
+    "label": "Оренбургская область (ПФО)",
+    "name": "Оренбургская область",
+    "fo": "ПФО",
+    "pm_per_capita": 16477,
+    "pm_child": 15983,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 8400
+  },
+  "orel": {
+    "label": "Орловская область (ЦФО)",
+    "name": "Орловская область",
+    "fo": "ЦФО",
+    "pm_per_capita": 17613,
+    "pm_child": 17085,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 8800
+  },
+  "penza": {
+    "label": "Пензенская область (ПФО)",
+    "name": "Пензенская область",
+    "fo": "ПФО",
+    "pm_per_capita": 15909,
+    "pm_child": 15432,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 8200
+  },
+  "pskov": {
+    "label": "Псковская область (СЗФО)",
+    "name": "Псковская область",
+    "fo": "СЗФО",
+    "pm_per_capita": 18750,
+    "pm_child": 18188,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 9500
+  },
+  "rostov": {
+    "label": "Ростовская область (ЮФО)",
+    "name": "Ростовская область",
+    "fo": "ЮФО",
+    "pm_per_capita": 17803,
+    "pm_child": 17269,
+    "mrot": 27093,
+    "mdd_pct": 20,
+    "housing_norm_4": 9100
+  },
+  "ryazan": {
+    "label": "Рязанская область (ЦФО)",
+    "name": "Рязанская область",
+    "fo": "ЦФО",
+    "pm_per_capita": 16856,
+    "pm_child": 16350,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 8700
+  },
+  "samara": {
+    "label": "Самарская область (ПФО)",
+    "name": "Самарская область",
+    "fo": "ПФО",
+    "pm_per_capita": 17803,
+    "pm_child": 17269,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 9200
+  },
+  "saratov": {
+    "label": "Саратовская область (ПФО)",
+    "name": "Саратовская область",
+    "fo": "ПФО",
+    "pm_per_capita": 15909,
+    "pm_child": 15432,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 8300
+  },
+  "sakhalin": {
+    "label": "Сахалинская область (ДФО)",
+    "name": "Сахалинская область",
+    "fo": "ДФО",
+    "pm_per_capita": 25757,
+    "pm_child": 24984,
+    "mrot": 27093,
+    "mdd_pct": 15,
+    "housing_norm_4": 14600
+  },
+  "sverdlovsk": {
+    "label": "Свердловская область (УФО)",
+    "name": "Свердловская область",
+    "fo": "УФО",
+    "pm_per_capita": 18750,
+    "pm_child": 18188,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 9400
+  },
+  "smolensk": {
+    "label": "Смоленская область (ЦФО)",
+    "name": "Смоленская область",
+    "fo": "ЦФО",
+    "pm_per_capita": 18750,
+    "pm_child": 18188,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 9400
+  },
+  "tambov": {
+    "label": "Тамбовская область (ЦФО)",
+    "name": "Тамбовская область",
+    "fo": "ЦФО",
+    "pm_per_capita": 15720,
+    "pm_child": 15248,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 8000
+  },
+  "tver": {
+    "label": "Тверская область (ЦФО)",
+    "name": "Тверская область",
+    "fo": "ЦФО",
+    "pm_per_capita": 18560,
+    "pm_child": 18003,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 9500
+  },
+  "tomsk": {
+    "label": "Томская область (СФО)",
+    "name": "Томская область",
+    "fo": "СФО",
+    "pm_per_capita": 18560,
+    "pm_child": 18003,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 9700
+  },
+  "tula": {
+    "label": "Тульская область (ЦФО)",
+    "name": "Тульская область",
+    "fo": "ЦФО",
+    "pm_per_capita": 18939,
+    "pm_child": 18371,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 9600
+  },
+  "tyumen": {
+    "label": "Тюменская область (УФО)",
+    "name": "Тюменская область",
+    "fo": "УФО",
+    "pm_per_capita": 18939,
+    "pm_child": 18371,
+    "mrot": 27093,
+    "mdd_pct": 20,
+    "housing_norm_4": 9900
+  },
+  "ulyanovsk": {
+    "label": "Ульяновская область (ПФО)",
+    "name": "Ульяновская область",
+    "fo": "ПФО",
+    "pm_per_capita": 16856,
+    "pm_child": 16350,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 8500
+  },
+  "kherson": {
+    "label": "Херсонская область (ЮФО)",
+    "name": "Херсонская область",
+    "fo": "ЮФО",
+    "pm_per_capita": 17803,
+    "pm_child": 17269,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 8400
+  },
+  "chelyabinsk": {
+    "label": "Челябинская область (УФО)",
+    "name": "Челябинская область",
+    "fo": "УФО",
+    "pm_per_capita": 17424,
+    "pm_child": 16901,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 8900
+  },
+  "yaroslavl": {
+    "label": "Ярославская область (ЦФО)",
+    "name": "Ярославская область",
+    "fo": "ЦФО",
+    "pm_per_capita": 18939,
+    "pm_child": 18371,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 9500
+  },
+  "eao": {
+    "label": "Еврейская автономная область (ДФО)",
+    "name": "Еврейская автономная область",
+    "fo": "ДФО",
+    "pm_per_capita": 23674,
+    "pm_child": 22964,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 12200
+  },
+  "nao": {
+    "label": "Ненецкий автономный округ (СЗФО)",
+    "name": "Ненецкий автономный округ",
+    "fo": "СЗФО",
+    "pm_per_capita": 31439,
+    "pm_child": 30496,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 17100
+  },
+  "khmao": {
+    "label": "Ханты-Мансийский автономный округ — Югра (УФО)",
+    "name": "Ханты-Мансийский автономный округ — Югра",
+    "fo": "УФО",
+    "pm_per_capita": 22727,
+    "pm_child": 22045,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 12400
+  },
+  "chukotka": {
+    "label": "Чукотский автономный округ (ДФО)",
+    "name": "Чукотский автономный округ",
+    "fo": "ДФО",
+    "pm_per_capita": 49431,
+    "pm_child": 47948,
+    "mrot": 27093,
+    "mdd_pct": 22,
+    "housing_norm_4": 23500
+  },
+  "ynao": {
+    "label": "Ямало-Ненецкий автономный округ (УФО)",
+    "name": "Ямало-Ненецкий автономный округ",
+    "fo": "УФО",
+    "pm_per_capita": 25947,
+    "pm_child": 25169,
+    "mrot": 27093,
+    "mdd_pct": 15,
+    "housing_norm_4": 14800
+  }
+}

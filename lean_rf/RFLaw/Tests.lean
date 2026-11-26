@@ -192,4 +192,29 @@ private def ksProFuturoBa : BitemporalAct :=
 #guard totalSeamlessMonthlyKop 1_837_100 7_575_600 5000 7_575_600 = 9_412_700
 #guard totalSeamlessMonthlyKop 1_837_100 7_575_600 5000 7_585_600 = 9_417_700
 
+-- 9. Композиционная теория и семантический дифф (v1.0)
+#guard
+  let rs := russianReformBenefits2026 1_837_100 7_575_600 950_000 0
+  jointNetIncomeKop russianReformTax2026 rs 7_575_600 ≤ jointNetIncomeKop russianReformTax2026 rs 7_585_600
+#guard
+  match proveNonWorsening nkrfBase2026 nkrfBase2026 (ValidDate.mk! 2026 2 15) with
+  | .nonWorsening => true
+  | .worsening _ => false
+#guard
+  match proveNonWorsening nkrfBase2026 nkrfHikeDraft2026 (ValidDate.mk! 2026 2 15) with
+  | .nonWorsening => false
+  | .worsening _ => true
+#guard
+  match proveCorpusEquiv nkrfBase2026 nkrfBase2026 (ValidDate.mk! 2026 2 15) with
+  | .equivalent => true
+  | .diverges _ => false
+#guard
+  match proveCorpusEquiv nkrfBase2026 nkrfHikeDraft2026 (ValidDate.mk! 2026 2 15) with
+  | .equivalent => false
+  | .diverges _ => true
+#guard
+  match proveCorpusEquiv nkrfBase2026 [] (ValidDate.mk! 2026 2 15) with
+  | .equivalent => false
+  | .diverges _ => true
+
 end RFLaw.Tests

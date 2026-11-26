@@ -1,5 +1,5 @@
 {
-  "version": "RFLaw v5",
+  "version": "RFLaw v1.0.0",
   "social": {
     "pm_family_rub": 75756,
     "pm_per_capita_rub": 18939,
@@ -259,8 +259,177 @@
         "annual_benefit_rub": 0.0
       }
     ],
-    "document_note": "ПРОТОКОЛ ПРОВЕРКИ ПРАВА НА ЕДИНОЕ ПОСОБИЕ (ПП РФ № 2330, ядро Lean 4 RFLaw v5)\nСостав семьи: 2 взр., 2 дет. | Порог ПМ семьи: 75,756 ₽/мес | Заявленный доход: 75,756 ₽/мес | Вклады: 0 ₽/год | Порог 8 МРОТ: 433,488 ₽/год.\nТекущий статус по ПП № 2330: Одобрено (условия ПП РФ № 2330 соблюдены) (ставка 50%, выплата 18,371 ₽/мес = 220,452 ₽/год).\nЗапас до обрыва дохода (1 ПМ): 0 ₽/мес | Запас/превышение по вкладам (1 ПМ = 18,939 ₽/год): +18,939 ₽/год.\nСтресс-тест повышения зарплаты на +1 000 ₽/мес: при текущем законе итог семьи меняется на -17,371 ₽/мес (-208,452 ₽/год); при бесшовной шкале (теорема seamlessBenefit_familyMonotone) итог семьи гарантированно растёт на +500 ₽/мес.",
-    "elapsed_ms": 35.3
+    "joint_triple": {
+      "monthly_income_rub": 75756,
+      "tax_cur_rub": 9848.28,
+      "benefit_cur_rub": 18371.0,
+      "housing_cur_rub": 0.0,
+      "total_cur_rub": 84278.72,
+      "total_plus_1k_cur_rub": 66777.72,
+      "plus_1k_cur_delta_rub": -17501.0,
+      "total_seam_rub": 84278.72,
+      "total_plus_1k_seam_rub": 84748.72,
+      "plus_1k_seam_delta_rub": 470.0,
+      "benefit_seam_rub": 18371.0,
+      "housing_seam_rub": 0.0,
+      "work_incentive_floor_pct": 25.0,
+      "jku_rub": 9500,
+      "mdd_pct": 22,
+      "curve": [
+        {
+          "monthly_income_rub": 45453,
+          "tax_cur_rub": 5908.89,
+          "benefit_cur_rub": 36742.0,
+          "housing_cur_rub": 0.0,
+          "total_cur_rub": 76286.11,
+          "total_plus_1k_cur_rub": 77156.11,
+          "plus_1k_cur_delta_rub": 870.0,
+          "total_seam_rub": 76286.11,
+          "total_plus_1k_seam_rub": 77156.11,
+          "plus_1k_seam_delta_rub": 870.0,
+          "benefit_seam_rub": 36742.0,
+          "housing_seam_rub": 0.0,
+          "work_incentive_floor_pct": 25.0
+        },
+        {
+          "monthly_income_rub": 53029,
+          "tax_cur_rub": 6893.77,
+          "benefit_cur_rub": 27556.5,
+          "housing_cur_rub": 0.0,
+          "total_cur_rub": 73691.73,
+          "total_plus_1k_cur_rub": 74561.73,
+          "plus_1k_cur_delta_rub": 870.0,
+          "total_seam_rub": 73691.73,
+          "total_plus_1k_seam_rub": 74561.73,
+          "plus_1k_seam_delta_rub": 870.0,
+          "benefit_seam_rub": 27556.5,
+          "housing_seam_rub": 0.0,
+          "work_incentive_floor_pct": 25.0
+        },
+        {
+          "monthly_income_rub": 60604,
+          "tax_cur_rub": 7878.52,
+          "benefit_cur_rub": 18371.0,
+          "housing_cur_rub": 0.0,
+          "total_cur_rub": 71096.48,
+          "total_plus_1k_cur_rub": 71966.48,
+          "plus_1k_cur_delta_rub": 870.0,
+          "total_seam_rub": 71096.48,
+          "total_plus_1k_seam_rub": 71966.48,
+          "plus_1k_seam_delta_rub": 870.0,
+          "benefit_seam_rub": 18371.0,
+          "housing_seam_rub": 0.0,
+          "work_incentive_floor_pct": 25.0
+        },
+        {
+          "monthly_income_rub": 68180,
+          "tax_cur_rub": 8863.4,
+          "benefit_cur_rub": 18371.0,
+          "housing_cur_rub": 0.0,
+          "total_cur_rub": 77687.6,
+          "total_plus_1k_cur_rub": 78557.6,
+          "plus_1k_cur_delta_rub": 870.0,
+          "total_seam_rub": 77687.6,
+          "total_plus_1k_seam_rub": 78557.6,
+          "plus_1k_seam_delta_rub": 870.0,
+          "benefit_seam_rub": 18371.0,
+          "housing_seam_rub": 0.0,
+          "work_incentive_floor_pct": 25.0
+        },
+        {
+          "monthly_income_rub": 70756,
+          "tax_cur_rub": 9198.28,
+          "benefit_cur_rub": 18371.0,
+          "housing_cur_rub": 0.0,
+          "total_cur_rub": 79928.72,
+          "total_plus_1k_cur_rub": 80798.72,
+          "plus_1k_cur_delta_rub": 870.0,
+          "total_seam_rub": 79928.72,
+          "total_plus_1k_seam_rub": 80798.72,
+          "plus_1k_seam_delta_rub": 870.0,
+          "benefit_seam_rub": 18371.0,
+          "housing_seam_rub": 0.0,
+          "work_incentive_floor_pct": 25.0
+        },
+        {
+          "monthly_income_rub": 75756,
+          "tax_cur_rub": 9848.28,
+          "benefit_cur_rub": 18371.0,
+          "housing_cur_rub": 0.0,
+          "total_cur_rub": 84278.72,
+          "total_plus_1k_cur_rub": 66777.72,
+          "plus_1k_cur_delta_rub": -17501.0,
+          "total_seam_rub": 84278.72,
+          "total_plus_1k_seam_rub": 84748.72,
+          "plus_1k_seam_delta_rub": 470.0,
+          "benefit_seam_rub": 18371.0,
+          "housing_seam_rub": 0.0,
+          "work_incentive_floor_pct": 25.0
+        },
+        {
+          "monthly_income_rub": 75856,
+          "tax_cur_rub": 9861.28,
+          "benefit_cur_rub": 0.0,
+          "housing_cur_rub": 0.0,
+          "total_cur_rub": 65994.72,
+          "total_plus_1k_cur_rub": 66864.72,
+          "plus_1k_cur_delta_rub": 870.0,
+          "total_seam_rub": 84325.72,
+          "total_plus_1k_seam_rub": 84795.72,
+          "plus_1k_seam_delta_rub": 470.0,
+          "benefit_seam_rub": 18331.0,
+          "housing_seam_rub": 0.0,
+          "work_incentive_floor_pct": 25.0
+        },
+        {
+          "monthly_income_rub": 80756,
+          "tax_cur_rub": 10498.28,
+          "benefit_cur_rub": 0.0,
+          "housing_cur_rub": 0.0,
+          "total_cur_rub": 70257.72,
+          "total_plus_1k_cur_rub": 71127.72,
+          "plus_1k_cur_delta_rub": 870.0,
+          "total_seam_rub": 86628.72,
+          "total_plus_1k_seam_rub": 87098.72,
+          "plus_1k_seam_delta_rub": 470.0,
+          "benefit_seam_rub": 16371.0,
+          "housing_seam_rub": 0.0,
+          "work_incentive_floor_pct": 25.0
+        },
+        {
+          "monthly_income_rub": 90756,
+          "tax_cur_rub": 11798.28,
+          "benefit_cur_rub": 0.0,
+          "housing_cur_rub": 0.0,
+          "total_cur_rub": 78957.72,
+          "total_plus_1k_cur_rub": 79827.72,
+          "plus_1k_cur_delta_rub": 870.0,
+          "total_seam_rub": 91328.72,
+          "total_plus_1k_seam_rub": 91798.72,
+          "plus_1k_seam_delta_rub": 470.0,
+          "benefit_seam_rub": 12371.0,
+          "housing_seam_rub": 0.0,
+          "work_incentive_floor_pct": 25.0
+        },
+        {
+          "monthly_income_rub": 105756,
+          "tax_cur_rub": 13748.28,
+          "benefit_cur_rub": 0.0,
+          "housing_cur_rub": 0.0,
+          "total_cur_rub": 92007.72,
+          "total_plus_1k_cur_rub": 92877.72,
+          "plus_1k_cur_delta_rub": 870.0,
+          "total_seam_rub": 98378.72,
+          "total_plus_1k_seam_rub": 98848.72,
+          "plus_1k_seam_delta_rub": 470.0,
+          "benefit_seam_rub": 6371.0,
+          "housing_seam_rub": 0.0,
+          "work_incentive_floor_pct": 25.0
+        }
+      ]
+    },
+    "document_note": "ПРОТОКОЛ ПРОВЕРКИ ПРАВА НА ЕДИНОЕ ПОСОБИЕ (ПП РФ № 2330 + ПП РФ № 761, ядро Lean 4 RFLaw v1.0)\nСостав семьи: 2 взр., 2 дет. | Порог ПМ семьи: 75,756 ₽/мес | Заявленный доход: 75,756 ₽/мес | Вклады: 0 ₽/год | ЖКУ (ПП 761): 9,500 ₽/мес (МДД 22%).\nТекущий статус по ПП № 2330: Одобрено (условия ПП РФ № 2330 соблюдены) (ставка 50%, выплата 18,371 ₽/мес = 220,452 ₽/год).\nЗапас до обрыва дохода (1 ПМ): 0 ₽/мес | Запас/превышение по вкладам (1 ПМ = 18,939 ₽/год): +18,939 ₽/год.\nСтресс-тест +1 000 ₽/мес (ПП 2330): действующий закон -17,371 ₽/мес; бесшовный (seamlessBenefit_familyMonotone) +500 ₽/мес.\nТройной эффект (НДФЛ 13% + ПП 2330 + ПП 761 ЖКХ): текущий итог 84,279 ₽/мес (+1000 ₽ -> -17,501 ₽), реформа (joint_russian_reform_2026_monotone, минимум труда ≥25%): 84,279 ₽/мес (+1000 ₽ -> +470 ₽).",
+    "elapsed_ms": 36.9
   },
   "social_trap": {
     "pm_family_rub": 75756,
@@ -521,8 +690,177 @@
         "annual_benefit_rub": 0.0
       }
     ],
-    "document_note": "ПРОТОКОЛ ПРОВЕРКИ ПРАВА НА ЕДИНОЕ ПОСОБИЕ (ПП РФ № 2330, ядро Lean 4 RFLaw v5)\nСостав семьи: 2 взр., 2 дет. | Порог ПМ семьи: 75,756 ₽/мес | Заявленный доход: 75,856 ₽/мес | Вклады: 0 ₽/год | Порог 8 МРОТ: 433,488 ₽/год.\nТекущий статус по ПП № 2330: Среднедушевой доход превысил 1 ПМ семьи (ловушка бедности!) (ставка 0%, выплата 0 ₽/мес = 0 ₽/год).\nЗапас до обрыва дохода (1 ПМ): 0 ₽/мес | Запас/превышение по вкладам (1 ПМ = 18,939 ₽/год): +18,939 ₽/год.\nСтресс-тест повышения зарплаты на +1 000 ₽/мес: при текущем законе итог семьи меняется на +1,000 ₽/мес (+12,000 ₽/год); при бесшовной шкале (теорема seamlessBenefit_familyMonotone) итог семьи гарантированно растёт на +500 ₽/мес.",
-    "elapsed_ms": 33.2
+    "joint_triple": {
+      "monthly_income_rub": 75856,
+      "tax_cur_rub": 9861.28,
+      "benefit_cur_rub": 0.0,
+      "housing_cur_rub": 0.0,
+      "total_cur_rub": 65994.72,
+      "total_plus_1k_cur_rub": 66864.72,
+      "plus_1k_cur_delta_rub": 870.0,
+      "total_seam_rub": 84325.72,
+      "total_plus_1k_seam_rub": 84795.72,
+      "plus_1k_seam_delta_rub": 470.0,
+      "benefit_seam_rub": 18331.0,
+      "housing_seam_rub": 0.0,
+      "work_incentive_floor_pct": 25.0,
+      "jku_rub": 9500,
+      "mdd_pct": 22,
+      "curve": [
+        {
+          "monthly_income_rub": 45453,
+          "tax_cur_rub": 5908.89,
+          "benefit_cur_rub": 36742.0,
+          "housing_cur_rub": 0.0,
+          "total_cur_rub": 76286.11,
+          "total_plus_1k_cur_rub": 77156.11,
+          "plus_1k_cur_delta_rub": 870.0,
+          "total_seam_rub": 76286.11,
+          "total_plus_1k_seam_rub": 77156.11,
+          "plus_1k_seam_delta_rub": 870.0,
+          "benefit_seam_rub": 36742.0,
+          "housing_seam_rub": 0.0,
+          "work_incentive_floor_pct": 25.0
+        },
+        {
+          "monthly_income_rub": 53029,
+          "tax_cur_rub": 6893.77,
+          "benefit_cur_rub": 27556.5,
+          "housing_cur_rub": 0.0,
+          "total_cur_rub": 73691.73,
+          "total_plus_1k_cur_rub": 74561.73,
+          "plus_1k_cur_delta_rub": 870.0,
+          "total_seam_rub": 73691.73,
+          "total_plus_1k_seam_rub": 74561.73,
+          "plus_1k_seam_delta_rub": 870.0,
+          "benefit_seam_rub": 27556.5,
+          "housing_seam_rub": 0.0,
+          "work_incentive_floor_pct": 25.0
+        },
+        {
+          "monthly_income_rub": 60604,
+          "tax_cur_rub": 7878.52,
+          "benefit_cur_rub": 18371.0,
+          "housing_cur_rub": 0.0,
+          "total_cur_rub": 71096.48,
+          "total_plus_1k_cur_rub": 71966.48,
+          "plus_1k_cur_delta_rub": 870.0,
+          "total_seam_rub": 71096.48,
+          "total_plus_1k_seam_rub": 71966.48,
+          "plus_1k_seam_delta_rub": 870.0,
+          "benefit_seam_rub": 18371.0,
+          "housing_seam_rub": 0.0,
+          "work_incentive_floor_pct": 25.0
+        },
+        {
+          "monthly_income_rub": 68180,
+          "tax_cur_rub": 8863.4,
+          "benefit_cur_rub": 18371.0,
+          "housing_cur_rub": 0.0,
+          "total_cur_rub": 77687.6,
+          "total_plus_1k_cur_rub": 78557.6,
+          "plus_1k_cur_delta_rub": 870.0,
+          "total_seam_rub": 77687.6,
+          "total_plus_1k_seam_rub": 78557.6,
+          "plus_1k_seam_delta_rub": 870.0,
+          "benefit_seam_rub": 18371.0,
+          "housing_seam_rub": 0.0,
+          "work_incentive_floor_pct": 25.0
+        },
+        {
+          "monthly_income_rub": 70756,
+          "tax_cur_rub": 9198.28,
+          "benefit_cur_rub": 18371.0,
+          "housing_cur_rub": 0.0,
+          "total_cur_rub": 79928.72,
+          "total_plus_1k_cur_rub": 80798.72,
+          "plus_1k_cur_delta_rub": 870.0,
+          "total_seam_rub": 79928.72,
+          "total_plus_1k_seam_rub": 80798.72,
+          "plus_1k_seam_delta_rub": 870.0,
+          "benefit_seam_rub": 18371.0,
+          "housing_seam_rub": 0.0,
+          "work_incentive_floor_pct": 25.0
+        },
+        {
+          "monthly_income_rub": 75756,
+          "tax_cur_rub": 9848.28,
+          "benefit_cur_rub": 18371.0,
+          "housing_cur_rub": 0.0,
+          "total_cur_rub": 84278.72,
+          "total_plus_1k_cur_rub": 66777.72,
+          "plus_1k_cur_delta_rub": -17501.0,
+          "total_seam_rub": 84278.72,
+          "total_plus_1k_seam_rub": 84748.72,
+          "plus_1k_seam_delta_rub": 470.0,
+          "benefit_seam_rub": 18371.0,
+          "housing_seam_rub": 0.0,
+          "work_incentive_floor_pct": 25.0
+        },
+        {
+          "monthly_income_rub": 75856,
+          "tax_cur_rub": 9861.28,
+          "benefit_cur_rub": 0.0,
+          "housing_cur_rub": 0.0,
+          "total_cur_rub": 65994.72,
+          "total_plus_1k_cur_rub": 66864.72,
+          "plus_1k_cur_delta_rub": 870.0,
+          "total_seam_rub": 84325.72,
+          "total_plus_1k_seam_rub": 84795.72,
+          "plus_1k_seam_delta_rub": 470.0,
+          "benefit_seam_rub": 18331.0,
+          "housing_seam_rub": 0.0,
+          "work_incentive_floor_pct": 25.0
+        },
+        {
+          "monthly_income_rub": 80756,
+          "tax_cur_rub": 10498.28,
+          "benefit_cur_rub": 0.0,
+          "housing_cur_rub": 0.0,
+          "total_cur_rub": 70257.72,
+          "total_plus_1k_cur_rub": 71127.72,
+          "plus_1k_cur_delta_rub": 870.0,
+          "total_seam_rub": 86628.72,
+          "total_plus_1k_seam_rub": 87098.72,
+          "plus_1k_seam_delta_rub": 470.0,
+          "benefit_seam_rub": 16371.0,
+          "housing_seam_rub": 0.0,
+          "work_incentive_floor_pct": 25.0
+        },
+        {
+          "monthly_income_rub": 90756,
+          "tax_cur_rub": 11798.28,
+          "benefit_cur_rub": 0.0,
+          "housing_cur_rub": 0.0,
+          "total_cur_rub": 78957.72,
+          "total_plus_1k_cur_rub": 79827.72,
+          "plus_1k_cur_delta_rub": 870.0,
+          "total_seam_rub": 91328.72,
+          "total_plus_1k_seam_rub": 91798.72,
+          "plus_1k_seam_delta_rub": 470.0,
+          "benefit_seam_rub": 12371.0,
+          "housing_seam_rub": 0.0,
+          "work_incentive_floor_pct": 25.0
+        },
+        {
+          "monthly_income_rub": 105756,
+          "tax_cur_rub": 13748.28,
+          "benefit_cur_rub": 0.0,
+          "housing_cur_rub": 0.0,
+          "total_cur_rub": 92007.72,
+          "total_plus_1k_cur_rub": 92877.72,
+          "plus_1k_cur_delta_rub": 870.0,
+          "total_seam_rub": 98378.72,
+          "total_plus_1k_seam_rub": 98848.72,
+          "plus_1k_seam_delta_rub": 470.0,
+          "benefit_seam_rub": 6371.0,
+          "housing_seam_rub": 0.0,
+          "work_incentive_floor_pct": 25.0
+        }
+      ]
+    },
+    "document_note": "ПРОТОКОЛ ПРОВЕРКИ ПРАВА НА ЕДИНОЕ ПОСОБИЕ (ПП РФ № 2330 + ПП РФ № 761, ядро Lean 4 RFLaw v1.0)\nСостав семьи: 2 взр., 2 дет. | Порог ПМ семьи: 75,756 ₽/мес | Заявленный доход: 75,856 ₽/мес | Вклады: 0 ₽/год | ЖКУ (ПП 761): 9,500 ₽/мес (МДД 22%).\nТекущий статус по ПП № 2330: Среднедушевой доход превысил 1 ПМ семьи (ловушка бедности!) (ставка 0%, выплата 0 ₽/мес = 0 ₽/год).\nЗапас до обрыва дохода (1 ПМ): 0 ₽/мес | Запас/превышение по вкладам (1 ПМ = 18,939 ₽/год): +18,939 ₽/год.\nСтресс-тест +1 000 ₽/мес (ПП 2330): действующий закон +1,000 ₽/мес; бесшовный (seamlessBenefit_familyMonotone) +500 ₽/мес.\nТройной эффект (НДФЛ 13% + ПП 2330 + ПП 761 ЖКХ): текущий итог 65,995 ₽/мес (+1000 ₽ -> +870 ₽), реформа (joint_russian_reform_2026_monotone, минимум труда ≥25%): 84,326 ₽/мес (+1000 ₽ -> +470 ₽).",
+    "elapsed_ms": 35.9
   },
   "social_deposit_trap": {
     "pm_family_rub": 75756,
@@ -783,8 +1121,177 @@
         "annual_benefit_rub": 0.0
       }
     ],
-    "document_note": "ПРОТОКОЛ ПРОВЕРКИ ПРАВА НА ЕДИНОЕ ПОСОБИЕ (ПП РФ № 2330, ядро Lean 4 RFLaw v5)\nСостав семьи: 2 взр., 2 дет. | Порог ПМ семьи: 75,756 ₽/мес | Заявленный доход: 75,756 ₽/мес | Вклады: 19,039 ₽/год | Порог 8 МРОТ: 433,488 ₽/год.\nТекущий статус по ПП № 2330: Проценты по банковским вкладам за год превысили 1 ПМ на человека! (ставка 0%, выплата 0 ₽/мес = 0 ₽/год).\nЗапас до обрыва дохода (1 ПМ): 0 ₽/мес | Запас/превышение по вкладам (1 ПМ = 18,939 ₽/год): -100 ₽/год.\nСтресс-тест повышения зарплаты на +1 000 ₽/мес: при текущем законе итог семьи меняется на +1,000 ₽/мес (+12,000 ₽/год); при бесшовной шкале (теорема seamlessBenefit_familyMonotone) итог семьи гарантированно растёт на +1,000 ₽/мес.",
-    "elapsed_ms": 32.9
+    "joint_triple": {
+      "monthly_income_rub": 75756,
+      "tax_cur_rub": 9848.28,
+      "benefit_cur_rub": 0.0,
+      "housing_cur_rub": 0.0,
+      "total_cur_rub": 65907.72,
+      "total_plus_1k_cur_rub": 66777.72,
+      "plus_1k_cur_delta_rub": 870.0,
+      "total_seam_rub": 65907.72,
+      "total_plus_1k_seam_rub": 66777.72,
+      "plus_1k_seam_delta_rub": 870.0,
+      "benefit_seam_rub": 0.0,
+      "housing_seam_rub": 0.0,
+      "work_incentive_floor_pct": 25.0,
+      "jku_rub": 9500,
+      "mdd_pct": 22,
+      "curve": [
+        {
+          "monthly_income_rub": 45453,
+          "tax_cur_rub": 5908.89,
+          "benefit_cur_rub": 0.0,
+          "housing_cur_rub": 0.0,
+          "total_cur_rub": 39544.11,
+          "total_plus_1k_cur_rub": 40414.11,
+          "plus_1k_cur_delta_rub": 870.0,
+          "total_seam_rub": 39544.11,
+          "total_plus_1k_seam_rub": 40414.11,
+          "plus_1k_seam_delta_rub": 870.0,
+          "benefit_seam_rub": 0.0,
+          "housing_seam_rub": 0.0,
+          "work_incentive_floor_pct": 25.0
+        },
+        {
+          "monthly_income_rub": 53029,
+          "tax_cur_rub": 6893.77,
+          "benefit_cur_rub": 0.0,
+          "housing_cur_rub": 0.0,
+          "total_cur_rub": 46135.23,
+          "total_plus_1k_cur_rub": 47005.23,
+          "plus_1k_cur_delta_rub": 870.0,
+          "total_seam_rub": 46135.23,
+          "total_plus_1k_seam_rub": 47005.23,
+          "plus_1k_seam_delta_rub": 870.0,
+          "benefit_seam_rub": 0.0,
+          "housing_seam_rub": 0.0,
+          "work_incentive_floor_pct": 25.0
+        },
+        {
+          "monthly_income_rub": 60604,
+          "tax_cur_rub": 7878.52,
+          "benefit_cur_rub": 0.0,
+          "housing_cur_rub": 0.0,
+          "total_cur_rub": 52725.48,
+          "total_plus_1k_cur_rub": 53595.48,
+          "plus_1k_cur_delta_rub": 870.0,
+          "total_seam_rub": 52725.48,
+          "total_plus_1k_seam_rub": 53595.48,
+          "plus_1k_seam_delta_rub": 870.0,
+          "benefit_seam_rub": 0.0,
+          "housing_seam_rub": 0.0,
+          "work_incentive_floor_pct": 25.0
+        },
+        {
+          "monthly_income_rub": 68180,
+          "tax_cur_rub": 8863.4,
+          "benefit_cur_rub": 0.0,
+          "housing_cur_rub": 0.0,
+          "total_cur_rub": 59316.6,
+          "total_plus_1k_cur_rub": 60186.6,
+          "plus_1k_cur_delta_rub": 870.0,
+          "total_seam_rub": 59316.6,
+          "total_plus_1k_seam_rub": 60186.6,
+          "plus_1k_seam_delta_rub": 870.0,
+          "benefit_seam_rub": 0.0,
+          "housing_seam_rub": 0.0,
+          "work_incentive_floor_pct": 25.0
+        },
+        {
+          "monthly_income_rub": 70756,
+          "tax_cur_rub": 9198.28,
+          "benefit_cur_rub": 0.0,
+          "housing_cur_rub": 0.0,
+          "total_cur_rub": 61557.72,
+          "total_plus_1k_cur_rub": 62427.72,
+          "plus_1k_cur_delta_rub": 870.0,
+          "total_seam_rub": 61557.72,
+          "total_plus_1k_seam_rub": 62427.72,
+          "plus_1k_seam_delta_rub": 870.0,
+          "benefit_seam_rub": 0.0,
+          "housing_seam_rub": 0.0,
+          "work_incentive_floor_pct": 25.0
+        },
+        {
+          "monthly_income_rub": 75756,
+          "tax_cur_rub": 9848.28,
+          "benefit_cur_rub": 0.0,
+          "housing_cur_rub": 0.0,
+          "total_cur_rub": 65907.72,
+          "total_plus_1k_cur_rub": 66777.72,
+          "plus_1k_cur_delta_rub": 870.0,
+          "total_seam_rub": 65907.72,
+          "total_plus_1k_seam_rub": 66777.72,
+          "plus_1k_seam_delta_rub": 870.0,
+          "benefit_seam_rub": 0.0,
+          "housing_seam_rub": 0.0,
+          "work_incentive_floor_pct": 25.0
+        },
+        {
+          "monthly_income_rub": 75856,
+          "tax_cur_rub": 9861.28,
+          "benefit_cur_rub": 0.0,
+          "housing_cur_rub": 0.0,
+          "total_cur_rub": 65994.72,
+          "total_plus_1k_cur_rub": 66864.72,
+          "plus_1k_cur_delta_rub": 870.0,
+          "total_seam_rub": 84325.72,
+          "total_plus_1k_seam_rub": 84795.72,
+          "plus_1k_seam_delta_rub": 470.0,
+          "benefit_seam_rub": 18331.0,
+          "housing_seam_rub": 0.0,
+          "work_incentive_floor_pct": 25.0
+        },
+        {
+          "monthly_income_rub": 80756,
+          "tax_cur_rub": 10498.28,
+          "benefit_cur_rub": 0.0,
+          "housing_cur_rub": 0.0,
+          "total_cur_rub": 70257.72,
+          "total_plus_1k_cur_rub": 71127.72,
+          "plus_1k_cur_delta_rub": 870.0,
+          "total_seam_rub": 86628.72,
+          "total_plus_1k_seam_rub": 87098.72,
+          "plus_1k_seam_delta_rub": 470.0,
+          "benefit_seam_rub": 16371.0,
+          "housing_seam_rub": 0.0,
+          "work_incentive_floor_pct": 25.0
+        },
+        {
+          "monthly_income_rub": 90756,
+          "tax_cur_rub": 11798.28,
+          "benefit_cur_rub": 0.0,
+          "housing_cur_rub": 0.0,
+          "total_cur_rub": 78957.72,
+          "total_plus_1k_cur_rub": 79827.72,
+          "plus_1k_cur_delta_rub": 870.0,
+          "total_seam_rub": 91328.72,
+          "total_plus_1k_seam_rub": 91798.72,
+          "plus_1k_seam_delta_rub": 470.0,
+          "benefit_seam_rub": 12371.0,
+          "housing_seam_rub": 0.0,
+          "work_incentive_floor_pct": 25.0
+        },
+        {
+          "monthly_income_rub": 105756,
+          "tax_cur_rub": 13748.28,
+          "benefit_cur_rub": 0.0,
+          "housing_cur_rub": 0.0,
+          "total_cur_rub": 92007.72,
+          "total_plus_1k_cur_rub": 92877.72,
+          "plus_1k_cur_delta_rub": 870.0,
+          "total_seam_rub": 98378.72,
+          "total_plus_1k_seam_rub": 98848.72,
+          "plus_1k_seam_delta_rub": 470.0,
+          "benefit_seam_rub": 6371.0,
+          "housing_seam_rub": 0.0,
+          "work_incentive_floor_pct": 25.0
+        }
+      ]
+    },
+    "document_note": "ПРОТОКОЛ ПРОВЕРКИ ПРАВА НА ЕДИНОЕ ПОСОБИЕ (ПП РФ № 2330 + ПП РФ № 761, ядро Lean 4 RFLaw v1.0)\nСостав семьи: 2 взр., 2 дет. | Порог ПМ семьи: 75,756 ₽/мес | Заявленный доход: 75,756 ₽/мес | Вклады: 19,039 ₽/год | ЖКУ (ПП 761): 9,500 ₽/мес (МДД 22%).\nТекущий статус по ПП № 2330: Проценты по банковским вкладам за год превысили 1 ПМ на человека! (ставка 0%, выплата 0 ₽/мес = 0 ₽/год).\nЗапас до обрыва дохода (1 ПМ): 0 ₽/мес | Запас/превышение по вкладам (1 ПМ = 18,939 ₽/год): -100 ₽/год.\nСтресс-тест +1 000 ₽/мес (ПП 2330): действующий закон +1,000 ₽/мес; бесшовный (seamlessBenefit_familyMonotone) +1,000 ₽/мес.\nТройной эффект (НДФЛ 13% + ПП 2330 + ПП 761 ЖКХ): текущий итог 65,908 ₽/мес (+1000 ₽ -> +870 ₽), реформа (joint_russian_reform_2026_monotone, минимум труда ≥25%): 65,908 ₽/мес (+1000 ₽ -> +870 ₽).",
+    "elapsed_ms": 37.4
   },
   "shield": {
     "case_label": "НК РФ: 0% НДС для общепита на УСН (побеждает 5% по lex specialis)",
@@ -811,7 +1318,7 @@
       "rejected": true
     },
     "objection_text": "ПРАВОВАЯ ПОЗИЦИЯ / ВОЗРАЖЕНИЕ С ДОКАЗАТЕЛЬНЫМ СЕРТИФИКАТОМ LEAN 4 (RFLaw v5)\n1. Проверка темпоральной легальности акта (ФОИВ, опубликован 2026-02-01, Минюст=NONE): min законная дата=2026-02-11, нарушение барьера=ДА (АКТ НЕДЕЙСТВУЮЩИЙ).\n2. Статус решения по корпусу (nkrf_repaired_bill.rflaw на 2026-02-15): CERT_VERIFIED [SHA-256: 3ff4b9b11966677c].\n3. МОТИВИРОВКА[VERIFIED]: норма «Проект-ФЗ-Общепит-НДС0» (Проект-Поправка-2026) применима на 2026-02-15 | Гипотеза ((((режимУСН И отрасльОбщепит) И доходПредГод > 2000000000) И доходПредГод <= 2725000000)) доказана (7 шагов) при фактах [режимУСН=true, отрасльОбщепит=true, выбранПонижНДС=true, подакциз=false; доходПредГод=2500000000, доходТекГод=2500000000] | Исключения: исключения отсутствуют | Контр-нормы корпуса (10 шт.): не конкурируют/проиграли=10, не действуют=0, ложная гипотеза=0, заблокированы исключением=0 | Правовое последствие: СТАВКА(УСН_НДС, 0) | Всего проверено шагов вывода: 18",
-    "elapsed_ms": 37.8
+    "elapsed_ms": 38.0
   },
   "biz_usn": {
     "mode": "USN",
@@ -826,7 +1333,7 @@
     "split_k2_cliff_net_saving_rub": 1750000.0,
     "split_k2_seamless_net_saving_rub": 750000.0,
     "split_k2_full_biz_net_saving_rub": 1750000,
-    "elapsed_ms": 35.6
+    "elapsed_ms": 35.7
   },
   "biz_usn_20m": {
     "mode": "USN",
@@ -841,7 +1348,7 @@
     "split_k2_cliff_net_saving_rub": 750000.05,
     "split_k2_seamless_net_saving_rub": -249999.95,
     "split_k2_full_biz_net_saving_rub": 750000,
-    "elapsed_ms": 36.9
+    "elapsed_ms": 37.9
   },
   "biz_npd": {
     "mode": "NPD",
@@ -853,7 +1360,7 @@
     "npd_tax_rub": 114000,
     "ndfl_tax_rub": 59800,
     "total_tax_rub": 173800,
-    "elapsed_ms": 37.9
+    "elapsed_ms": 35.4
   },
   "orv_draft": {
     "corpus_name": "nkrf_usn_nds_draft.rflaw",
@@ -883,7 +1390,7 @@
       "LEX_SPECIALIS(ФОИВ-Ограничение-ЭЦП>ФОИВ-Регламент-ПриемДекл)"
     ],
     "orv_text": "ЗАКЛЮЧЕНИЕ ОРВ ЯДРА LEAN 4 (nkrf_usn_nds_draft.rflaw на дату 2026-02-15): ОТКЛОНИТЬ И НАПРАВИТЬ НА ДОРАБОТКУ\nПроверено норм: 11 | Сломанных бланкетов: 1 (НК-ст427-БланкетОКВЭД->ФОИВ-ПереченьОКВЭД-Задержка) | Мёртвых норм: 1 (Проект-Мертвая-Норма).\nНепротиворечивость CompleteProver: НЕТ — НК-164-п8-ставка5-2026:Проект-ФЗ-Общепит-НДС0:RATE_COLLISION.\nАвтосинтезатор BillRepair: предложено 5 минимальных поправок (REMOVE_DEAD(Проект-Мертвая-Норма); ALIGN_ENTRY(НК-ст427-БланкетОКВЭД,2026-03-02); LEX_SPECIALIS(Проект-ФЗ-Общепит-НДС0>НК-164-п8-ставка5-2026); LEX_SPECIALIS(Проект-ФЗ-Общепит-НДС0>НК-164-п8-ставка7-2026); LEX_SPECIALIS(ФОИВ-Ограничение-ЭЦП>ФОИВ-Регламент-ПриемДекл)).",
-    "elapsed_ms": 47.7
+    "elapsed_ms": 46.1
   },
   "orv_diff": {
     "corpus_name": "nkrf_usn_nds_draft.rflaw",
@@ -1073,6 +1580,38 @@
       " ТО: ПРАВО(СубъектМСП, ПрименятьТариф15)",
       " ССЫЛКИ: ЖИВАЯ->ФОИВ-ПереченьОКВЭД-Задержка"
     ],
-    "elapsed_ms": 44.8
+    "elapsed_ms": 42.6
+  },
+  "semantic_diff_hike": {
+    "valid": true,
+    "old_corpus": "nkrf_base_2026.rflaw",
+    "new_corpus": "nkrf_hike_draft_2026.rflaw",
+    "date": "2026-02-15",
+    "non_worsening": false,
+    "non_worsening_status": "WORSENING",
+    "worsening_witness": {
+      "bools": "режимУСН=1;подакциз=0;выбранПонижНДС=1",
+      "ints": "доходТекГод=1500000001;доходПредГод=1499999999"
+    },
+    "equivalent": false,
+    "equiv_status": "DIVERGES",
+    "diverges_witness": {
+      "bools": "режимУСН=1;подакциз=0;выбранПонижНДС=0",
+      "ints": "доходТекГод=1500000001;доходПредГод=1499999999"
+    },
+    "elapsed_ms": 38.5
+  },
+  "semantic_diff_same": {
+    "valid": true,
+    "old_corpus": "nkrf_base_2026.rflaw",
+    "new_corpus": "nkrf_base_2026.rflaw",
+    "date": "2026-02-15",
+    "non_worsening": true,
+    "non_worsening_status": "NON_WORSENING",
+    "worsening_witness": null,
+    "equivalent": true,
+    "equiv_status": "EQUIVALENT",
+    "diverges_witness": null,
+    "elapsed_ms": 37.7
   }
 }

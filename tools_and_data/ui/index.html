@@ -15,7 +15,7 @@ __STYLE_TAG__
       </div>
       <div>
         <div class="brand-name">Правовой Щит</div>
-        <div class="brand-sub">RFLaw Studio v0.9 · Lean 4</div>
+        <div class="brand-sub">RFLaw Studio v1.0 · Lean 4</div>
       </div>
     </div>
 
@@ -43,7 +43,7 @@ __STYLE_TAG__
       <button class="nav-item pro-only pro-only-flex" data-view="math" onclick="goView('math'); renderMathView()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19h16"/><path d="M4 5h16"/><path d="M7 9l4 3-4 3"/><path d="M13 15h4"/></svg>
         <span>Математика и Lean 4</span>
-        <span class="nav-badge">91</span>
+        <span class="nav-badge" id="navMathBadge">105</span>
       </button>
     </nav>
 
@@ -111,8 +111,8 @@ __STYLE_TAG__
       <div class="steps-strip">
         <div class="step-tile">
           <div class="step-num">Шаг 1 · Формальная модель</div>
-          <b>91 теорема в ядре Lean 4</b>
-          <span>Без эвристик и <code>sorry</code> проверяются все суммы и даты календаря, а не единичные примеры.</span>
+          <b>105 теорем в ядре Lean 4</b>
+          <span>Без эвристик и <code>sorry</code> проверяются все суммы, даты и поправки, а не единичные примеры.</span>
         </div>
         <div class="step-tile">
           <div class="step-num">Шаг 2 · Доказательство решения</div>
@@ -121,15 +121,15 @@ __STYLE_TAG__
         </div>
         <div class="step-tile">
           <div class="step-num">Шаг 3 · Бесшовная реформа</div>
-          <b>Нет наказания за рост</b>
-          <span>Математически доказанные маржинальные формулы заменяют обрывы плавной шкалой.</span>
+          <b>89 субъектов РФ без обрывов</b>
+          <span>Композиционная реформа НДФЛ + ПП № 2330 + субсидии ЖКХ доказательно сохраняет мотивацию к труду.</span>
         </div>
       </div>
 
       <div class="pro-banner pro-only pro-only-flex" onclick="goView('math'); renderMathView()">
         <div>
           <div class="step-num" style="color:var(--accent)">Режим Pro активен</div>
-          <b>Открыть полную доказательную базу Lean 4.24.0: 91 теорема, аксиомы и 17 мутационных атак</b>
+          <b>Открыть полную доказательную базу Lean 4.24.0: 105 теорем, 17 модулей, 89 субъектов РФ и 21 мутационная атака</b>
         </div>
         <span class="disc-cta">Открыть теоремы →</span>
       </div>
@@ -149,6 +149,7 @@ __STYLE_TAG__
           <div class="seg">
             <button type="button" id="tabSocInc" class="active" onclick="setSocMode('income')">Порог зарплаты</button>
             <button type="button" id="tabSocDep" onclick="setSocMode('deposit')">Порог вклада</button>
+            <button type="button" id="tabSocJoint" onclick="setSocMode('joint')">Тройной (+ЖКХ)</button>
           </div>
 
           <div id="socIncGroup" class="primary-control">
@@ -163,6 +164,23 @@ __STYLE_TAG__
               <button class="chip" type="button" onclick="setIncomeQuick('over')">+100 ₽ обрыв</button>
               <button class="chip" type="button" onclick="nudgeIncome(-100)">−100 ₽</button>
             </div>
+          </div>
+
+          <div id="socJointGroup" class="primary-control hidden">
+            <div class="ctrl-head">
+              <span class="ctrl-title">Расходы ЖКУ (стандарт, ₽/мес)</span>
+              <span class="ctrl-val" id="socJkuLbl">9 500 ₽ · МДД 22%</span>
+            </div>
+            <div class="row2 field" style="margin-bottom:8px">
+              <div><label>ЖКУ норма / мес (₽)</label><input id="socJku" type="number" value="9500" step="500" oninput="syncJkuLbl(); schedSocial()"/></div>
+              <div><label>МДД субъекта (%)</label><input id="socMdd" type="number" value="22" min="0" max="47" step="1" oninput="syncJkuLbl(); schedSocial()"/></div>
+            </div>
+            <div class="chip-row">
+              <button class="chip" type="button" onclick="setRegionQuick('rf_avg')">РФ 22%</button>
+              <button class="chip" type="button" onclick="setRegionQuick('moscow')">Москва 10%</button>
+              <button class="chip" type="button" onclick="setRegionQuick('spb')">СПб 14%</button>
+            </div>
+            <div class="ctrl-note">НДФЛ 13% + ПП № 2330 (пособие) + ПП № 761 (ЖКХ). При реформе гарантирован доход ≥25% от каждого рубля.</div>
           </div>
 
           <div id="socDepGroup" class="primary-control hidden">
@@ -201,7 +219,8 @@ __STYLE_TAG__
           <details class="quiet-drawer" id="socFamilyDrawer">
             <summary>Семья и регион · <span id="socSummaryLbl">2 взр., 2 дет. · РФ</span></summary>
             <div class="field">
-              <label>Региональный ПМ 2026</label>
+              <label>Субъект РФ 2026 (все 89 регионов)</label>
+              <input id="socRegSearch" type="search" placeholder="Поиск среди 89 субъектов РФ..." oninput="filterRegions(this.value)" style="margin-bottom:6px"/>
               <select id="socRegion" onchange="applyRegion(); schedSocial()"></select>
             </div>
             <div class="row2 field">
@@ -266,17 +285,25 @@ __STYLE_TAG__
               <div class="case-item-title">Отменили региональную льготу (ст. 73)</div>
               <div class="case-item-who">Когда федеральный акт спорит с законом региона</div>
             </button>
+            <button type="button" class="case-item" data-case="custom" onclick="selectShieldCase('custom')">
+              <div class="case-item-title">Проверить свой документ / приказ</div>
+              <div class="case-item-who">Срок вступления в силу, ретроспективность и Минюст</div>
+            </button>
           </div>
           <select id="shCase" class="hidden" onchange="selectShieldCase(this.value)"></select>
-          <details class="quiet-drawer">
+          <details class="quiet-drawer" id="shDrawer">
             <summary>Проверить свои даты и реквизиты акта</summary>
+            <div class="field">
+              <label>Название акта / документа (опционально)</label>
+              <input id="shCustomTitle" placeholder="Например: Приказ ФНС № ..." oninput="sched('sh', runShield)"/>
+            </div>
             <div class="row2 field">
               <div><label>Вид акта</label><select id="shKind" onchange="runShield()"><option value="ФЗ">ФЗ (закон)</option><option value="ФОИВ">ФОИВ (приказ)</option></select></div>
-              <div><label>Режим</label><select id="shRegime" onchange="runShield()"><option value="НАЛОГ_ГОД">Налоговый (ст. 5)</option><option value="ОБЩИЙ_5ФЗ">Общий 10 дн.</option></select></div>
+              <div><label>Режим</label><select id="shRegime" onchange="runShield()"><option value="НАЛОГ_ГОД">Налоговый год (ст. 5)</option><option value="НАЛОГ_КВАРТАЛ">Налоговый кв. (ст. 5)</option><option value="ОБЩИЙ_5ФЗ">Общий 10 дн.</option></select></div>
             </div>
             <div class="field">
               <label>Публикация / Применение / Минюст</label>
-              <div class="row3"><input id="shPub" value="2025-11-28" oninput="sched('sh', runShield)"/><input id="shDecl" value="2026-01-01" oninput="sched('sh', runShield)"/><input id="shMiny" value="NONE" oninput="sched('sh', runShield)"/></div>
+              <div class="row3"><input id="shPub" type="date" value="2025-11-28" oninput="sched('sh', runShield)"/><input id="shDecl" type="date" value="2026-01-01" oninput="sched('sh', runShield)"/><input id="shMiny" value="NONE" oninput="sched('sh', runShield)"/></div>
             </div>
           </details>
           <div class="auto-hint">Проверка в ядре Lean 4 автоматически</div>
@@ -326,6 +353,19 @@ __STYLE_TAG__
               <input id="npdLeg" type="number" value="110000" step="5000" oninput="schedBiz()"/>
             </div>
           </div>
+          <div class="pro-only" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-strong)">
+            <div class="ctrl-head" style="margin-bottom:6px">
+              <span class="ctrl-title" style="font-size:11.5px;color:var(--accent)">Pro · Конструктор шкалы НДС</span>
+            </div>
+            <div class="row2 field">
+              <div><label>Порог 1 (млн ₽)</label><input id="bizProT1" type="number" value="20" min="1" step="5" oninput="schedBiz()"/></div>
+              <div><label>Ставка 1 (%)</label><input id="bizProR1" type="number" value="5" min="0" max="20" step="1" oninput="schedBiz()"/></div>
+            </div>
+            <div class="row2 field">
+              <div><label>Порог 2 (млн ₽)</label><input id="bizProT2" type="number" value="272.5" min="10" step="10" oninput="schedBiz()"/></div>
+              <div><label>Ставка 2 (%)</label><input id="bizProR2" type="number" value="7" min="0" max="25" step="1" oninput="schedBiz()"/></div>
+            </div>
+          </div>
           <div class="auto-hint">Пересчёт в ядре Lean 4 автоматически</div>
         </div>
         <div class="card stage-card" id="bizOut">Расчёт бизнес-профиля Lean 4...</div>
@@ -342,15 +382,59 @@ __STYLE_TAG__
       </div>
       <div class="workspace">
         <div class="card controls-card">
-          <div class="field">
-            <label>Пакет законопроекта (.rflaw)</label>
-            <select id="orvCorpus" onchange="syncOrvDate(); runOrv()"></select>
+          <div class="seg">
+            <button type="button" id="tabOrvCheck" class="active" onclick="setOrvMode('orv')">Проверка пакета</button>
+            <button type="button" id="tabOrvSemDiff" onclick="setOrvMode('semdiff')">Дифф поправок (ст. 5)</button>
           </div>
-          <div class="field">
-            <label>Контрольная дата проверки</label>
-            <input id="orvDate" value="2026-02-15"/>
+          <div id="orvPkgGroup">
+            <div class="field">
+              <label>Пакет законопроекта (.rflaw)</label>
+              <select id="orvCorpus" onchange="syncOrvDate(); runOrv()"></select>
+            </div>
+            <div class="field">
+              <label>Контрольная дата проверки</label>
+              <input id="orvDate" value="2026-02-15"/>
+            </div>
+            <button class="btn-primary" onclick="runOrv()">Проверить пакет</button>
+            <details class="quiet-drawer pro-only" id="orvCustomDrawer">
+              <summary>Pro · Свой законопроект (.rflaw DSL)</summary>
+              <div class="field">
+                <label>Редактор норм на русском DSL .rflaw</label>
+                <textarea id="orvCustomDsl" class="rflaw-editor" rows="9">НОРМА: СвойПроект-ст1
+АКТ: Проект-ФЗ
+ВИД: ФЗ
+РЕЖИМ: ОБЩИЙ_5ФЗ
+ПРИНЯТ: 2026-03-01
+ОПУБЛИКОВАН: 2026-03-10
+ВСТУПАЕТ: 2026-04-01
+УТРАТИЛ: НЕТ
+ЕО: 10
+ВЕДЕНИЕ: ФЕДЕРАЛЬНОЕ
+ОТРАСЛЬ: НК_РФ
+КЛАСС: РАСЧЕТНАЯ
+ОБЛАСТЬ: гл.21_НК_РФ
+ЕСЛИ: режимУСН
+ТО: СТАВКА(УСН_НДС, 0)
+ФОИВ_ОТКР: НЕТ</textarea>
+              </div>
+              <button class="btn-primary" type="button" onclick="runOrvCustom()">Проверить свой .rflaw</button>
+            </details>
           </div>
-          <button class="btn-primary" onclick="runOrv()">Проверить пакет</button>
+          <div id="orvSemDiffGroup" class="hidden">
+            <div class="field">
+              <label>Действующая редакция (Old)</label>
+              <select id="orvOldCorpus"></select>
+            </div>
+            <div class="field">
+              <label>Проект поправки (New)</label>
+              <select id="orvNewCorpus"></select>
+            </div>
+            <div class="field">
+              <label>Контрольная дата</label>
+              <input id="orvDiffDate" value="2026-02-15"/>
+            </div>
+            <button class="btn-primary" type="button" onclick="runSemDiff()">Проверить неухудшение (ст. 5 НК)</button>
+          </div>
         </div>
         <div class="card stage-card" id="orvOut">Прогон CompleteProver + BillRepair...</div>
       </div>

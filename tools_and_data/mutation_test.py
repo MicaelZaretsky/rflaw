@@ -154,6 +154,34 @@ MUTATIONS = [
         "replacement": "else if false then",
         "desc": "Игнорирование обрыва по процентам вклада (> 1 ПМ) в правилах единого пособия (ПП № 2330)",
     },
+    {
+        "id": "M18_Joint_break_compositional_sum",
+        "file": "RFLaw/Mechanism/JointTaxBenefit.lean",
+        "target": "[ { baseKop := baseSoc, thresholdKop := thSoc, taperBps := 4000 }",
+        "replacement": "[ { baseKop := baseSoc, thresholdKop := thSoc, taperBps := 7500 }",
+        "desc": "Нарушение композиционной суммы в единой реформе 2026 (13% + 75% + 22% = 110% > 100%)",
+    },
+    {
+        "id": "M19_Joint_drop_housing_norm_cap",
+        "file": "RFLaw/Mechanism/JointTaxBenefit.lean",
+        "target": "jkuNormKop - ownShare",
+        "replacement": "jkuNormKop + ownShare",
+        "desc": "Выход жилищной субсидии ПП № 761 за пределы регионального стандарта стоимости ЖКХ",
+    },
+    {
+        "id": "M20_Amendment_ignore_rate_hike",
+        "file": "RFLaw/NormLogic/AmendmentImpact.lean",
+        "target": "| .taxRate obj2 r2 => obj == obj2 && r1 < r2",
+        "replacement": "| .taxRate obj2 _r2 => obj == obj2 && false",
+        "desc": "Сокрытие повышения налоговой ставки в верификаторе не-ухудшения поправок (ст. 5 НК РФ)",
+    },
+    {
+        "id": "M21_Amendment_skip_forward_equiv",
+        "file": "RFLaw/NormLogic/AmendmentImpact.lean",
+        "target": "wins1.all (fun n => effectPresent n.effect wins2) &&",
+        "replacement": "true &&",
+        "desc": "Пропуск проверки потери существующих норм при верификации эквивалентности редакций",
+    },
 ]
 
 
@@ -197,32 +225,37 @@ def main():
             detail = ""
             try:
                 fp.write_bytes(mut_txt.encode("utf-8"))
-                # Stage 1: Lean compiler & proofs (`lake build`)
+                # Stage 1: Lean compiler & proofs (`lake build`) + runtime Tests guards
                 b_res = run_cmd([lake_exe, "build"], LEAN_DIR, env, timeout=120)
                 if b_res.returncode != 0:
                     killed_by = "LEAN_PROOF_OR_GUARD"
                     err_lines = [l for l in (b_res.stdout + "\n" + b_res.stderr).splitlines() if "error:" in l]
                     detail = err_lines[0][:180] if err_lines else "lake build failed"
                 else:
-                    # Stage 2: Golden FNS cases
-                    g_res = run_cmd([sys.executable, "tools_and_data/golden_fns_verify.py"], ROOT_DIR, env, timeout=60)
-                    if g_res.returncode != 0:
-                        killed_by = "GOLDEN_FNS_ORACLE"
-                        detail = (g_res.stderr or g_res.stdout).strip()[:180]
+                    t_res = run_cmd([lake_exe, "env", "lean", "RFLaw/Tests.lean"], LEAN_DIR, env, timeout=60)
+                    if t_res.returncode != 0:
+                        killed_by = "LEAN_TESTS_GUARD"
+                        detail = (t_res.stderr or t_res.stdout).strip()[:180]
                     else:
-                        # Stage 3: Z3 + Lean Consistency Solver
-                        c_res = run_cmd([sys.executable, "tools_and_data/consistency_solver.py"], ROOT_DIR, env, timeout=60)
-                        if c_res.returncode != 0:
-                            killed_by = "Z3_CONSISTENCY_SOLVER"
-                            detail = (c_res.stderr or c_res.stdout).strip()[:180]
+                        # Stage 2: Golden FNS cases
+                        g_res = run_cmd([sys.executable, "tools_and_data/golden_fns_verify.py"], ROOT_DIR, env, timeout=60)
+                        if g_res.returncode != 0:
+                            killed_by = "GOLDEN_FNS_ORACLE"
+                            detail = (g_res.stderr or g_res.stdout).strip()[:180]
                         else:
-                            # Stage 4: V4 Arbitrage Hunter & Proof-Carrying Gate
-                            a_res = run_cmd([sys.executable, "tools_and_data/arbitrage_hunter.py"], ROOT_DIR, env, timeout=60)
-                            if a_res.returncode != 0:
-                                killed_by = "V4_ARBITRAGE_PCC_GATE"
-                                detail = (a_res.stderr or a_res.stdout).strip()[:180]
+                            # Stage 3: Z3 + Lean Consistency Solver
+                            c_res = run_cmd([sys.executable, "tools_and_data/consistency_solver.py"], ROOT_DIR, env, timeout=60)
+                            if c_res.returncode != 0:
+                                killed_by = "Z3_CONSISTENCY_SOLVER"
+                                detail = (c_res.stderr or c_res.stdout).strip()[:180]
                             else:
-                                killed_by = "SURVIVED"
+                                # Stage 4: V4 Arbitrage Hunter & Proof-Carrying Gate
+                                a_res = run_cmd([sys.executable, "tools_and_data/arbitrage_hunter.py"], ROOT_DIR, env, timeout=60)
+                                if a_res.returncode != 0:
+                                    killed_by = "V4_ARBITRAGE_PCC_GATE"
+                                    detail = (a_res.stderr or a_res.stdout).strip()[:180]
+                                else:
+                                    killed_by = "SURVIVED"
             finally:
                 fp.write_bytes(originals[fp])
 
@@ -262,7 +295,7 @@ def main():
         "total_elapsed_sec": round(time.perf_counter() - t_start, 2),
         "mutations": results,
     }
-    out_file = RES_DIR / "v5_mutation_report.json"
+    out_file = RES_DIR / "v10_mutation_report.json"
     out_file.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"MUTATION TEST COMPLETE: {killed_count}/{len(results)} killed ({summary['mutation_score_pct']}%)")
     if killed_count != len(results):

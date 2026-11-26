@@ -1,7 +1,9 @@
-# RFLaw (`v0.9.0`) — Доказательное право, механизм-дизайн и «Правовой Щит Гражданина» на Lean 4
+# RFLaw (`v1.0.0`) — Доказательное право, механизм-дизайн и «Правовой Щит Гражданина» на Lean 4
 
-> **English Summary:** **RFLaw** is an open-source, machine-verified legal & fiscal engineering framework for Russian law built in **Lean 4.24.0 (`stdlib`-only, no `Mathlib`)** with a zero-CDN interactive web studio (`RFLaw Studio`). It proves **91 universal theorems** (`0 sorryAx`, `0 Lean.ofReduceBool`, **17/17** real source mutations killed, **11/11** golden tax oracle checks) covering constitutional act hierarchy, 5 temporal entry regimes, Curry–Howard proof-carrying legal certificates, tax mechanism design (`TaxTrilemma`, eliminating "1-ruble cliffs" in VAT/USN and social benefit poverty traps under Decree No. 2330), and a complete cellular solver + minimal-patch bill repair engine (`CompleteProver` + `BillRepair`) for Russian `.rflaw` legal DSL specs.
-> See [`examples/api_quickstart.py`](examples/api_quickstart.py) and [`CONTRIBUTING.md`](CONTRIBUTING.md).
+> **Live Interactive Demo (GitHub Pages):** https://micaelzaretsky.github.io/rflaw/
+>
+> **English Summary:** **RFLaw** is an open-source, machine-verified legal & fiscal engineering framework for Russian law built in **Lean 4.24.0 (`stdlib`-only, no `Mathlib`)** with a zero-CDN interactive web studio (`RFLaw Studio v1.0`). It proves **105 universal theorems** across **17 modules** (`0 sorryAx`, `0 Lean.ofReduceBool`, **21/21** real source mutations killed, **89/89** Russian federal subjects benchmarked, **11/11** golden tax oracle checks) covering constitutional act hierarchy, 5 temporal entry regimes, Curry–Howard proof-carrying legal certificates, **compositional tax+benefit+housing stability (`JointTaxBenefit`)**, **kernel-verified semantic diff & non-worsening (`AmendmentImpact`, Art. 55(2) Const. / Art. 5(2) Tax Code)**, tax mechanism design (`TaxTrilemma`), and a complete cellular solver + minimal-patch repair engine (`CompleteProver` + `BillRepair`) for Russian `.rflaw` legal DSL specs.
+> See [`16_Прорыв_RFLaw_v1_0_Композиционная_Теория_и_Семантический_Дифф.md`](16_Прорыв_RFLaw_v1_0_Композиционная_Теория_и_Семантический_Дифф.md), [`examples/api_quickstart.py`](examples/api_quickstart.py), and [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ---
 
@@ -13,14 +15,15 @@
 - лишний **`1 ₽` выручки** сверх `20 млн ₽` по 425-ФЗ включает 5% НДС на весь оборот (`1 000 000 ₽`, [TaxTrilemma.lean](lean_rf/RFLaw/Mechanism/TaxTrilemma.lean)), создавая колоссальный стимул к дроблению бизнеса;
 - ведомства применяют приказы ФОИВ без регистрации Минюста или задним числом (`Temporal.lean`), а законопроекты принимаются с внутренними коллизиями.
 
-**RFLaw v0.9.0** превращает проверку этих свойств из спора мнений в **машинную теорему Lean 4** и живой веб-инструмент для граждан, юристов, предпринимателей и разработчиков законодательства.
+**RFLaw v1.0.0** превращает проверку этих свойств из спора мнений в **машинную теорему Lean 4** и живой веб-инструмент для граждан, юристов, предпринимателей и разработчиков законодательства.
 
-| Метрика доверия (`v0.9.0`) | Значение | Где проверить |
+| Метрика доверия (`v1.0.0`) | Значение | Где проверить |
 | --- | --- | --- |
-| **Доказанные теоремы Lean 4.24.0** | **`91` универсальная теорема** (`15` модулей, `0 sorryAx`, `0 ofReduceBool`) | [`lean_rf/RFLaw/Audit.lean`](lean_rf/RFLaw/Audit.lean), [`axioms_v5_audit.log`](tools_and_data/results/axioms_v5_audit.log) |
-| **Мутационное тестирование исходников** | **`17 / 17` убито (`100.0%`)** | [`tools_and_data/mutation_test.py`](tools_and_data/mutation_test.py), [`v5_mutation_report.json`](tools_and_data/results/v5_mutation_report.json) |
+| **Доказанные теоремы Lean 4.24.0** | **`105` универсальных теорем** (`17` модулей, `0 sorryAx`, `0 ofReduceBool`) | [`lean_rf/RFLaw/Audit.lean`](lean_rf/RFLaw/Audit.lean), [`axioms_v10_audit.log`](tools_and_data/results/axioms_v10_audit.log) |
+| **Мутационное тестирование исходников** | **`21 / 21` убито (`100.0%`)** | [`tools_and_data/mutation_test.py`](tools_and_data/mutation_test.py), [`v10_mutation_report.json`](tools_and_data/results/v10_mutation_report.json) |
+| **Масштабный бенчмарк субъектов РФ** | **`89 / 89` субъектов РФ** (тройная реформа `100%` монотонна) | [`tools_and_data/benchmark_89_regions.py`](tools_and_data/benchmark_89_regions.py), [`v10_89_regions_report.json`](tools_and_data/results/v10_89_regions_report.json) |
 | **Эталонные расчёты ФНС / налогов** | **`11 / 11` пройдено** + 52 000 дифф-проверок | [`tools_and_data/golden_fns_verify.py`](tools_and_data/golden_fns_verify.py), [`v2_golden_fns.json`](tools_and_data/results/v2_golden_fns.json) |
-| **Веб-студия + Режим Pro** | `Zero-CDN` UI, нативный мост к `rf_cli`, `0` обязательных pip-пакетов | [`tools_and_data/citizen_shield_app.py`](tools_and_data/citizen_shield_app.py), [`tools_and_data/ui/`](tools_and_data/ui/index.html) |
+| **Веб-студия + Режим Pro + Pages** | `Zero-CDN` UI, интерактивный GitHub Pages, `0` обязательных pip-пакетов | [`tools_and_data/citizen_shield_app.py`](tools_and_data/citizen_shield_app.py), [`docs/index.html`](docs/index.html) |
 | **Лицензия** | `MIT` | [`LICENSE`](LICENSE) |
 
 ---
@@ -47,21 +50,21 @@ python tools_and_data/citizen_shield_app.py --port 8765
 ```
 Откройте в браузере `127.0.0.1:8765`.
 - По умолчанию открывается **простой режим** для человека (обзор обрывов, симулятор семьи и вкладов ПП № 2330, проверка отказа/штрафа с готовым письмом, радар УСН/НПД, кабинет ОРВ).
-- Неброская кнопка **`Режим Pro`** внизу левого меню включает полный каталог **91 теоремы**, шпаргалку синтаксиса Lean 4, аудит аксиом, живые формулы `EMTR` и отчёт **17 мутационных атак**.
-- Без запуска сервера можно сразу открыть статический автономный снимок: [`tools_and_data/results/citizen_shield_demo.html`](tools_and_data/results/citizen_shield_demo.html).
+- Неброская кнопка **`Режим Pro`** внизу левого меню включает полный каталог **105 теорем**, шпаргалку синтаксиса Lean 4, аудит аксиом, песочницу ставок, редактор `.rflaw` и отчёт **21 мутационной атаки**.
+- Без запуска сервера можно сразу открыть интерактивный статический снимок для GitHub Pages: [`docs/index.html`](docs/index.html) (или [`tools_and_data/results/citizen_shield_demo.html`](tools_and_data/results/citizen_shield_demo.html)).
 
 ---
 
 ## 4 способа переиспользовать RFLaw в других проектах
 
 1. **Как пакетную утилиту / движок в любом языке (`rf_cli batch`)**
-   - Нативный бинарник принимает табулированные команды (`SOCIAL_CHECK`, `SEAMLESS_VS_CLIFF`, `CHECK_ENTRY`, `PRODUCE_CERT`, `PROVE_CONSISTENT`, `SYNTH_REPAIR`, `BIZ_V2`, `NPD_V2`) через `stdin`.
+   - Нативный бинарник принимает табулированные команды (`SOCIAL_CHECK`, `JOINT_CHECK`, `SEMANTIC_DIFF`, `SEAMLESS_VS_CLIFF`, `CHECK_ENTRY`, `PRODUCE_CERT`, `PROVE_CONSISTENT`, `SYNTH_REPAIR`, `BIZ_V2`, `NPD_V2`) через `stdin`.
    - Готовый рабочий пример на чистом Python без сторонних библиотек: [`examples/api_quickstart.py`](examples/api_quickstart.py).
 2. **Как локальный HTTP JSON API**
-   - `GET /api/math` — полный индекс 91 теоремы Lean 4 и мутационного аудита.
-   - `POST /api/social`, `/api/shield`, `/api/biz`, `/api/orv`, `/api/orv_diff` — вычисления и сертификаты из скомпилированного ядра Lean.
+   - `GET /api/math` — полный индекс 105 теорем Lean 4 и мутационного аудита (21/21).
+   - `POST /api/social`, `/api/shield`, `/api/biz`, `/api/orv`, `/api/orv_diff`, `/api/orv_custom`, `/api/semantic_diff` — вычисления, семантический дифф и сертификаты из скомпилированного ядра Lean.
 3. **Как библиотеку Lean 4 (`import RFLaw`)**
-   - Модули `TaxTrilemma`, `UniversalBenefit`, `Certificate`, `CompleteProver`, `BillRepair`, `Temporal`, `Bitemporal`, `Hierarchy` подключаются напрямую в смежных проектах формального права и механизм-дизайна.
+   - Модули `JointTaxBenefit`, `AmendmentImpact`, `TaxTrilemma`, `UniversalBenefit`, `Certificate`, `CompleteProver`, `BillRepair`, `Temporal`, `Bitemporal`, `Hierarchy` подключаются напрямую в смежных проектах формального права и механизм-дизайна.
 4. **Как декларативный русский DSL `.rflaw` для законопроектов и ОРВ**
    - Скопируйте [`examples/custom_bill_sample.rflaw`](examples/custom_bill_sample.rflaw) или пакеты из [`tools_and_data/corpora/`](tools_and_data/corpora/nkrf_usn_nds_draft.rflaw) и прогоните их через `CompleteProver + BillRepair`.
 
@@ -78,6 +81,7 @@ python tools_and_data/citizen_shield_app.py --port 8765
 ```powershell
 node --check tools_and_data/ui/app.js
 python tools_and_data/golden_fns_verify.py
+python tools_and_data/benchmark_89_regions.py
 python tools_and_data/citizen_shield_app.py --smoke-test
 python examples/api_quickstart.py
 python tools_and_data/audit_project.py
@@ -85,7 +89,7 @@ python tools_and_data/audit_project.py
 
 ---
 
-## Полная серия исследований и архитектурной документации (`00–15`)
+## Полная серия исследований и архитектурной документации (`00–16`)
 
 | Документ | Содержание |
 | --- | --- |
@@ -104,4 +108,5 @@ python tools_and_data/audit_project.py
 | [`12_Доказательное_нормотворчество_RFLaw_v3.md`](12_Доказательное_нормотворчество_RFLaw_v3.md) | **RFLaw v3:** `CompleteProver`, битемпоральность, авторемонт `BillRepair`, `72` теоремы, `13/13` мутаций |
 | [`13_Манифест_и_теория_доказательного_права_RFLaw_v4.md`](13_Манифест_и_теория_доказательного_права_RFLaw_v4.md) | **RFLaw v4:** трилемма налогового механизма, бесшовный НДС, сертификаты Карри–Ховарда, `85` теорем |
 | [`14_Правовой_Щит_Гражданина_MVP_и_Экосистема_RFLaw_v5.md`](14_Правовой_Щит_Гражданина_MVP_и_Экосистема_RFLaw_v5.md) | **RFLaw v5:** «Правовой Щит Гражданина» MVP, ловушка бедности `ПП № 2330`, `91` теорема, `17/17` мутаций |
-| [`15_Журнал_эволюции_решений_и_handoff_RFLaw_v5.md`](15_Журнал_эволюции_решений_и_handoff_RFLaw_v5.md) | Журнал эволюции, честный разбор ошибок (`UX` + код), инварианты и план развития к `1.0` |
+| [`15_Журнал_эволюции_решений_и_handoff_RFLaw_v5.md`](15_Журнал_эволюции_решений_и_handoff_RFLaw_v5.md) | Журнал эволюции, честный разбор ошибок (`UX` + код), инварианты и план развития |
+| [`16_Прорыв_RFLaw_v1_0_Композиционная_Теория_и_Семантический_Дифф.md`](16_Прорыв_RFLaw_v1_0_Композиционная_Теория_и_Семантический_Дифф.md) | **RFLaw v1.0.0:** композиционная стабильность (`JointTaxBenefit`), полный семантический дифф (`AmendmentImpact`), **89 субъектов РФ**, **`105` теорем**, **`21/21` мутаций** |

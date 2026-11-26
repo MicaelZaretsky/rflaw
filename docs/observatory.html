@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<title>RFLaw v4 — Обсерватория доказательного механизма права</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background: #020617; color: #e2e8f0; line-height: 1.5; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { margin: 0 0 8px; font-size: 28px; color: #f8fafc; }
+  .sub { color: #94a3b8; margin-bottom: 24px; font-size: 15px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 24px; }
+  .kpi { background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; padding: 16px; }
+  .kpi .lbl { font-size: 12px; color: #94a3b8; text-transform: uppercase; letter-spacing: .04em; }
+  .kpi .val { font-size: 24px; font-weight: 700; color: #38bdf8; margin-top: 4px; }
+  .kpi .note { font-size: 12px; color: #cbd5e1; margin-top: 4px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(520px, 1fr)); gap: 18px; margin-bottom: 24px; }
+  .panel { background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; padding: 18px; margin-bottom: 22px; }
+  h2 { margin: 0 0 12px; font-size: 19px; color: #f1f5f9; }
+  .sim-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: center; }
+  .sim-box { background: #1e293b; border-radius: 10px; padding: 14px; }
+  label { display: block; font-size: 13px; color: #cbd5e1; margin-bottom: 6px; }
+  input[type=range] { width: 100%; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #1e293b; }
+  th { color: #94a3b8; font-weight: 600; background: #0b1220; }
+  code { background: #1e293b; padding: 2px 6px; border-radius: 4px; color: #7dd3fc; font-size: 12px; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+  .pill.ok { background: #064e3b; color: #6ee7b7; }
+  .pill.warn { background: #78350f; color: #fde68a; }
+  .pill.danger { background: #7f1d1d; color: #fecaca; margin-left: 6px; }
+  .card { background: #0b1220; border: 1px solid #1e293b; border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
+  .card-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 6px; }
+  .hash { margin-left: auto; font-family: monospace; font-size: 12px; color: #94a3b8; }
+  .card-title { font-weight: 600; color: #f8fafc; margin-bottom: 4px; }
+  .meta { font-size: 13px; color: #cbd5e1; margin-bottom: 6px; }
+  .motivation { background: #0f172a; border-left: 3px solid #38bdf8; padding: 8px 12px; font-size: 13px; color: #e2e8f0; border-radius: 4px; }
+  .tamper-list { margin: 8px 0 0; padding-left: 20px; font-size: 12px; color: #cbd5e1; }
+  .muted { color: #94a3b8; font-size: 12px; margin: 8px 0 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>RFLaw v4 — Обсерватория доказательного права и механизм-дизайна</h1>
+  <div class="sub">Синтез доказательного механизм-дизайна (Tax Trilemma + Бесшовный НК РФ) и Proof-Carrying Legal Decisions (Карри–Ховард) · Zero-CDN, вычислено нативном ядром <code>rf_cli.exe</code> (Lean 4.24.0)</div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="lbl">Нарушения NetMonotone (425-ФЗ)</div><div class="val" style="color:#fb7185">2 обрыва</div><div class="note">Потери чистого дохода на +1 ₽ у 20М и 272.5М</div></div>
+    <div class="kpi"><div class="lbl">Нарушения NetMonotone (Бесшовная)</div><div class="val" style="color:#4ade80">0 (Δ=0)</div><div class="note">Универсальная теорема <code>marginalScale_netMonotone</code></div></div>
+    <div class="kpi"><div class="lbl">Пик арбитража дробления 425-ФЗ</div><div class="val" style="color:#fb7185">23,916,667 ₽</div><div class="note">Выручка 500,000,000 ₽, k=2 юрлица</div></div>
+    <div class="kpi"><div class="lbl">Proof-Carrying + Tamper Defense</div><div class="val" style="color:#4ade80">3 / 6/6</div><div class="note">Сертификаты с мотивировкой и 100% отсевом подмен</div></div>
+  </div>
+
+  <div class="grid2">
+    <div class="panel"><h2>1. Пороговый НДС 425-ФЗ vs Бесшовная маржинальная шкала</h2><svg viewBox="0 0 640 270" width="100%" height="270" style="background:#0f172a;border-radius:10px;border:1px solid #1e293b">
+  <line x1="64" y1="232.0" x2="620" y2="232.0" stroke="#273244" stroke-dasharray="3,3"/><text x="56" y="236.0" text-anchor="end" fill="#94a3b8" font-size="11">0М</text><line x1="64" y1="173.7" x2="620" y2="173.7" stroke="#273244" stroke-dasharray="3,3"/><text x="56" y="177.7" text-anchor="end" fill="#94a3b8" font-size="11">10М</text><line x1="64" y1="115.3" x2="620" y2="115.3" stroke="#273244" stroke-dasharray="3,3"/><text x="56" y="119.3" text-anchor="end" fill="#94a3b8" font-size="11">20М</text><line x1="64" y1="57.0" x2="620" y2="57.0" stroke="#273244" stroke-dasharray="3,3"/><text x="56" y="61.0" text-anchor="end" fill="#94a3b8" font-size="11">30М</text><line x1="86.2" y1="22" x2="86.2" y2="232" stroke="#1e293b"/><text x="86.2" y="254" text-anchor="middle" fill="#94a3b8" font-size="11">20М</text><line x1="175.2" y1="22" x2="175.2" y2="232" stroke="#1e293b"/><text x="175.2" y="254" text-anchor="middle" fill="#94a3b8" font-size="11">100М</text><line x1="367.0" y1="22" x2="367.0" y2="232" stroke="#1e293b"/><text x="367.0" y="254" text-anchor="middle" fill="#94a3b8" font-size="11">272.5М</text><line x1="508.8" y1="22" x2="508.8" y2="232" stroke="#1e293b"/><text x="508.8" y="254" text-anchor="middle" fill="#94a3b8" font-size="11">400М</text><line x1="620.0" y1="22" x2="620.0" y2="232" stroke="#1e293b"/><text x="620.0" y="254" text-anchor="middle" fill="#94a3b8" font-size="11">500М</text>
+  <polyline fill="none" stroke="#f43f5e" stroke-width="3" points="80.7,232.0 86.2,232.0 86.2,226.2 91.8,224.7 102.9,221.8 108.5,220.3 119.6,217.4 130.7,214.5 153.0,208.7 175.2,202.8 230.8,188.2 286.4,173.7 342.0,159.1 367.0,152.5 367.0,120.7 375.4,117.7 397.6,109.5 453.2,89.1 508.8,68.7 564.4,48.2 609.4,31.7 609.4,31.7 620.0,27.8"/>
+  <polyline fill="none" stroke="#22c55e" stroke-width="3" points="80.7,232.0 86.2,232.0 86.2,232.0 91.8,230.5 102.9,227.6 108.5,226.2 119.6,223.2 130.7,220.3 153.0,214.5 175.2,208.7 230.8,194.1 286.4,179.5 342.0,164.9 367.0,158.4 367.0,158.4 375.4,155.3 397.6,147.1 453.2,126.7 508.8,106.3 564.4,85.9 609.4,69.3 609.4,69.3 620.0,65.5"/>
+  <circle cx="86.2" cy="226.2" r="5" fill="#f43f5e"/>
+  <circle cx="367.0" cy="120.7" r="5" fill="#f43f5e"/>
+  <rect x="410" y="12" width="215" height="48" rx="6" fill="#1e293b" opacity="0.92"/>
+  <line x1="422" y1="28" x2="446" y2="28" stroke="#f43f5e" stroke-width="3"/>
+  <text x="452" y="32" fill="#f8fafc" font-size="12">425-ФЗ (пороговый «обрыв»)</text>
+  <line x1="422" y1="46" x2="446" y2="46" stroke="#22c55e" stroke-width="3"/>
+  <text x="452" y="50" fill="#f8fafc" font-size="12">Бесшовный НК РФ (Lean-док.)</text>
+</svg></div>
+    <div class="panel"><h2>2. «Охотник за арбитражем»: выгода от дробления бизнеса (k=2..4)</h2><svg viewBox="0 0 640 270" width="100%" height="270" style="background:#0f172a;border-radius:10px;border:1px solid #1e293b">
+  <line x1="64" y1="230" x2="620" y2="230" stroke="#334155"/>
+  <rect x="72.0" y="221.3" width="24.8" height="8.7" rx="3" fill="#fb7185"/><rect x="99.8" y="230.0" width="24.8" height="0.0" rx="3" fill="#38bdf8"/><text x="96.8" y="254" text-anchor="middle" fill="#94a3b8" font-size="11">25М</text><rect x="141.5" y="214.8" width="24.8" height="15.2" rx="3" fill="#fb7185"/><rect x="169.2" y="223.5" width="24.8" height="6.5" rx="3" fill="#38bdf8"/><text x="166.2" y="254" text-anchor="middle" fill="#94a3b8" font-size="11">40М</text><rect x="211.0" y="208.3" width="24.8" height="21.7" rx="3" fill="#fb7185"/><rect x="238.8" y="217.0" width="24.8" height="13.0" rx="3" fill="#38bdf8"/><text x="235.8" y="254" text-anchor="middle" fill="#94a3b8" font-size="11">60М</text><rect x="280.5" y="230.0" width="24.8" height="0.0" rx="3" fill="#fb7185"/><rect x="308.2" y="210.4" width="24.8" height="19.6" rx="3" fill="#38bdf8"/><text x="305.2" y="254" text-anchor="middle" fill="#94a3b8" font-size="11">100М</text><rect x="350.0" y="230.0" width="24.8" height="0.0" rx="3" fill="#fb7185"/><rect x="377.8" y="210.4" width="24.8" height="19.6" rx="3" fill="#38bdf8"/><text x="374.8" y="254" text-anchor="middle" fill="#94a3b8" font-size="11">200М</text><rect x="419.5" y="180.0" width="24.8" height="50.0" rx="3" fill="#fb7185"/><rect x="447.2" y="205.6" width="24.8" height="24.4" rx="3" fill="#38bdf8"/><text x="444.2" y="254" text-anchor="middle" fill="#94a3b8" font-size="11">300М</text><rect x="489.0" y="162.6" width="24.8" height="67.4" rx="3" fill="#fb7185"/><rect x="516.8" y="188.3" width="24.8" height="41.7" rx="3" fill="#38bdf8"/><text x="513.8" y="254" text-anchor="middle" fill="#94a3b8" font-size="11">400М</text><rect x="558.5" y="145.2" width="24.8" height="84.8" rx="3" fill="#fb7185"/><rect x="586.2" y="170.9" width="24.8" height="59.1" rx="3" fill="#38bdf8"/><text x="583.2" y="254" text-anchor="middle" fill="#94a3b8" font-size="11">500М</text>
+  <text x="64" y="16" fill="#94a3b8" font-size="11">Чистая выгода от дробления (k=2..4, минус 250 тыс ₽/фирма), макс=23.92М ₽</text>
+  <rect x="74" y="26" width="235" height="44" rx="6" fill="#1e293b" opacity="0.92"/>
+  <rect x="84" y="36" width="12" height="10" fill="#fb7185"/>
+  <text x="102" y="45" fill="#f8fafc" font-size="11">425-ФЗ НДС: арбитраж дробления</text>
+  <rect x="84" y="52" width="12" height="10" fill="#38bdf8"/>
+  <text x="102" y="61" fill="#f8fafc" font-size="11">Бесшовная шкала (≤ 6.45М ₽ на сплит k=2)</text>
+</svg></div>
+  </div>
+
+  <div class="panel">
+    <h2>3. Интерактивный симулятор Tax Trilemma</h2>
+    <div class="sim-grid">
+      <div class="sim-box">
+        <label>Годовая выручка группы: <b id="simRevLbl">40 000 000 ₽</b></label>
+        <input id="simRev" type="range" min="15" max="500" step="1" value="40"/>
+        <label style="margin-top:12px">Число юрлиц дробления (k): <b id="simKLbl">2</b></label>
+        <input id="simK" type="range" min="1" max="4" step="1" value="2"/>
+        <label style="margin-top:12px">Накладные расходы на 1 доп. юрлицо: <b id="simCostLbl">250 000 ₽</b></label>
+        <input id="simCost" type="range" min="0" max="1000" step="50" value="250"/>
+      </div>
+      <div class="sim-box" id="simOut"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>4. Proof-Carrying Legal Decisions: сертификаты, мотивировка РФ и тест фальсификации</h2>
+    <div class="card pcc-ok">
+  <div class="card-head">
+    <span class="pill ok">CERT_VERIFIED</span>
+    <b>PC_01_nkrf_obshchepit</b> · <code>nkrf_repaired_bill.rflaw</code>
+    <span class="hash">SHA-256: 3ff4b9b11966677c</span>
+  </div>
+  <div class="card-title">НК РФ: нулевой НДС общепита на УСН (ст. 149 / Поправка 2026 побеждает 5% по lex specialis)</div>
+  <div class="meta">Норма-победитель: <code>Проект-ФЗ-Общепит-НДС0</code> · Последствие: <code>СТАВКА(УСН_НДС, 0)</code> · Шагов вывода: <b>18</b></div>
+  <div class="motivation">МОТИВИРОВКА[VERIFIED]: норма «Проект-ФЗ-Общепит-НДС0» (Проект-Поправка-2026) применима на 2026-02-15 | Гипотеза ((((режимУСН И отрасльОбщепит) И доходПредГод &gt; 2000000000) И доходПредГод &lt;= 2725000000)) доказана (7 шагов) при фактах [режимУСН=true, отрасльОбщепит=true, выбранПонижНДС=true, подакциз=false; доходПредГод=2500000000, доходТекГод=2500000000] | Исключения: исключения отсутствуют | Контр-нормы корпуса (10 шт.): не конкурируют/проиграли=10, не действуют=0, ложная гипотеза=0, заблокированы исключением=0 | Правовое последствие: СТАВКА(УСН_НДС, 0) | Всего проверено шагов вывода: 18</div>
+  <ul class='tamper-list'><li>✅ <code>BOOL</code> — Подмена факта: отрасльОбщепит=0 → <b>ОТВЕРГНУТО ЯДРОМ</b> (orig=1, tampered=0)</li><li>✅ <code>DATE</code> — Подмена даты на 2025-12-01 (до 2026-01-01) → <b>ОТВЕРГНУТО ЯДРОМ</b> (orig=1, tampered=0)</li></ul>
+</div><div class="card pcc-ok">
+  <div class="card-head">
+    <span class="pill ok">CERT_VERIFIED</span>
+    <b>PC_02_foiv_ecp</b> · <code>nkrf_repaired_bill.rflaw</code>
+    <span class="hash">SHA-256: 1728d36f65ebcdbf</span>
+  </div>
+  <div class="card-title">Административный регламент ФНС: запрет приёма декларации без подтверждённой ЭЦП</div>
+  <div class="meta">Норма-победитель: <code>ФОИВ-Ограничение-ЭЦП</code> · Последствие: <code>ЗАПРЕЩЕНО(ИнспекцияФНС, ПринятьДекларациюУСН)</code> · Шагов вывода: <b>15</b></div>
+  <div class="motivation">МОТИВИРОВКА[VERIFIED]: норма «ФОИВ-Ограничение-ЭЦП» (Приказ-ФНС-102) применима на 2026-02-15 | Гипотеза ((режимУСН И (НЕ эцпПодтверждена))) доказана (4 шагов) при фактах [режимУСН=true, эцпПодтверждена=false, электроннаяСдача=true; ] | Исключения: исключения отсутствуют | Контр-нормы корпуса (10 шт.): не конкурируют/проиграли=10, не действуют=0, ложная гипотеза=0, заблокированы исключением=0 | Правовое последствие: ЗАПРЕЩЕНО(ИнспекцияФНС, ПринятьДекларациюУСН) | Всего проверено шагов вывода: 15</div>
+  <ul class='tamper-list'><li>✅ <code>BOOL</code> — Подмена факта: эцпПодтверждена=1 → <b>ОТВЕРГНУТО ЯДРОМ</b> (orig=1, tampered=0)</li><li>✅ <code>DATE</code> — Подмена даты на 2026-02-05 (до вступления приказа 2026-02-11) → <b>ОТВЕРГНУТО ЯДРОМ</b> (orig=1, tampered=0)</li></ul>
+</div><div class="card pcc-ok">
+  <div class="card-head">
+    <span class="pill ok">CERT_VERIFIED</span>
+    <b>PC_03_subject_art73</b> · <code>gk_repaired_bill.rflaw</code>
+    <span class="hash">SHA-256: e902b95f125df4af</span>
+  </div>
+  <div class="card-title">Конституционная коллизия ст. 73: закон субъекта побеждает вторгающийся ФЗ</div>
+  <div class="meta">Норма-победитель: <code>ЗаконСубъекта-ст73</code> · Последствие: <code>ПРАВО(РегионОператор, ОказатьРегиональнуюПоддержку)</code> · Шагов вывода: <b>13</b></div>
+  <div class="motivation">МОТИВИРОВКА[VERIFIED]: норма «ЗаконСубъекта-ст73» (Закон-Субъекта-10) применима на 2025-06-01 | Гипотеза (местныйРежим73) доказана (1 шагов) при фактах [местныйРежим73=true; ] | Исключения: исключения отсутствуют | Контр-нормы корпуса (11 шт.): не конкурируют/проиграли=11, не действуют=0, ложная гипотеза=0, заблокированы исключением=0 | Правовое последствие: ПРАВО(РегионОператор, ОказатьРегиональнуюПоддержку) | Всего проверено шагов вывода: 13</div>
+  <ul class='tamper-list'><li>✅ <code>BOOL</code> — Подмена факта: местныйРежим73=0 → <b>ОТВЕРГНУТО ЯДРОМ</b> (orig=1, tampered=0)</li><li>✅ <code>IDX</code> — Подмена индекса победителя в сертификате → <b>ОТВЕРГНУТО ЯДРОМ</b> (orig=1, tampered=0)</li></ul>
+</div><div class="card pcc-warn">
+  <div class="card-head">
+    <span class="pill warn">CERT_HART_ESCALATION</span>
+    <b>PC_04_gk333_hart</b> · <code>gk_repaired_bill.rflaw</code>
+    <span class="hash">SHA-256: 5501ce2a3c73747d</span>
+  </div>
+  <div class="card-title">Открытая текстура Харта: ст. 333 ГК РФ («явная несоразмерность неустойки»)</div>
+  <div class="meta">Норма-победитель: <code>ГК-ст333</code> · Последствие: <code>ЭСКАЛАЦИЯ СУДУ (Харт)</code> · Шагов вывода: <b>0</b></div>
+  <div class="motivation">Машина доказательно отказалась решать за судью: открытый критерий Харта [явная несоразмерность неустойки] в норме ГК-ст333.</div>
+  <p class='muted'>Автоматический сертификат не выдаётся: открытый критерий Харта честно эскалирован человеку (суду).</p>
+</div>
+  </div>
+
+  <div class="panel">
+    <h2>5. Верифицированная сетка Lean <code>rf_cli.exe</code> (15M – 500M ₽)</h2>
+    <table>
+      <thead><tr><th>Выручка</th><th>НДС 425-ФЗ</th><th>НДС Бесшовный</th><th>Опт. дробление (НДС 425-ФЗ)</th><th>Опт. дробление (Бесшовный)</th><th>Полный режим BIZ_V2 (УСН/ОСНО)</th></tr></thead>
+      <tbody><tr><td>15,000,000 ₽ </td><td>0 ₽</td><td>0 ₽</td><td>k=1 (0 ₽)</td><td>k=1 (0 ₽)</td><td>k=1 (0 ₽)</td></tr><tr><td>20,000,000 ₽ </td><td>0 ₽</td><td>0 ₽</td><td>k=1 (0 ₽)</td><td>k=1 (0 ₽)</td><td>k=1 (0 ₽)</td></tr><tr><td>20,000,001 ₽ <span class="pill danger">ОБРЫВ (+1 ₽)</span></td><td>1,000,000 ₽</td><td>0 ₽</td><td>k=2 (750,000 ₽)</td><td>k=1 (0 ₽)</td><td>k=2 (750,000 ₽)</td></tr><tr><td>25,000,000 ₽ </td><td>1,250,000 ₽</td><td>250,000 ₽</td><td>k=2 (1,000,000 ₽)</td><td>k=1 (0 ₽)</td><td>k=2 (1,000,000 ₽)</td></tr><tr><td>35,000,000 ₽ </td><td>1,750,000 ₽</td><td>750,000 ₽</td><td>k=2 (1,500,000 ₽)</td><td>k=2 (500,000 ₽)</td><td>k=2 (1,500,000 ₽)</td></tr><tr><td>40,000,000 ₽ </td><td>2,000,000 ₽</td><td>1,000,000 ₽</td><td>k=2 (1,750,000 ₽)</td><td>k=2 (750,000 ₽)</td><td>k=2 (1,750,000 ₽)</td></tr><tr><td>50,000,000 ₽ </td><td>2,500,000 ₽</td><td>1,500,000 ₽</td><td>k=3 (2,000,000 ₽)</td><td>k=3 (1,000,000 ₽)</td><td>k=3 (2,000,000 ₽)</td></tr><tr><td>60,000,000 ₽ </td><td>3,000,000 ₽</td><td>2,000,000 ₽</td><td>k=3 (2,500,000 ₽)</td><td>k=3 (1,500,000 ₽)</td><td>k=3 (2,500,000 ₽)</td></tr><tr><td>80,000,000 ₽ </td><td>4,000,000 ₽</td><td>3,000,000 ₽</td><td>k=4 (3,250,000 ₽)</td><td>k=4 (2,250,000 ₽)</td><td>k=4 (3,250,000 ₽)</td></tr><tr><td>100,000,000 ₽ </td><td>5,000,000 ₽</td><td>4,000,000 ₽</td><td>k=1 (0 ₽)</td><td>k=4 (2,250,000 ₽)</td><td>k=1 (0 ₽)</td></tr><tr><td>150,000,000 ₽ </td><td>7,500,000 ₽</td><td>6,500,000 ₽</td><td>k=1 (0 ₽)</td><td>k=4 (2,250,000 ₽)</td><td>k=1 (0 ₽)</td></tr><tr><td>200,000,000 ₽ </td><td>10,000,000 ₽</td><td>9,000,000 ₽</td><td>k=1 (0 ₽)</td><td>k=4 (2,250,000 ₽)</td><td>k=1 (0 ₽)</td></tr><tr><td>250,000,000 ₽ </td><td>12,500,000 ₽</td><td>11,500,000 ₽</td><td>k=1 (0 ₽)</td><td>k=4 (2,250,000 ₽)</td><td>k=1 (0 ₽)</td></tr><tr><td>272,500,000 ₽ </td><td>13,625,000 ₽</td><td>12,625,000 ₽</td><td>k=1 (0 ₽)</td><td>k=4 (2,250,000 ₽)</td><td>k=1 (0 ₽)</td></tr><tr><td>272,500,001 ₽ <span class="pill danger">ОБРЫВ (+1 ₽)</span></td><td>19,075,000 ₽</td><td>12,625,000 ₽</td><td>k=2 (5,200,000 ₽)</td><td>k=4 (2,250,000 ₽)</td><td>k=2 (5,200,000 ₽)</td></tr><tr><td>280,000,000 ₽ </td><td>19,600,000 ₽</td><td>13,150,000 ₽</td><td>k=2 (5,350,000 ₽)</td><td>k=4 (2,400,000 ₽)</td><td>k=2 (5,350,000 ₽)</td></tr><tr><td>300,000,000 ₽ </td><td>21,000,000 ₽</td><td>14,550,000 ₽</td><td>k=2 (5,750,000 ₽)</td><td>k=4 (2,800,000 ₽)</td><td>k=2 (5,750,000 ₽)</td></tr><tr><td>350,000,000 ₽ </td><td>24,500,000 ₽</td><td>18,050,000 ₽</td><td>k=2 (6,750,000 ₽)</td><td>k=4 (3,800,000 ₽)</td><td>k=2 (6,750,000 ₽)</td></tr><tr><td>400,000,000 ₽ </td><td>28,000,000 ₽</td><td>21,550,000 ₽</td><td>k=2 (7,750,000 ₽)</td><td>k=4 (4,800,000 ₽)</td><td>k=2 (7,750,000 ₽)</td></tr><tr><td>450,000,000 ₽ </td><td>31,500,000 ₽</td><td>25,050,000 ₽</td><td>k=2 (8,750,000 ₽)</td><td>k=4 (5,800,000 ₽)</td><td>k=2 (8,750,000 ₽)</td></tr><tr><td>490,500,000 ₽ </td><td>34,335,000 ₽</td><td>27,885,000 ₽</td><td>k=2 (9,560,000 ₽)</td><td>k=4 (6,610,000 ₽)</td><td>k=2 (9,560,000 ₽)</td></tr><tr><td>490,500,001 ₽ <span class="pill danger">ПОТЕРЯ УСН (+1 ₽)</span></td><td>34,335,000 ₽</td><td>27,885,000 ₽</td><td>k=2 (9,560,000 ₽)</td><td>k=4 (6,610,000 ₽)</td><td>k=2 (23,457,500 ₽)</td></tr><tr><td>500,000,000 ₽ </td><td>35,000,000 ₽</td><td>28,550,000 ₽</td><td>k=2 (9,750,000 ₽)</td><td>k=4 (6,800,000 ₽)</td><td>k=2 (23,916,667 ₽)</td></tr></tbody>
+    </table>
+  </div>
+</div>
+<script>
+function cliffVat(r) {
+  if (r <= 20000000) return 0;
+  if (r <= 272500000) return Math.floor(r * 0.05);
+  return Math.floor(r * 0.07);
+}
+function seamlessVat(r) {
+  let num = Math.max(0, r - 20000000) * 500 + Math.max(0, r - 272500000) * 200;
+  return Math.floor(num / 10000);
+}
+function fmt(n) { return Math.round(n).toLocaleString('ru-RU') + ' ₽'; }
+function updateSim() {
+  const r = Number(document.getElementById('simRev').value) * 1000000;
+  const k = Number(document.getElementById('simK').value);
+  const cost = Number(document.getElementById('simCost').value) * 1000;
+  document.getElementById('simRevLbl').textContent = fmt(r);
+  document.getElementById('simKLbl').textContent = String(k);
+  document.getElementById('simCostLbl').textContent = fmt(cost);
+  const c1 = cliffVat(r), s1 = seamlessVat(r);
+  const ck = k * cliffVat(Math.floor(r / k)), sk = k * seamlessVat(Math.floor(r / k));
+  const adm = (k - 1) * cost;
+  const cg = c1 - ck - adm, sg = s1 - sk - adm;
+  document.getElementById('simOut').innerHTML =
+    '<div><b>1 юрлицо — 425-ФЗ НДС:</b> ' + fmt(c1) + ' | <b>Бесшовный:</b> ' + fmt(s1) + '</div>' +
+    '<div style="margin-top:6px"><b>После дробления на k=' + k + ' (+ ' + fmt(adm) + '):</b> 425-ФЗ = ' + fmt(ck + adm) + ' | Бесшовный = ' + fmt(sk + adm) + '</div>' +
+    '<div style="margin-top:8px"><b>Чистая выгода дробления:</b> <span style="color:' + (cg > 0 ? '#fb7185' : '#4ade80') + '">425-ФЗ: ' + fmt(cg) + '</span> · <span style="color:#38bdf8">Бесшовный: ' + fmt(sg) + '</span></div>';
+}
+['simRev', 'simK', 'simCost'].forEach(id => document.getElementById(id).addEventListener('input', updateSim));
+updateSim();
+</script>
+</body>
+</html>

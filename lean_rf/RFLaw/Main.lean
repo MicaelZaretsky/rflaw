@@ -360,6 +360,67 @@ private def processLineIO (line : String) : IO String := do
           let totSeamPlus := totalSeamlessMonthlyKop baseMon th taper (inc + 100_000)
           return s!"SOCIAL_CHECK\t{b01 cur.eligible}\t{cur.ratePct}\t{denialCode cur.denial}\t{cur.monthlyBenefitKop}\t{cur.annualBenefitKop}\t{cur.monthlyMarginToPmCliffKop}\t{totCur}\t{totCurPlus}\t{seamMon}\t{totSeam}\t{totSeamPlus}"
       | _, _, _, _, _, _, _, _, _ => return "ERR\tPARSE_SOCIAL"
+  | ["JOINT_CHECK", adultsS, kidsS, incKopS, depKopS, pmKopS, pmChildKopS, mrotKopS, multS, zeroReasonS, jkuKopS, mddBpsS] =>
+      match adultsS.trim.toNat?, kidsS.trim.toNat?, incKopS.trim.toNat?, depKopS.trim.toNat?,
+            pmKopS.trim.toNat?, pmChildKopS.trim.toNat?, mrotKopS.trim.toNat?,
+            multS.trim.toNat?, jkuKopS.trim.toNat?, mddBpsS.trim.toNat? with
+      | some a, some k, some inc, some dep, some pm, some pmC, some mrot, some mult, some jkuKop, some mddBps =>
+          let prof : FamilyProfile := {
+            adults := a, children := k, monthlyIncomeKop := inc, annualDepositInterestKop := dep,
+            pmPerCapitaKop := pm, pmChildKop := pmC, mrotKop := mrot, minMrotMult := mult,
+            hasValidZeroIncomeReason := (zeroReasonS.trim == "1")
+          }
+          let cur := calcCurrentUniversalBenefit prof
+          let th := (a + k) * pm
+          let mddSafe := Nat.min mddBps 4700
+          let taxCur := (inc * 1300) / 10000
+          let hsgCur := housingSubsidy761Kop jkuKop mddSafe th inc
+          let totCur := (inc - taxCur) + cur.monthlyBenefitKop + hsgCur
+          let incPlus := inc + 100_000
+          let profPlus := { prof with monthlyIncomeKop := incPlus }
+          let curPlus := calcCurrentUniversalBenefit profPlus
+          let taxPlus := (incPlus * 1300) / 10000
+          let hsgPlus := housingSubsidy761Kop jkuKop mddSafe th incPlus
+          let totCurPlus := (incPlus - taxPlus) + curPlus.monthlyBenefitKop + hsgPlus
+          let baseBen :=
+            if k > 0 && cur.denial != .depositAbovePM && cur.denial != .belowMinMrotRule then
+              Nat.max cur.monthlyBenefitKop ((k * pmC * 5000) / 10000)
+            else 0
+          let jointSpecs : List SeamlessBenefitSpec :=
+            [ { baseKop := baseBen, thresholdKop := th, taperBps := 4000 }
+            , { baseKop := jkuKop, thresholdKop := 0, taperBps := mddSafe } ]
+          let seamTot := jointNetIncomeKop russianReformTax2026 jointSpecs inc
+          let seamTotPlus := jointNetIncomeKop russianReformTax2026 jointSpecs incPlus
+          let benSeam := baseBen - ((inc - th) * 4000) / 10000
+          let hsgSeam := jkuKop - (inc * mddSafe) / 10000
+          return s!"JOINT_CHECK\t{taxCur}\t{cur.monthlyBenefitKop}\t{hsgCur}\t{totCur}\t{totCurPlus}\t{seamTot}\t{seamTotPlus}\t{benSeam}\t{hsgSeam}\t{10000 - (1300 + 4000 + mddSafe)}"
+      | _, _, _, _, _, _, _, _, _, _ => return "ERR\tPARSE_JOINT"
+  | ["SEMANTIC_DIFF", oldPath, newPath, dateStr] =>
+      match ValidDate.parseIso? dateStr with
+      | none => return s!"ERR\tBAD_DATE\t{dateStr}"
+      | some dt =>
+          try
+            let t1 ← IO.FS.readFile oldPath
+            let t2 ← IO.FS.readFile newPath
+            match parseCorpusDsl t1, parseCorpusDsl t2 with
+            | .error msg, _ => return s!"ERR\tPARSE_DSL_OLD\t{msg}"
+            | _, .error msg => return s!"ERR\tPARSE_DSL_NEW\t{msg}"
+            | .ok cOld, .ok cNew =>
+                let (nwCode, nwB, nwI) :=
+                  match proveNonWorsening cOld cNew dt with
+                  | .nonWorsening => ("NON_WORSENING", "NONE", "NONE")
+                  | .worsening wit =>
+                      let (bs, is) := formatWitness wit
+                      ("WORSENING", bs, is)
+                let (eqCode, eqB, eqI) :=
+                  match proveCorpusEquiv cOld cNew dt with
+                  | .equivalent => ("EQUIVALENT", "NONE", "NONE")
+                  | .diverges wit =>
+                      let (bs, is) := formatWitness wit
+                      ("DIVERGES", bs, is)
+                return s!"SEMANTIC_DIFF\t{nwCode}\t{nwB}\t{nwI}\t{eqCode}\t{eqB}\t{eqI}"
+          catch e =>
+            return s!"ERR\tIO_SEMANTIC_DIFF\t{e}"
   | _ => return "ERR\tUNKNOWN_CMD"
 
 partial def runLoop (stdin : IO.FS.Stream) (stdout : IO.FS.Stream) : IO Unit := do

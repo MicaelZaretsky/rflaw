@@ -9,7 +9,9 @@ const IS_DEMO = Boolean(BOOT.is_demo);
 let tamperVisible = false;
 let lastCurveCtx = null;
 let lastDepCtx = null;
+let lastJointCtx = null;
 let socChartMode = 'income';
+let orvMode = 'orv';
 let mathTab = 'theorems';
 let mathSection = 'ALL';
 let mathQuery = '';
@@ -34,15 +36,19 @@ function goView(name) {
 }
 
 function setSocMode(mode, skipRun) {
-  socChartMode = mode === 'deposit' ? 'deposit' : 'income';
+  socChartMode = (mode === 'deposit' || mode === 'joint') ? mode : 'income';
   const bInc = document.getElementById('tabSocInc');
   const bDep = document.getElementById('tabSocDep');
+  const bJnt = document.getElementById('tabSocJoint');
   const gInc = document.getElementById('socIncGroup');
   const gDep = document.getElementById('socDepGroup');
+  const gJnt = document.getElementById('socJointGroup');
   if (bInc) bInc.classList.toggle('active', socChartMode === 'income');
   if (bDep) bDep.classList.toggle('active', socChartMode === 'deposit');
-  if (gInc) gInc.classList.toggle('hidden', socChartMode !== 'income');
+  if (bJnt) bJnt.classList.toggle('active', socChartMode === 'joint');
+  if (gInc) gInc.classList.toggle('hidden', socChartMode === 'deposit');
   if (gDep) gDep.classList.toggle('hidden', socChartMode !== 'deposit');
+  if (gJnt) gJnt.classList.toggle('hidden', socChartMode !== 'joint');
   if (!skipRun) runSocial();
 }
 
@@ -235,10 +241,36 @@ function updateSocSummary() {
   const k = +document.getElementById('socKids').value || 2;
   const regEl = document.getElementById('socRegion');
   const regKey = regEl ? regEl.value : 'rf_avg';
-  const shortReg = { rf_avg: 'РФ', moscow: 'Москва', tatarstan: 'Татарстан', sverdlovsk: 'Свердловская обл.', krasnodar: 'Краснодарский край' };
+  const preset = PRESETS[regKey] || {};
+  const regName = preset.name || preset.label || 'РФ';
   const lbl = document.getElementById('socSummaryLbl');
-  if (lbl) lbl.textContent = a + ' взр., ' + k + ' дет. · ' + (shortReg[regKey] || 'РФ');
+  if (lbl) lbl.textContent = a + ' взр., ' + k + ' дет. · ' + regName;
   updateDepQuickLabels();
+}
+
+function syncJkuLbl() {
+  const jku = +document.getElementById('socJku').value || 0;
+  const mdd = +document.getElementById('socMdd').value || 0;
+  const el = document.getElementById('socJkuLbl');
+  if (el) el.textContent = fmt(jku) + ' · МДД ' + mdd + '%';
+}
+
+function filterRegions(query) {
+  const sr = document.getElementById('socRegion');
+  if (!sr) return;
+  const curVal = sr.value || 'rf_avg';
+  const q = (query || '').trim().toLowerCase();
+  sr.innerHTML = '';
+  const entries = Object.entries(PRESETS).filter(([k, v]) => {
+    if (!q) return true;
+    return (v.label + ' ' + (v.name || '') + ' ' + (v.fo || '') + ' ' + k).toLowerCase().includes(q);
+  });
+  (entries.length ? entries : Object.entries(PRESETS).slice(0, 1)).forEach(([k, v]) => {
+    const o = document.createElement('option');
+    o.value = k; o.textContent = v.label;
+    sr.appendChild(o);
+  });
+  if (Array.from(sr.options).some(o => o.value === curVal)) sr.value = curVal;
 }
 
 function sched(key, fn) {
@@ -249,24 +281,30 @@ function schedSocial() { sched('soc', runSocial); }
 function schedBiz() { sched('biz', runBiz); }
 
 function fillSelects() {
-  const sr = document.getElementById('socRegion');
-  Object.entries(PRESETS).forEach(([k, v]) => {
-    const o = document.createElement('option');
-    o.value = k; o.textContent = v.label;
-    sr.appendChild(o);
-  });
+  filterRegions('');
   const sc = document.getElementById('shCase');
   Object.entries(SHIELD_CASES).forEach(([k, lbl]) => {
     const o = document.createElement('option');
     o.value = k; o.textContent = lbl;
     sc.appendChild(o);
   });
-  const oc = document.getElementById('orvCorpus');
-  Object.entries(ORV_CORPORA).forEach(([k, v]) => {
-    const o = document.createElement('option');
-    o.value = k; o.textContent = v.label;
-    oc.appendChild(o);
+  const oCust = document.createElement('option');
+  oCust.value = 'custom'; oCust.textContent = 'Свой документ / приказ (темпоральная проверка)';
+  sc.appendChild(oCust);
+
+  ['orvCorpus', 'orvOldCorpus', 'orvNewCorpus'].forEach(selId => {
+    const el = document.getElementById(selId);
+    if (!el) return;
+    Object.entries(ORV_CORPORA).forEach(([k, v]) => {
+      const o = document.createElement('option');
+      o.value = k; o.textContent = v.label;
+      el.appendChild(o);
+    });
   });
+  const oldEl = document.getElementById('orvOldCorpus');
+  const newEl = document.getElementById('orvNewCorpus');
+  if (oldEl && ORV_CORPORA.hasOwnProperty('nkrf_base_2026.rflaw')) oldEl.value = 'nkrf_base_2026.rflaw';
+  if (newEl && ORV_CORPORA.hasOwnProperty('nkrf_hike_draft_2026.rflaw')) newEl.value = 'nkrf_hike_draft_2026.rflaw';
 }
 
 function applyRegion() {
@@ -274,6 +312,11 @@ function applyRegion() {
   if (p) {
     document.getElementById('socPm').value = p.pm_per_capita;
     document.getElementById('socPmC').value = p.pm_child;
+    const jEl = document.getElementById('socJku');
+    const mEl = document.getElementById('socMdd');
+    if (jEl && p.housing_norm_4 != null) jEl.value = p.housing_norm_4;
+    if (mEl && p.mdd_pct != null) mEl.value = p.mdd_pct;
+    syncJkuLbl();
     updateSocSummary();
   }
 }
@@ -522,6 +565,87 @@ function attachSocialHover() {
   });
 }
 
+function drawJointSvg(d) {
+  const jt = d.joint_triple || {};
+  const curve = jt.curve || [];
+  if (!curve.length) {
+    return '<div class="chart-stage"><div class="chart-notice">Нет точек для тройного графика.</div></div>';
+  }
+  const pmFam = d.pm_family_rub;
+  const curInc = d.current.monthly_income_rub;
+  const curTotal = jt.total_cur_rub;
+
+  const W = 640, H = 225, pl = 58, pr = 20, pt = 18, pb = 38;
+  const xs = curve.map(c => c.monthly_income_rub).concat([curInc]);
+  const ys = curve.flatMap(c => [c.total_cur_rub, c.total_seam_rub]).concat([curTotal]);
+  const minX = Math.min(...xs), maxX = Math.max(...xs);
+  const minY = Math.floor(Math.min(...ys) * 0.92), maxY = Math.ceil(Math.max(...ys) * 1.05);
+  const sx = x => pl + ((x - minX) / Math.max(1, maxX - minX)) * (W - pl - pr);
+  const sy = y => pt + (H - pt - pb) - ((y - minY) / Math.max(1, maxY - minY)) * (H - pt - pb);
+
+  lastJointCtx = { curve, W, H, pl, pr, pt, pb, minX, maxX };
+  const pCur = curve.map(c => sx(c.monthly_income_rub).toFixed(1) + ',' + sy(c.total_cur_rub).toFixed(1)).join(' ');
+  const pSeam = curve.map(c => sx(c.monthly_income_rub).toFixed(1) + ',' + sy(c.total_seam_rub).toFixed(1)).join(' ');
+  const xPm = sx(pmFam).toFixed(1);
+
+  let grid = '';
+  for (let i = 0; i <= 3; i++) {
+    const yVal = minY + ((maxY - minY) * i) / 3;
+    const yy = sy(yVal).toFixed(1);
+    grid += '<line x1="' + pl + '" y1="' + yy + '" x2="' + (W - pr) + '" y2="' + yy + '" stroke="var(--border)"/>';
+    grid += '<text x="' + (pl - 6) + '" y="' + (+yy + 4) + '" text-anchor="end" fill="var(--muted)" font-size="10.5">' + fmtK(yVal) + '</text>';
+  }
+  const cx = sx(curInc).toFixed(1), cy = sy(curTotal).toFixed(1);
+
+  return '<div class="chart-stage">'
+    + '<div class="chart-top"><span class="chart-title">Тройной чистый бюджет семьи (зарплата − НДФЛ + ПП 2330 + ПП 761 ЖКХ)</span>'
+    + '<div class="chart-legend">'
+    + '<span class="leg-item"><span class="leg-swatch" style="background:#e11d48"></span>Действующий закон</span>'
+    + '<span class="leg-item"><span class="leg-swatch" style="background:#059669"></span>Реформа (JointTaxBenefit)</span>'
+    + '<span class="leg-item"><span class="leg-dot" style="background:#2563eb"></span>Вы сейчас</span>'
+    + '</div></div>'
+    + '<svg id="jointSvg" viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="' + H + '">'
+    + grid
+    + '<line x1="' + xPm + '" y1="' + pt + '" x2="' + xPm + '" y2="' + (H - pb) + '" stroke="var(--muted)" stroke-dasharray="4,3"/>'
+    + '<polyline fill="none" stroke="#e11d48" stroke-width="2.6" points="' + pCur + '"/>'
+    + '<polyline fill="none" stroke="#059669" stroke-width="2.6" points="' + pSeam + '"/>'
+    + '<circle cx="' + cx + '" cy="' + cy + '" r="5.5" fill="#2563eb" stroke="#fff" stroke-width="2"/>'
+    + '<line id="jointHoverLine" x1="0" y1="' + pt + '" x2="0" y2="' + (H - pb) + '" stroke="var(--accent)" stroke-dasharray="2,2" class="hidden"/>'
+    + '<text x="' + sx(minX).toFixed(1) + '" y="' + (H - pb + 15) + '" text-anchor="start" fill="var(--muted)" font-size="10.5">' + fmtK(minX) + '</text>'
+    + '<text x="' + xPm + '" y="' + (H - pb + 15) + '" text-anchor="middle" fill="var(--text-soft)" font-weight="700" font-size="10.5">Порог 1 ПМ (' + fmt(pmFam) + ')</text>'
+    + '<text x="' + sx(maxX).toFixed(1) + '" y="' + (H - pb + 15) + '" text-anchor="end" fill="var(--muted)" font-size="10.5">' + fmtK(maxX) + '</text>'
+    + '<text x="' + (W / 2) + '" y="' + (H - 3) + '" text-anchor="middle" fill="var(--muted)" font-size="10.5">Зарплата семьи в месяц (₽/мес)</text>'
+    + '</svg><div id="jointTip" class="chart-tip hidden"></div></div>';
+}
+
+function attachJointHover() {
+  const svg = document.getElementById('jointSvg');
+  const tip = document.getElementById('jointTip');
+  const hline = document.getElementById('jointHoverLine');
+  if (!svg || !tip || !lastJointCtx) return;
+  svg.addEventListener('mousemove', (ev) => {
+    const rect = svg.getBoundingClientRect();
+    const { curve, W, pl, pr, minX, maxX } = lastJointCtx;
+    const svgX = ((ev.clientX - rect.left) / rect.width) * W;
+    const frac = Math.min(1, Math.max(0, (svgX - pl) / Math.max(1, W - pl - pr)));
+    const targetX = minX + frac * (maxX - minX);
+    let best = curve[0], bestD = Infinity;
+    curve.forEach(pt => { const d = Math.abs(pt.monthly_income_rub - targetX); if (d < bestD) { bestD = d; best = pt; } });
+    const snapX = pl + ((best.monthly_income_rub - minX) / Math.max(1, maxX - minX)) * (W - pl - pr);
+    if (hline) { hline.setAttribute('x1', snapX.toFixed(1)); hline.setAttribute('x2', snapX.toFixed(1)); hline.classList.remove('hidden'); }
+    tip.innerHTML = '<b>Зарплата: ' + fmt(best.monthly_income_rub) + '</b>'
+      + '<br/>Текущий (НДФЛ+2330+761): ' + fmt(best.total_cur_rub)
+      + '<br/>Реформа (единая): ' + fmt(best.total_seam_rub);
+    tip.style.left = Math.min(rect.width - 210, Math.max(10, ev.clientX - rect.left + 12)) + 'px';
+    tip.style.top = '16px';
+    tip.classList.remove('hidden');
+  });
+  svg.addEventListener('mouseleave', () => {
+    tip.classList.add('hidden');
+    if (hline) hline.classList.add('hidden');
+  });
+}
+
 function renderSocial(d) {
   setLatency(d.elapsed_ms);
   const c = d.current;
@@ -535,7 +659,25 @@ function renderSocial(d) {
   let stCls = 'ok', stLbl = 'Пособие сохранено', figTxt = fmt(c.monthly_benefit_rub) + '/мес', figCls = 'good', subFig = fmt(c.annual_benefit_rub) + '/год';
   let explain = '', actBtn = '', kpis = '', chartHtml = '';
 
-  if (socChartMode === 'deposit') {
+  if (socChartMode === 'joint' && d.joint_triple) {
+    const jt = d.joint_triple;
+    const isDrop = jt.plus_1k_cur_delta_rub < 0;
+    stCls = isDrop ? 'bad' : 'ok';
+    stLbl = isDrop ? 'Тройной обрыв (НДФЛ + 2330 + 761 ЖКХ)' : 'Тройной бюджет семьи';
+    figTxt = (jt.plus_1k_cur_delta_rub >= 0 ? '+' : '') + fmt(jt.plus_1k_cur_delta_rub) + '/мес';
+    figCls = isDrop ? 'bad' : 'good';
+    subFig = 'на премию +1 000 ₽ · при реформе +' + fmt(jt.plus_1k_seam_delta_rub) + '/мес';
+    explain = 'Итого семьи сейчас: ' + fmt(jt.total_cur_rub) + '/мес (после −' + fmt(jt.tax_cur_rub) + ' НДФЛ, +' + fmt(jt.benefit_cur_rub) + ' ПП 2330, +' + fmt(jt.housing_cur_rub) + ' ЖКУ). Единая реформа гарантирует ≥' + Math.round(jt.work_incentive_floor_pct) + '% от каждого рубля.';
+    actBtn = isDrop
+      ? '<button class="btn-action" type="button" onclick="setIncomeTo(' + (pmFam + 100) + ')">Перепрыгнуть обрыв (+100 ₽)</button>'
+      : '<button class="btn-action ghost" type="button" onclick="setIncomeTo(' + pmFam + ')">Показать тройной край (' + fmt(pmFam) + ')</button>';
+    kpis = '<div class="kpi-strip">'
+      + '<div class="kpi-cell"><div class="kpi-lbl">Текущий итог (все законы)</div><div class="kpi-val">' + fmt(jt.total_cur_rub) + '</div><div class="kpi-sub">ЖКХ ПП 761: +' + fmt(jt.housing_cur_rub) + '</div></div>'
+      + '<div class="kpi-cell"><div class="kpi-lbl">Реформа (+1 000 ₽)</div><div class="kpi-val good">+' + fmt(jt.plus_1k_seam_delta_rub) + '</div><div class="kpi-sub">Итог: ' + fmt(jt.total_seam_rub) + '</div></div>'
+      + '<div class="kpi-cell"><div class="kpi-lbl">Гарантия мотивации труда</div><div class="kpi-val good">≥' + Math.round(jt.work_incentive_floor_pct) + '%</div><div class="kpi-sub">Σ ставок = ' + (100 - Math.round(jt.work_incentive_floor_pct)) + '% ≤ 100%</div></div>'
+      + '</div>';
+    chartHtml = drawJointSvg(d);
+  } else if (socChartMode === 'deposit') {
     const isOver = dep > pm;
     if (isDepDenial || isOver) {
       stCls = 'bad'; stLbl = 'Обрыв по вкладу (ПП № 2330)';
@@ -587,23 +729,36 @@ function renderSocial(d) {
   }
 
   const taperBps = +document.getElementById('socTaper').value || 5000;
+  const jt = d.joint_triple;
   const emtrCurPct = Math.round(((1000 - d.plus_1k_current_delta_rub) / 1000) * 100);
   const emtrSeamPct = Math.round(((1000 - d.plus_1k_seamless_delta_rub) / 1000) * 100);
+  const proMod = socChartMode === 'joint' ? 'Mechanism.JointTaxBenefit' : 'Social.UniversalBenefit';
   const proHtml =
     '<div class="pro-panel pro-only">'
-    + '<div class="pro-panel-head"><span>PRO · ФОРМАЛЬНЫЙ АНАЛИЗ LEAN 4 (SOCIAL.UNIVERSALBENEFIT)</span>'
-    + '<button class="pro-link" type="button" onclick="openMathModule(\'Social.UniversalBenefit\',\'\')">Все теоремы модуля →</button></div>'
-    + '<div class="formula-box">b_seam(y) = b_base − ⌊max(0, y − y_PM) · taper / 10000⌋ | b_base = ' + fmt(okMon) + ', y_PM = ' + fmt(pmFam) + ', taper = ' + taperBps + ' bps</div>'
+    + '<div class="pro-panel-head"><span>PRO · ФОРМАЛЬНЫЙ АНАЛИЗ LEAN 4 (' + proMod.toUpperCase() + ')</span>'
+    + '<button class="pro-link" type="button" onclick="openMathModule(\'' + proMod + '\',\'\')">Все теоремы модуля →</button></div>'
+    + (socChartMode === 'joint' && jt
+      ? '<div class="formula-box">jointNetIncomeKop(x) = x + Σ base − (taxNum(x) + withdrawNum(x)) / 10000 | Σ ставки = 13% + 40% + ' + (jt.mdd_pct || 22) + '% ≤ 100%</div>'
+      : '<div class="formula-box">b_seam(y) = b_base − ⌊max(0, y − y_PM) · taper / 10000⌋ | b_base = ' + fmt(okMon) + ', y_PM = ' + fmt(pmFam) + ', taper = ' + taperBps + ' bps</div>')
     + '<div class="pro-metrics">'
-    + '<span><b>EMTR (+1 000 ₽ по ПП № 2330):</b> ' + emtrCurPct + '%</span>'
-    + '<span><b>EMTR (бесшовный):</b> ' + emtrSeamPct + '%</span>'
-    + '<span><b>Условие монотонности:</b> taperBps ≤ 10000 (' + (taperBps <= 10000 ? 'выполнено' : 'нарушено') + ')</span>'
+    + (socChartMode === 'joint' && jt
+      ? '<span><b>EMTR тройной (текущий +1 000 ₽):</b> ' + Math.round(((1000 - jt.plus_1k_cur_delta_rub) / 1000) * 100) + '%</span>'
+        + '<span><b>EMTR реформы:</b> ' + Math.round(((1000 - jt.plus_1k_seam_delta_rub) / 1000) * 100) + '%</span>'
+        + '<span><b>Гарантия мотивации (joint_work_incentive_floor):</b> ≥' + Math.round(jt.work_incentive_floor_pct) + '%</span>'
+      : '<span><b>EMTR (+1 000 ₽ по ПП № 2330):</b> ' + emtrCurPct + '%</span>'
+        + '<span><b>EMTR (бесшовный):</b> ' + emtrSeamPct + '%</span>'
+        + '<span><b>Условие монотонности:</b> taperBps ≤ 10000 (' + (taperBps <= 10000 ? 'выполнено' : 'нарушено') + ')</span>')
     + '</div>'
     + '<div class="thm-chips">'
-    + '<button class="thm-chip" type="button" onclick="openMathModule(\'Social.UniversalBenefit\',\'universalBenefit_povertyTrap\')">universalBenefit_povertyTrap</button>'
-    + '<button class="thm-chip" type="button" onclick="openMathModule(\'Social.UniversalBenefit\',\'universalBenefit_depositCliff\')">universalBenefit_depositCliff</button>'
-    + '<button class="thm-chip" type="button" onclick="openMathModule(\'Social.UniversalBenefit\',\'universalBenefit_violates_familyMonotone\')">violates_familyMonotone</button>'
-    + '<button class="thm-chip" type="button" onclick="openMathModule(\'Social.UniversalBenefit\',\'seamlessBenefit_familyMonotone\')">seamlessBenefit_familyMonotone</button>'
+    + (socChartMode === 'joint'
+      ? '<button class="thm-chip" type="button" onclick="openMathModule(\'Mechanism.JointTaxBenefit\',\'individual_monotone_not_joint_monotone\')">individual_monotone_not_joint</button>'
+        + '<button class="thm-chip" type="button" onclick="openMathModule(\'Mechanism.JointTaxBenefit\',\'joint_tax_benefit_monotone\')">joint_tax_benefit_monotone</button>'
+        + '<button class="thm-chip" type="button" onclick="openMathModule(\'Mechanism.JointTaxBenefit\',\'russian_triple_trap_2026\')">russian_triple_trap_2026</button>'
+        + '<button class="thm-chip" type="button" onclick="openMathModule(\'Mechanism.JointTaxBenefit\',\'joint_russian_reform_2026_monotone\')">joint_russian_reform_2026</button>'
+      : '<button class="thm-chip" type="button" onclick="openMathModule(\'Social.UniversalBenefit\',\'universalBenefit_povertyTrap\')">universalBenefit_povertyTrap</button>'
+        + '<button class="thm-chip" type="button" onclick="openMathModule(\'Social.UniversalBenefit\',\'universalBenefit_depositCliff\')">universalBenefit_depositCliff</button>'
+        + '<button class="thm-chip" type="button" onclick="openMathModule(\'Social.UniversalBenefit\',\'universalBenefit_violates_familyMonotone\')">violates_familyMonotone</button>'
+        + '<button class="thm-chip" type="button" onclick="openMathModule(\'Social.UniversalBenefit\',\'seamlessBenefit_familyMonotone\')">seamlessBenefit_familyMonotone</button>')
     + '</div></div>';
 
   document.getElementById('socOut').innerHTML =
@@ -618,14 +773,15 @@ function renderSocial(d) {
     + chartHtml
     + kpis
     + '<div class="quiet-footer">'
-    + '<details class="doc-drawer"><summary>Официальный протокол Lean 4 (ПП РФ № 2330)</summary>'
-    + '<div class="doc-sheet"><div class="doc-head"><span>ПРОТОКОЛ РАСЧЁТА · LEAN 4.24.0</span><span>ПП РФ № 2330</span></div>'
+    + '<details class="doc-drawer"><summary>Официальный протокол Lean 4 (ПП РФ № 2330 + ПП № 761)</summary>'
+    + '<div class="doc-sheet"><div class="doc-head"><span>ПРОТОКОЛ РАСЧЁТА · LEAN 4.24.0</span><span>ПП № 2330 / ПП № 761</span></div>'
     + '<pre class="doc-body" id="socNote">' + esc(d.document_note) + '</pre></div></details>'
     + '<div class="quiet-actions"><button class="btn-sec" data-target="socNote" onclick="copyText(this)">Копировать</button><button class="btn-sec" onclick="window.print()">Печать / PDF</button></div>'
     + '</div>'
     + proHtml;
 
   if (socChartMode === 'deposit') attachDepositHover();
+  else if (socChartMode === 'joint') attachJointHover();
   else attachSocialHover();
 }
 
@@ -665,6 +821,15 @@ const SHIELD_META = {
     explain: 'По вопросам ведения субъекта РФ региональный закон сильнее противоречащего федерального акта.',
     letterTitle: 'Готовая правовая позиция по региональной льготе',
     letterBody: 'Правовая позиция по применению региональной льготы (ст. 73 Конституции РФ).\n\nОтказ в применении региональной меры поддержки со ссылкой на общий федеральный акт нарушает разграничение полномочий: вне пределов исключительного ведения РФ и совместного ведения субъект РФ обладает всей полнотой государственной власти, а его закон обладает приоритетом в случае коллизии.'
+  },
+  custom: {
+    kind: 'ФОИВ', regime: 'ОБЩИЙ_5ФЗ', pub: '2026-02-01', decl: '2026-02-05', miny: 'NONE',
+    who: 'Любой гражданин или юрист с реквизитами спорного приказа / ФЗ',
+    action: 'Укажите даты публикации/применения и Минюст в форме слева — шаблон обновится',
+    headline: 'Проверка вступления акта в законную силу',
+    explain: 'Ядро Lean 4 проверяет обязательный барьер опубликования (ч. 3 ст. 15 Конституции), 10-дневный срок, регистрацию Минюста для ФОИВ и правило ст. 5 НК РФ.',
+    letterTitle: 'Шаблон возражения о неприменимости не вступившего в силу акта',
+    letterBody: 'В государственный орган / суд (возражение на применение нормативного акта).\n\nПредставленный документ проверен по темпоральным правилам вступления актов РФ (ч. 3 ст. 15 Конституции РФ, Указ № 763, ст. 5 НК РФ). Применение акта до наступления минимальной законной даты или без обязательной регистрации в Минюсте России не порождает правовых последствий.'
   }
 };
 
@@ -676,6 +841,8 @@ function selectShieldCase(caseKey, skipRun) {
   document.querySelectorAll('.case-item[data-case]').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.case === caseKey);
   });
+  const drawer = document.getElementById('shDrawer');
+  if (drawer && caseKey === 'custom') drawer.open = true;
   const kindEl = document.getElementById('shKind');
   const regEl = document.getElementById('shRegime');
   const pubEl = document.getElementById('shPub');
@@ -702,15 +869,16 @@ function renderShield(d) {
   const c = d.certificate, e = d.entry_check, t = d.tamper_check;
   const caseKey = (document.getElementById('shCase') && document.getElementById('shCase').value) || 'obshchepit';
   const meta = SHIELD_META[caseKey] || SHIELD_META.obshchepit;
+  const customTitle = (document.getElementById('shCustomTitle') && document.getElementById('shCustomTitle').value || '').trim();
 
-  let stCls = 'ok', stLbl = 'Право подтверждено', figTxt = meta.headline, explain = meta.explain;
+  let stCls = 'ok', stLbl = 'Право подтверждено', figTxt = (caseKey === 'custom' && customTitle) ? ('Акт действителен: ' + customTitle) : meta.headline, explain = meta.explain;
   if (e.violates_entry_floor) {
     stCls = 'bad';
     stLbl = 'Акт не имеет силы';
-    figTxt = caseKey === 'foiv_ecp' ? meta.headline : 'Отказ незаконен — акт не вступил в силу';
+    figTxt = caseKey === 'foiv_ecp' ? meta.headline : ((caseKey === 'custom' && customTitle) ? ('Недействителен: ' + customTitle) : 'Отказ незаконен — акт не вступил в силу');
     explain = caseKey === 'foiv_ecp'
       ? meta.explain
-      : ('Минимальная законная дата вступления акта: ' + e.min_legal_date + ' (проверьте дату применения или регистрацию Минюста).');
+      : ('Минимальная законная дата вступления акта: ' + e.min_legal_date + (e.no_minyust_void ? ' (нет регистрации Минюста РФ для приказа ФОИВ!)' : ' (применение ранее законного порога недопустимо).'));
   } else if (c.status === 'CERT_HART_ESCALATION') {
     stCls = 'warn';
     stLbl = 'Нужна оценка суда';
@@ -837,12 +1005,19 @@ function renderBiz(d) {
   }
 
   const splitBoundRub = 6450000.02;
+  const pt1 = Math.max(1, (+((document.getElementById('bizProT1') || {}).value) || 20)) * 1000000;
+  const pr1 = Math.max(0, Math.min(25, +((document.getElementById('bizProR1') || {}).value) || 5));
+  const pt2 = Math.max(pt1 / 1000000 + 1, +((document.getElementById('bizProT2') || {}).value) || 272.5) * 1000000;
+  const pr2 = Math.max(pr1, Math.min(25, +((document.getElementById('bizProR2') || {}).value) || 7));
+  const rev = d.annual_rev_rub;
+  const customSeamVat = Math.max(0, rev - pt1) * (pr1 / 100) + Math.max(0, rev - pt2) * ((pr2 - pr1) / 100);
   const proBizHtml =
     '<div class="pro-panel pro-only">'
     + '<div class="pro-panel-head"><span>PRO · ТРИЛЕММА НАЛОГОВОГО МЕХАНИЗМА (TAXTRILEMMA)</span>'
     + '<button class="pro-link" type="button" onclick="openMathModule(\'Mechanism.TaxTrilemma\',\'\')">Теоремы трилеммы →</button></div>'
-    + '<div class="formula-box">seamlessVat(x) = ((x − 20M)₊·500 + (x − 272.5M)₊·200) / 10000 | x = ' + fmt(d.annual_rev_rub) + '</div>'
+    + '<div class="formula-box">seamlessVat(x) = ((x − 20M)₊·500 + (x − 272.5M)₊·200) / 10000 | x = ' + fmt(rev) + '</div>'
     + '<div class="pro-metrics">'
+    + '<span><b>Песочница marginalScale (' + (pt1/1e6) + 'M/' + pr1 + '% → ' + (pt2/1e6) + 'M/' + pr2 + '%):</b> ' + fmt(customSeamVat) + '</span>'
     + '<span><b>Доказанный потолок дробления (seamlessVat2026_splitBound):</b> ≤ ' + fmt(splitBoundRub) + '</span>'
     + '<span><b>Фактическая выгода дробления (бесшовный k=2):</b> ' + fmt(d.split_k2_seamless_net_saving_rub) + '</span>'
     + '<span><b>425-ФЗ (k=2):</b> ' + fmt(d.split_k2_cliff_net_saving_rub) + ' (НДС) / ' + fmt(d.split_k2_full_biz_net_saving_rub) + ' (всего)</span>'
@@ -884,8 +1059,76 @@ function renderDiffBlock(diffRes) {
   return '<div class="diff-view"><div class="diff-head"><span>Дифф авторемонта BillRepair (.rflaw)</span><span>+' + diffRes.added_count + ' / −' + diffRes.removed_count + '</span></div><div class="diff-scroll">' + linesHtml + '</div></div>';
 }
 
+function setOrvMode(mode, skipRun) {
+  orvMode = mode === 'semdiff' ? 'semdiff' : 'orv';
+  const b1 = document.getElementById('tabOrvCheck');
+  const b2 = document.getElementById('tabOrvSemDiff');
+  const g1 = document.getElementById('orvPkgGroup');
+  const g2 = document.getElementById('orvSemDiffGroup');
+  if (b1) b1.classList.toggle('active', orvMode === 'orv');
+  if (b2) b2.classList.toggle('active', orvMode === 'semdiff');
+  if (g1) g1.classList.toggle('hidden', orvMode !== 'orv');
+  if (g2) g2.classList.toggle('hidden', orvMode !== 'semdiff');
+  if (!skipRun) {
+    if (orvMode === 'semdiff') runSemDiff();
+    else runOrv();
+  }
+}
+
+function renderSemDiff(d) {
+  setLatency(d.elapsed_ms);
+  if (!d.valid) {
+    document.getElementById('orvOut').innerHTML = '<pre class="doc-body">Ошибка семантического диффа: ' + esc(d.parse_error || 'неизвестно') + '</pre>';
+    return;
+  }
+  const nwOk = Boolean(d.non_worsening);
+  const eqOk = Boolean(d.equivalent);
+  const stCls = nwOk ? 'ok' : 'bad';
+  const stLbl = nwOk ? 'Не ухудшает положение (ст. 5 НК / ст. 55 Конституции)' : 'ОБНАРУЖЕНО УХУДШЕНИЕ НАЛОГОПЛАТЕЛЬЩИКА';
+  const figTxt = nwOk ? 'ДОПУСТИМО' : 'ЗАПРЕТ (УХУДШЕНИЕ)';
+  const witNw = d.worsening_witness
+    ? ('Найден налогоплательщик-свидетель: булевы [' + esc(d.worsening_witness.bools) + '] · числа [' + esc(d.worsening_witness.ints) + ']')
+    : 'CompleteProver доказал отсутствие ухудшения во всех клеточных областях фактов.';
+  const witEq = d.diverges_witness
+    ? ('Расхождение редакций в точке: булевы [' + esc(d.diverges_witness.bools) + '] · числа [' + esc(d.diverges_witness.ints) + ']')
+    : 'Верифицированный рефакторинг: обе редакции дают идентичные исходы для любых фактов.';
+
+  const proHtml =
+    '<div class="pro-panel pro-only">'
+    + '<div class="pro-panel-head"><span>PRO · СЕМАНТИЧЕСКИЙ ДИФФ LEAN 4 (AMENDMENTIMPACT)</span>'
+    + '<button class="pro-link" type="button" onclick="openMathModule(\'NormLogic.AmendmentImpact\',\'\')">Теоремы семантического диффа →</button></div>'
+    + '<div class="formula-box">proveNonWorsening cOld cNew d = .nonWorsening → NonWorseningOn cOld cNew d (proveNonWorsening_sound)</div>'
+    + '<div class="thm-chips">'
+    + '<button class="thm-chip" type="button" onclick="openMathModule(\'NormLogic.AmendmentImpact\',\'winningNorms_snapEnvFor_sub\')">winningNorms_snapEnvFor_sub</button>'
+    + '<button class="thm-chip" type="button" onclick="openMathModule(\'NormLogic.AmendmentImpact\',\'proveNonWorsening_sound\')">proveNonWorsening_sound</button>'
+    + '<button class="thm-chip" type="button" onclick="openMathModule(\'NormLogic.AmendmentImpact\',\'proveCorpusEquiv_sound\')">proveCorpusEquiv_sound</button>'
+    + '<button class="thm-chip" type="button" onclick="openMathModule(\'NormLogic.AmendmentImpact\',\'nkrf_hike_proven_worsening\')">nkrf_hike_proven_worsening</button>'
+    + '</div></div>';
+
+  document.getElementById('orvOut').innerHTML =
+    '<div class="hero-bar"><div class="hero-left">'
+    + '<span class="status-pill ' + stCls + '">' + esc(stLbl) + '</span>'
+    + '<div class="hero-figure-row"><span class="hero-figure ' + (nwOk ? 'good' : 'bad') + '">' + figTxt + '</span>'
+    + '<span class="hero-subfig">' + esc(d.old_corpus) + ' → ' + esc(d.new_corpus) + ' (' + esc(d.date) + ')</span></div>'
+    + '<div class="hero-explain">' + witNw + '</div>'
+    + '</div>'
+    + '<button class="btn-action ghost" type="button" onclick="document.getElementById(\'orvNewCorpus\').value=document.getElementById(\'orvOldCorpus\').value; runSemDiff()">Сравнить с собой (рефакторинг)</button>'
+    + '</div>'
+    + '<div class="kpi-strip">'
+    + '<div class="kpi-cell"><div class="kpi-lbl">Контроль ухудшения (ст. 55 / ст. 5)</div><div class="kpi-val ' + (nwOk ? 'good' : 'bad') + '">' + esc(d.non_worsening_status) + '</div><div class="kpi-sub">NonWorseningOn</div></div>'
+    + '<div class="kpi-cell"><div class="kpi-lbl">Эквивалентность редакций</div><div class="kpi-val ' + (eqOk ? 'good' : '') + '">' + esc(d.equiv_status) + '</div><div class="kpi-sub">CorpusEquivOn</div></div>'
+    + '<div class="kpi-cell"><div class="kpi-lbl">Охват проверки</div><div class="kpi-val">∀ env</div><div class="kpi-sub">Полное клеточное разбиение</div></div>'
+    + '</div>'
+    + '<div class="chart-notice"><b>Эквивалентность (рефакторинг):</b> ' + witEq + '</div>'
+    + proHtml;
+}
+
 function renderOrv(d, diffRes) {
   setLatency(d.elapsed_ms);
+  if (d && d.valid === false && d.parse_error) {
+    document.getElementById('orvOut').innerHTML = '<div class="chart-notice"><b>Ошибка синтаксиса .rflaw:</b> <code>' + esc(d.parse_error) + '</code></div>';
+    return;
+  }
   const okAll = d.consistent && d.broken_blankets_count === 0 && d.dead_norms_count === 0;
   const stCls = okAll ? 'ok' : 'bad';
   const stLbl = okAll ? 'Законопроект чист' : ('Найдены дефекты (' + d.repair_steps + ' правки)');
@@ -1018,6 +1261,7 @@ function renderMathView() {
     return;
   }
   const mut = cat.mutations || {};
+  const reg89 = BOOT.regions_89_summary;
   const featuredHtml =
     '<div class="math-featured">'
     + '<div class="math-feat-card" onclick="openMathModule(\'Mechanism.TaxTrilemma\',\'tax_trilemma_impossibility\')">'
@@ -1025,6 +1269,16 @@ function renderMathView() {
     + '<div class="math-feat-title">Трилемма налогового механизма</div>'
     + '<div class="math-feat-formula">¬ (StrictlyProgressive T ∧ SplitProof T)</div>'
     + '<div class="math-feat-desc">Ни одна строго прогрессивная шкала не может одновременно иметь нулевой выигрыш от дробления.</div></div>'
+    + '<div class="math-feat-card" onclick="openMathModule(\'Mechanism.JointTaxBenefit\',\'joint_tax_benefit_monotone\')">'
+    + '<div class="math-feat-tag">Прорыв v1.0 · Композиционная стабильность</div>'
+    + '<div class="math-feat-title">НДФЛ + ПП № 2330 + ЖКУ ПП № 761</div>'
+    + '<div class="math-feat-formula">sumDeltaBps + sumTaperBps ≤ 10000 → FamilyIncomeMonotone</div>'
+    + '<div class="math-feat-desc">Раздельно монотонные законы ломаются вместе, а единый знаменатель гарантирует ≥(1−Σ)% от рубля.</div></div>'
+    + '<div class="math-feat-card" onclick="openMathModule(\'NormLogic.AmendmentImpact\',\'proveNonWorsening_sound\')">'
+    + '<div class="math-feat-tag">Прорыв v1.0 · Ст. 5 НК / Ст. 55(2)</div>'
+    + '<div class="math-feat-title">Полный семантический дифф законов</div>'
+    + '<div class="math-feat-formula">proveNonWorsening c1 c2 d = .nonWorsening → NonWorseningOn</div>'
+    + '<div class="math-feat-desc">Доказывает неухудшение или эквивалентность поправок для всех возможных фактов и сумм.</div></div>'
     + '<div class="math-feat-card" onclick="openMathModule(\'Mechanism.TaxTrilemma\',\'marginalScale_netMonotone\')">'
     + '<div class="math-feat-tag">Конструктивная реформа · Mechanism</div>'
     + '<div class="math-feat-title">Теорема бесшовной шкалы НДС/налогов</div>'
@@ -1033,7 +1287,7 @@ function renderMathView() {
     + '<div class="math-feat-card" onclick="openMathModule(\'Social.UniversalBenefit\',\'seamlessBenefit_familyMonotone\')">'
     + '<div class="math-feat-tag">Социальная защита · ПП № 2330</div>'
     + '<div class="math-feat-formula">taperBps ≤ 10000 → FamilyIncomeMonotone (totalSeamlessMonthlyKop ...)</div>'
-    + '<div class="math-feat-desc">Устраняет ловушку бедности −219 252 ₽/год: каждый заработанный рубль увеличивает доход семьи.</div></div>'
+    + '<div class="math-feat-desc">Устраняет ловушку бедности −219 252 ₽/год (до −574 тыс. ₽ по 89 регионам РФ).</div></div>'
     + '<div class="math-feat-card" onclick="openMathModule(\'ProofCarrying.Certificate\',\'verifyCert_sound\')">'
     + '<div class="math-feat-tag">Карри–Ховард и ОРВ · Ядро без Z3</div>'
     + '<div class="math-feat-formula">verifyCert corpus cert = true → winner ∈ winningNorms corpus</div>'
@@ -1049,7 +1303,7 @@ function renderMathView() {
     '<div class="card stage-card" style="margin-bottom:14px">'
     + '<div class="kpi-strip" style="border-top:0;padding-top:0;margin-bottom:0">'
     + '<div class="kpi-cell"><div class="kpi-lbl">Доказано теорем (Audit.lean)</div><div class="kpi-val good">' + cat.total_theorems + '</div><div class="kpi-sub">Lean ' + esc(cat.lean_version) + ' · 0 sorryAx · 0 ofReduceBool</div></div>'
-    + '<div class="kpi-cell"><div class="kpi-lbl">Формальных модулей</div><div class="kpi-val">' + (cat.sections || []).length + '</div><div class="kpi-sub">Даты, темпоральность, НК РФ, ПП № 2330, ОРВ</div></div>'
+    + '<div class="kpi-cell"><div class="kpi-lbl">Модулей / Субъектов РФ</div><div class="kpi-val">' + (cat.sections || []).length + ' / ' + (reg89 ? reg89.total_subjects : 89) + '</div><div class="kpi-sub">' + (reg89 ? ('Ловушка ' + fmtK(reg89.min_trap_annual_rub) + '–' + fmtK(reg89.max_trap_annual_rub) + '/год') : 'Даты, НК РФ, ПП № 2330, ПП № 761, ОРВ') + '</div></div>'
     + '<div class="kpi-cell"><div class="kpi-lbl">Мутационная стойкость</div><div class="kpi-val good">' + (mut.killed_count || 0) + ' / ' + (mut.total_mutations || 0) + ' (' + (mut.mutation_score_pct || 0) + '%)</div><div class="kpi-sub">Реальные инъекции багов в исходники</div></div>'
     + '</div>'
     + featuredHtml
@@ -1073,10 +1327,229 @@ function renderMathView() {
   renderMathBody();
 }
 
+function _addDaysIso(iso, days) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+  if (!m) return iso || '2026-01-01';
+  const dt = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3] + days));
+  return dt.toISOString().slice(0, 10);
+}
+
+function calcSocialDemo(p) {
+  const adults = Math.max(1, Math.round(+p.adults || 2));
+  const children = Math.max(0, Math.round(+p.children || 0));
+  const incRub = Math.max(0, Math.round(+p.monthly_income_rub || 0));
+  const depRub = Math.max(0, Math.round(+p.annual_deposit_interest_rub || 0));
+  const pmRub = Math.max(1000, Math.round(+p.pm_per_capita_rub || 18939));
+  const pmcRub = Math.max(1000, Math.round(+p.pm_child_rub || 18371));
+  const mrotRub = 27093;
+  const mult = 8;
+  const jkuRub = Math.max(0, Math.round(+p.jku_rub != null ? +p.jku_rub : 9500));
+  const mddPct = Math.max(0, Math.min(47, Math.round(+p.mdd_pct != null ? +p.mdd_pct : 22)));
+  const mddBps = mddPct * 100;
+  const taperBps = Math.max(0, Math.min(10000, Math.round(+p.taper_bps != null ? +p.taper_bps : 5000)));
+  const pmFam = (adults + children) * pmRub;
+  const mrotFloorAnn = adults * mult * mrotRub;
+  const thKop = pmFam * 100;
+  const pmKop = pmRub * 100;
+  const pmcKop = pmcRub * 100;
+  const jkuKop = jkuRub * 100;
+
+  function evalOne(rRub, dRub) {
+    const incKop = rRub * 100;
+    const depKop = dRub * 100;
+    let eligible = true, ratePct = 0, denialCode = 'NONE';
+    if (children === 0) { eligible = false; denialCode = 'NO_CHILDREN'; }
+    else if (depKop > pmKop) { eligible = false; denialCode = 'DEPOSIT_ABOVE_PM'; }
+    else if (incKop * 12 < adults * mult * mrotRub * 100) { eligible = false; denialCode = 'BELOW_MIN_MROT'; }
+    else if (incKop > thKop) { eligible = false; denialCode = 'INCOME_ABOVE_PM'; }
+    else if (incKop * 2 <= thKop) ratePct = 100;
+    else if (incKop * 4 <= thKop * 3) ratePct = 75;
+    else ratePct = 50;
+
+    const benKop = eligible ? Math.floor((children * pmcKop * ratePct) / 100) : 0;
+    const okBaseRate = rRub * 2 <= pmFam ? 100 : (rRub * 4 <= pmFam * 3 ? 75 : 50);
+    const seamOkDenial = children > 0 && denialCode !== 'DEPOSIT_ABOVE_PM' && denialCode !== 'BELOW_MIN_MROT';
+    const baseMonKop = seamOkDenial ? Math.floor((children * pmcKop * Math.max(ratePct, 50)) / 100) : 0;
+    const evalPlus = incKop + 100000;
+    let eligPlus = true, ratePlus = 0;
+    if (children === 0 || depKop > pmKop || evalPlus * 12 < adults * mult * mrotRub * 100 || evalPlus > thKop) eligPlus = false;
+    else if (evalPlus * 2 <= thKop) ratePlus = 100;
+    else if (evalPlus * 4 <= thKop * 3) ratePlus = 75;
+    else ratePlus = 50;
+    const benPlusKop = eligPlus ? Math.floor((children * pmcKop * ratePlus) / 100) : 0;
+
+    const excess = Math.max(0, incKop - thKop);
+    const seamWithdraw = Math.min(baseMonKop, Math.floor((excess * taperBps) / 10000));
+    const seamBenKop = baseMonKop - seamWithdraw;
+    const excessP = Math.max(0, evalPlus - thKop);
+    const seamWithdrawP = Math.min(baseMonKop, Math.floor((excessP * taperBps) / 10000));
+    const seamBenPlusKop = baseMonKop - seamWithdrawP;
+
+    const denialRuMap = {
+      NONE: 'Одобрено (условия ПП РФ № 2330 соблюдены)',
+      NO_CHILDREN: 'Нет детей в составе семьи',
+      INCOME_ABOVE_PM: 'Среднедушевой доход превысил 1 ПМ семьи (ловушка бедности!)',
+      DEPOSIT_ABOVE_PM: 'Проценты по банковским вкладам за год превысили 1 ПМ на человека!',
+      BELOW_MIN_MROT: 'Доход за год ниже порога 8 МРОТ без уважительной причины нулевого дохода'
+    };
+
+    const hsg = incKop > thKop ? 0 : Math.max(0, jkuKop - Math.floor((incKop * mddBps) / 10000));
+    const hsgP = evalPlus > thKop ? 0 : Math.max(0, jkuKop - Math.floor((evalPlus * mddBps) / 10000));
+    const taxCur = Math.floor((incKop * 1300) / 10000);
+    const taxPlus = Math.floor((evalPlus * 1300) / 10000);
+    const totCur = (incKop - taxCur) + benKop + hsg;
+    const totCurP = (evalPlus - taxPlus) + benPlusKop + hsgP;
+
+    const taxNum = Math.floor(incKop * 1300);
+    const wdBen = Math.min(baseMonKop * 10000, Math.max(0, incKop - thKop) * 4000);
+    const wdHsg = Math.min(jkuKop * 10000, incKop * mddBps);
+    const totSeamKop = Math.max(0, incKop + baseMonKop + jkuKop - Math.floor((taxNum + wdBen + wdHsg) / 10000));
+
+    const taxNumP = Math.floor(evalPlus * 1300);
+    const wdBenP = Math.min(baseMonKop * 10000, Math.max(0, evalPlus - thKop) * 4000);
+    const wdHsgP = Math.min(jkuKop * 10000, evalPlus * mddBps);
+    const totSeamPlusKop = Math.max(0, evalPlus + baseMonKop + jkuKop - Math.floor((taxNumP + wdBenP + wdHsgP) / 10000));
+
+    return {
+      soc: {
+        monthly_income_rub: rRub,
+        eligible,
+        rate_pct: ratePct,
+        denial_code: denialCode,
+        denial_ru: denialRuMap[denialCode],
+        monthly_benefit_rub: benKop / 100,
+        annual_benefit_rub: (benKop * 12) / 100,
+        margin_to_cliff_rub: Math.max(0, pmFam - rRub),
+        total_current_monthly_rub: (incKop + benKop) / 100,
+        total_plus_1k_current_rub: (evalPlus + benPlusKop) / 100,
+        seamless_monthly_rub: seamBenKop / 100,
+        total_seamless_monthly_rub: (incKop + seamBenKop) / 100,
+        total_plus_1k_seamless_rub: (evalPlus + seamBenPlusKop) / 100
+      },
+      joint: {
+        monthly_income_rub: rRub,
+        tax_cur_rub: taxCur / 100,
+        benefit_cur_rub: benKop / 100,
+        housing_cur_rub: hsg / 100,
+        total_cur_rub: totCur / 100,
+        total_plus_1k_cur_rub: totCurP / 100,
+        plus_1k_cur_delta_rub: Math.round(totCurP - totCur) / 100,
+        total_seam_rub: totSeamKop / 100,
+        total_plus_1k_seam_rub: totSeamPlusKop / 100,
+        plus_1k_seam_delta_rub: Math.round(totSeamPlusKop - totSeamKop) / 100,
+        benefit_seam_rub: (baseMonKop - Math.floor(wdBen / 10000)) / 100,
+        housing_seam_rub: (jkuKop - Math.floor(wdHsg / 10000)) / 100,
+        work_incentive_floor_pct: (10000 - (1300 + 4000 + mddBps)) / 100
+      }
+    };
+  }
+
+  const mainEv = evalOne(incRub, depRub);
+  const depOkEv = evalOne(incRub, pmRub);
+  const revs = Array.from(new Set([
+    Math.max(0, Math.floor(pmFam * 0.6)), Math.max(0, Math.floor(pmFam * 0.7)),
+    Math.max(0, Math.floor(pmFam * 0.8)), Math.max(0, Math.floor(pmFam * 0.9)),
+    Math.max(0, pmFam - 5000), pmFam, pmFam + 100, pmFam + 5000, pmFam + 15000, pmFam + 30000
+  ])).sort((a, b) => a - b);
+  const deps = Array.from(new Set([
+    0, Math.floor(pmRub * 0.25), Math.floor(pmRub * 0.5), Math.floor(pmRub * 0.75),
+    Math.max(0, pmRub - 2000), pmRub, pmRub + 100, pmRub + 3000, pmRub + 6000, Math.max(30000, pmRub + 11000, depRub + 5000), depRub
+  ])).sort((a, b) => a - b);
+
+  const curveEvs = revs.map(r => evalOne(r, depRub));
+  const jMain = Object.assign({}, mainEv.joint, { jku_rub: jkuRub, mdd_pct: mddPct, curve: curveEvs.map(x => x.joint) });
+  const dCur = Math.round((mainEv.soc.total_plus_1k_current_rub - mainEv.soc.total_current_monthly_rub) * 100) / 100;
+  const dSeam = Math.round((mainEv.soc.total_plus_1k_seamless_rub - mainEv.soc.total_seamless_monthly_rub) * 100) / 100;
+  return {
+    pm_family_rub: pmFam,
+    pm_per_capita_rub: pmRub,
+    mrot_floor_annual_rub: mrotFloorAnn,
+    annual_deposit_interest_rub: depRub,
+    deposit_margin_rub: pmRub - depRub,
+    benefit_if_deposit_ok_monthly_rub: depOkEv.soc.monthly_benefit_rub,
+    benefit_if_deposit_ok_annual_rub: depOkEv.soc.annual_benefit_rub,
+    current: mainEv.soc,
+    plus_1k_current_delta_rub: dCur,
+    plus_1k_seamless_delta_rub: dSeam,
+    curve: curveEvs.map(x => x.soc),
+    deposit_curve: deps.map(dp => {
+      const s = evalOne(incRub, dp).soc;
+      return { annual_deposit_interest_rub: dp, eligible: s.eligible, denial_code: s.denial_code, denial_ru: s.denial_ru, monthly_benefit_rub: s.monthly_benefit_rub, annual_benefit_rub: s.annual_benefit_rub };
+    }),
+    joint_triple: jMain,
+    document_note: 'КЛИЕНТСКИЙ РАСЧЁТ RFLaw v1.0 (автономный режим GitHub Pages по точным формулам Lean 4)\n'
+      + 'Состав: ' + adults + ' взр., ' + children + ' дет. | 1 ПМ семьи: ' + fmt(pmFam) + '/мес | Доход: ' + fmt(incRub) + '/мес | Вклады: ' + fmt(depRub) + '/год | ЖКУ: ' + fmt(jkuRub) + '/мес (МДД ' + mddPct + '%).\n'
+      + 'ПП № 2330: ' + mainEv.soc.denial_ru + ' (' + fmt(mainEv.soc.monthly_benefit_rub) + '/мес).\n'
+      + 'Тройной эффект (НДФЛ + ПП 2330 + ПП 761): итог ' + fmt(jMain.total_cur_rub) + '/мес (+1 000 ₽ -> ' + (jMain.plus_1k_cur_delta_rub >= 0 ? '+' : '') + fmt(jMain.plus_1k_cur_delta_rub) + '), реформа: +' + fmt(jMain.plus_1k_seam_delta_rub) + '/мес.'
+  };
+}
+
+function calcBizDemo(p) {
+  if (p.mode === 'NPD') {
+    const ann = (Math.max(0, Math.round(+p.npd_ind_monthly_rub || 0)) + Math.max(0, Math.round(+p.npd_leg_monthly_rub || 0))) * 12;
+    const lim = 2400000;
+    const indRatio = ann > 0 ? ((+p.npd_ind_monthly_rub || 0) * 12) / ann : 0.5;
+    const npdBase = Math.min(ann, lim);
+    const exc = Math.max(0, ann - lim);
+    const npdTax = Math.round(npdBase * (indRatio * 0.04 + (1 - indRatio) * 0.06));
+    const ndflTax = Math.round(exc * 0.13);
+    return {
+      mode: 'NPD', annual_income_rub: ann, margin_to_2400k_rub: Math.max(0, lim - ann),
+      over_limit_2400k: ann > lim, npd_base_rub: npdBase, excess_ndfl_base_rub: exc,
+      npd_tax_rub: npdTax, ndfl_tax_rub: ndflTax, total_tax_rub: npdTax + ndflTax
+    };
+  }
+  const rev = Math.max(1000000, Math.round(+p.usn_annual_rev_rub || 40000000));
+  const vatRate = x => (x <= 20000000 ? 0 : (x <= 272500000 ? 500 : (x <= 490500000 ? 700 : 2000)));
+  const cliffVat = x => Math.round((x * vatRate(x)) / 10000);
+  const seamVat = x => Math.round((Math.max(0, x - 20000000) * 500 + Math.max(0, x - 272500000) * 200) / 10000);
+  const half = Math.floor(rev / 2), rem = rev - half;
+  const c1 = cliffVat(rev), s1 = seamVat(rev);
+  const c2 = cliffVat(half) + cliffVat(rem), s2 = seamVat(half) + seamVat(rem);
+  const full1 = c1 + Math.round(rev * 0.06), full2 = c2 + Math.round(half * 0.06) + Math.round(rem * 0.06);
+  const nextCliff = rev <= 20000000 ? 20000000 : (rev <= 272500000 ? 272500000 : (rev <= 490500000 ? 490500000 : 0));
+  return {
+    mode: 'USN', annual_rev_rub: rev, kept_usn: rev <= 490500000, vat_bps: vatRate(rev),
+    next_cliff_rub: nextCliff, margin_to_next_cliff_rub: nextCliff > 0 ? Math.max(0, nextCliff - rev) : 0,
+    cliff_vat_rub: c1, seamless_vat_rub: s1, total_biz_burden_rub: full1,
+    split_k2_cliff_net_saving_rub: (c1 - c2) - 250000,
+    split_k2_seamless_net_saving_rub: (s1 - s2) - 250000,
+    split_k2_full_biz_net_saving_rub: (full1 - full2) - 250000
+  };
+}
+
+function calcShieldDemo(p) {
+  const baseSnap = (SNAPSHOT && SNAPSHOT.shield) ? SNAPSHOT.shield : null;
+  const pub = p.pub_date || '2026-02-01';
+  const decl = p.decl_date || '2026-02-05';
+  const miny = (p.minyust || 'NONE').trim();
+  const kind = p.act_kind || 'ФОИВ';
+  const reg = p.act_regime || 'ОБЩИЙ_5ФЗ';
+  let minLegal = _addDaysIso(pub, 10);
+  if (reg === 'НАЛОГ_ГОД') {
+    const yr = +pub.slice(0, 4) || 2025;
+    minLegal = _addDaysIso(pub, 31) > (yr + 1) + '-01-01' ? _addDaysIso(pub, 31) : (yr + 1) + '-01-01';
+  }
+  const noMiny = kind === 'ФОИВ' && (miny === '' || miny === 'NONE' || miny === 'НЕТ');
+  const violates = noMiny || decl < minLegal;
+  return {
+    case_label: p.case_key,
+    entry_check: { effective_from: decl, violates_entry_floor: violates, min_legal_date: minLegal, no_minyust_void: noMiny },
+    certificate: baseSnap ? baseSnap.certificate : { status: 'CERT_VERIFIED', winner_id: 'RFLaw-Temporal', proof_steps: 4, effect: 'Контроль силы акта', motivation: 'Темпоральная проверка выполнена в браузере (GitHub Pages MVP).', sha256_short: 'githubpages-mvp' },
+    tamper_check: baseSnap ? baseSnap.tamper_check : null,
+    objection_text: 'ПРОВЕРКА ТЕМПОРАЛЬНОЙ ЛЕГАЛЬНОСТИ АКТОВ (RFLaw v1.0)\nВид: ' + kind + ' | Режим: ' + reg + ' | Опубликован: ' + pub + ' | Применён: ' + decl + ' | Минюст: ' + miny + '\nМинимальная законная дата: ' + minLegal + ' | Нарушение барьера: ' + (violates ? 'ДА (АКТ НЕДЕЙСТВУЮЩИЙ)' : 'НЕТ')
+  };
+}
+
 async function postApi(url, body, renderer, snapKey, outId) {
-  if (IS_DEMO && SNAPSHOT && SNAPSHOT[snapKey]) {
-    renderer(SNAPSHOT[snapKey], snapKey === 'orv_draft' ? SNAPSHOT.orv_diff : null);
-    return;
+  if (IS_DEMO) {
+    if (url === '/api/social') { renderer(calcSocialDemo(body)); return; }
+    if (url === '/api/biz') { renderer(calcBizDemo(body)); return; }
+    if (url === '/api/shield') { renderer(calcShieldDemo(body)); return; }
+    if (SNAPSHOT && SNAPSHOT[snapKey]) {
+      renderer(SNAPSHOT[snapKey], snapKey === 'orv_draft' ? SNAPSHOT.orv_diff : null);
+      return;
+    }
   }
   try {
     const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -1094,6 +1567,9 @@ function runSocial() {
   const inc = +document.getElementById('socInc').value;
   const dep = +document.getElementById('socDep').value;
   const pm = +document.getElementById('socPm').value;
+  const jkuEl = document.getElementById('socJku');
+  const mddEl = document.getElementById('socMdd');
+  const regEl = document.getElementById('socRegion');
   const pmFam = (adults + children) * pm;
   let snapKey = 'social';
   if (dep > pm) snapKey = 'social_deposit_trap';
@@ -1102,11 +1578,14 @@ function runSocial() {
   postApi('/api/social', {
     adults,
     children,
+    region_key: regEl ? regEl.value : 'rf_avg',
     monthly_income_rub: inc,
     annual_deposit_interest_rub: dep,
     pm_per_capita_rub: pm,
     pm_child_rub: +document.getElementById('socPmC').value,
     taper_bps: +document.getElementById('socTaper').value,
+    jku_rub: jkuEl ? +jkuEl.value : 9500,
+    mdd_pct: mddEl ? +mddEl.value : 22,
   }, renderSocial, snapKey, 'socOut');
 }
 
@@ -1158,11 +1637,53 @@ async function runOrv() {
   }
 }
 
+async function runOrvCustom() {
+  const dsl = (document.getElementById('orvCustomDsl') && document.getElementById('orvCustomDsl').value) || '';
+  const dt = (document.getElementById('orvDate') && document.getElementById('orvDate').value) || '2026-04-01';
+  if (IS_DEMO) {
+    document.getElementById('orvOut').innerHTML = '<div class="chart-notice">Редактор произвольного DSL .rflaw запускает локальный бинарник <code>rf_cli</code> — для проверки своих текстов запустите <code>python tools_and_data/citizen_shield_app.py --port 8765</code>.</div>';
+    return;
+  }
+  try {
+    const r = await fetch('/api/orv_custom', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dsl_text: dsl, date: dt })
+    });
+    const data = await r.json();
+    if (!r.ok || data.error) throw new Error(data.error || ('HTTP ' + r.status));
+    renderOrv(data, data.diff || null);
+  } catch (err) {
+    document.getElementById('orvOut').innerHTML = '<pre class="doc-body">Ошибка проверки .rflaw: ' + esc(err.message) + '</pre>';
+  }
+}
+
+async function runSemDiff() {
+  const oldC = document.getElementById('orvOldCorpus').value;
+  const newC = document.getElementById('orvNewCorpus').value;
+  const dt = document.getElementById('orvDiffDate').value || '2026-02-15';
+  if (IS_DEMO && SNAPSHOT) {
+    if (oldC === newC && SNAPSHOT.semantic_diff_same) { renderSemDiff(SNAPSHOT.semantic_diff_same); return; }
+    if (SNAPSHOT.semantic_diff_hike) { renderSemDiff(SNAPSHOT.semantic_diff_hike); return; }
+  }
+  try {
+    const r = await fetch('/api/semantic_diff', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ old_corpus: oldC, new_corpus: newC, date: dt })
+    });
+    const data = await r.json();
+    if (!r.ok || data.error) throw new Error(data.error || ('HTTP ' + r.status));
+    renderSemDiff(data);
+  } catch (err) {
+    document.getElementById('orvOut').innerHTML = '<pre class="doc-body">Ошибка семантического диффа: ' + esc(err.message) + '</pre>';
+  }
+}
+
 fillSelects();
 selectShieldCase('obshchepit', true);
 updateSocSummary();
 syncSocLbl();
 syncDepLbl();
+syncJkuLbl();
 syncTaperLbl();
 syncBizLbl();
 if (SNAPSHOT) {
