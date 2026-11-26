@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>RFLaw Studio — Правовой Щит Гражданина</title>
+__STYLE_TAG__
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">Правовой Щит</div>
+        <div class="brand-sub">RFLaw Studio v0.9 · Lean 4</div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item active" data-view="overview" onclick="goView('overview')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span>Обзор обрывов</span>
+      </button>
+      <button class="nav-item" data-view="social" onclick="goView('social')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Семья и пособия</span>
+      </button>
+      <button class="nav-item" data-view="shield" onclick="goView('shield')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span>Щит от отказа</span>
+      </button>
+      <button class="nav-item" data-view="biz" onclick="goView('biz')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+        <span>Самозанятый и бизнес</span>
+      </button>
+      <button class="nav-item" data-view="orv" onclick="goView('orv')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+        <span>Кабинет ОРВ</span>
+      </button>
+      <button class="nav-item pro-only pro-only-flex" data-view="math" onclick="goView('math'); renderMathView()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19h16"/><path d="M4 5h16"/><path d="M7 9l4 3-4 3"/><path d="M13 15h4"/></svg>
+        <span>Математика и Lean 4</span>
+        <span class="nav-badge">91</span>
+      </button>
+    </nav>
+
+    <div class="side-footer">
+      __STATUS_MODE__
+      <div class="footer-controls">
+        <button class="pro-toggle" id="proBtn" type="button" onclick="togglePro()" title="Расширенный математический и формально-логический режим">
+          <span class="pro-dot"></span><span id="proBtnLbl">Режим Pro</span>
+        </button>
+        <button class="theme-btn" id="themeBtn" type="button" onclick="toggleTheme()">Тёмная</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- VIEW 0: OVERVIEW -->
+    <section id="view-overview" class="view active">
+      <div class="view-head">
+        <h1>Доказательная защита от скрытых обрывов закона</h1>
+        <p>Математический верификатор Lean 4 находит места, где лишний заработанный рубль отбирает сотни тысяч рублей</p>
+      </div>
+
+      <div class="hero-grid">
+        <div class="disc-card" onclick="openStory('trap')">
+          <div>
+            <span class="disc-tag">Соцзащита · ПП № 2330</span>
+            <div class="disc-num">−219 252 ₽/год</div>
+            <div class="disc-title">«Ловушка бедности» на Едином пособии</div>
+            <div class="disc-desc">При доходе семьи у порога 4×ПМ премия +100 ₽/мес обнуляет выплату 50% целиком (<code>universalBenefit_povertyTrap</code>).</div>
+          </div>
+          <div class="disc-cta">Открыть симулятор →</div>
+        </div>
+
+        <div class="disc-card" onclick="openStory('deposit')">
+          <div>
+            <span class="disc-tag">Вклады · ПП № 2330</span>
+            <div class="disc-num">−220 452 ₽/год</div>
+            <div class="disc-title">Обрыв за лишние 100 ₽ по вкладу</div>
+            <div class="disc-desc">Годовые проценты по счетам на 100 ₽ сверх 1 ПМ (18 939 ₽) полностью отменяют пособие на год (<code>universalBenefit_depositCliff</code>).</div>
+          </div>
+          <div class="disc-cta">Проверить порог вклада →</div>
+        </div>
+
+        <div class="disc-card" onclick="openStory('usn20m')">
+          <div>
+            <span class="disc-tag">Малый бизнес · 425-ФЗ</span>
+            <div class="disc-num">−999 999 ₽</div>
+            <div class="disc-title">Скачок НДС у точки 20 млн ₽</div>
+            <div class="disc-desc">Лишний 1 ₽ выручки сверх 20 млн ₽ включает 5% НДС на весь оборот и забирает миллион рублей (<code>cliffVat_violates_netMonotone</code>).</div>
+          </div>
+          <div class="disc-cta">Открыть радар бизнеса →</div>
+        </div>
+
+        <div class="disc-card" onclick="openStory('orv5')">
+          <div>
+            <span class="disc-tag">Нормотворчество · ГД / ОРВ</span>
+            <div class="disc-num">5 автоправок</div>
+            <div class="disc-title">ОРВ законопроекта + ремонт в 1 клик</div>
+            <div class="disc-desc">Полный ядровый решатель находит коллизии, мёртвые нормы и бланкеты до голосования и строит патчи <code>BillRepair</code> с диффом.</div>
+          </div>
+          <div class="disc-cta">Перейти в кабинет ОРВ →</div>
+        </div>
+      </div>
+
+      <div class="steps-strip">
+        <div class="step-tile">
+          <div class="step-num">Шаг 1 · Формальная модель</div>
+          <b>91 теорема в ядре Lean 4</b>
+          <span>Без эвристик и <code>sorry</code> проверяются все суммы и даты календаря, а не единичные примеры.</span>
+        </div>
+        <div class="step-tile">
+          <div class="step-num">Шаг 2 · Доказательство решения</div>
+          <b>Сертификат Карри–Ховарда</b>
+          <span>Каждое возражение содержит проверяемое дерево вывода и отклоняет подмену дат или фактов.</span>
+        </div>
+        <div class="step-tile">
+          <div class="step-num">Шаг 3 · Бесшовная реформа</div>
+          <b>Нет наказания за рост</b>
+          <span>Математически доказанные маржинальные формулы заменяют обрывы плавной шкалой.</span>
+        </div>
+      </div>
+
+      <div class="pro-banner pro-only pro-only-flex" onclick="goView('math'); renderMathView()">
+        <div>
+          <div class="step-num" style="color:var(--accent)">Режим Pro активен</div>
+          <b>Открыть полную доказательную базу Lean 4.24.0: 91 теорема, аксиомы и 17 мутационных атак</b>
+        </div>
+        <span class="disc-cta">Открыть теоремы →</span>
+      </div>
+    </section>
+
+    <!-- VIEW 1: SOCIAL -->
+    <section id="view-social" class="view">
+      <div class="topbar">
+        <button class="back-link" type="button" onclick="goView('overview')">← Обзор</button>
+        <span class="topbar-sep">/</span>
+        <h1>Единое пособие · ПП № 2330</h1>
+        <span class="topbar-sub">Поиск обрывов и сравнение с бесшовной реформой</span>
+      </div>
+
+      <div class="workspace">
+        <div class="card controls-card">
+          <div class="seg">
+            <button type="button" id="tabSocInc" class="active" onclick="setSocMode('income')">Порог зарплаты</button>
+            <button type="button" id="tabSocDep" onclick="setSocMode('deposit')">Порог вклада</button>
+          </div>
+
+          <div id="socIncGroup" class="primary-control">
+            <div class="ctrl-head">
+              <span class="ctrl-title">Зарплата семьи / мес</span>
+              <span class="ctrl-val" id="socIncLbl">75 756 ₽</span>
+            </div>
+            <input id="socInc" type="number" value="75756" step="100" oninput="syncSocSlider(); schedSocial()"/>
+            <input id="socIncRange" type="range" min="25000" max="140000" step="100" value="75756" oninput="document.getElementById('socInc').value=this.value; syncSocLbl(); schedSocial()"/>
+            <div class="chip-row">
+              <button class="chip" type="button" onclick="setIncomeQuick('ok')"><span id="incQuickOkLbl">75 756 ₽</span></button>
+              <button class="chip" type="button" onclick="setIncomeQuick('over')">+100 ₽ обрыв</button>
+              <button class="chip" type="button" onclick="nudgeIncome(-100)">−100 ₽</button>
+            </div>
+          </div>
+
+          <div id="socDepGroup" class="primary-control hidden">
+            <div class="ctrl-head">
+              <span class="ctrl-title">Проценты по вкладам / год</span>
+              <span class="ctrl-val" id="socDepLbl">0 ₽</span>
+            </div>
+            <input id="socDep" type="number" value="0" step="100" oninput="syncDepSlider(); schedSocial()"/>
+            <input id="socDepRange" type="range" min="0" max="35000" step="100" value="0" oninput="document.getElementById('socDep').value=this.value; syncDepLbl(); schedSocial()"/>
+            <div class="chip-row">
+              <button class="chip" type="button" onclick="setDepositQuick('zero')">0 ₽</button>
+              <button class="chip" type="button" onclick="setDepositQuick('ok')"><span id="depQuickOkLbl">18 939 ₽</span></button>
+              <button class="chip" type="button" onclick="setDepositQuick('over')"><span id="depQuickOverLbl">19 039 ₽</span></button>
+            </div>
+            <div class="ctrl-note" id="depLimitNote">Лимит 1 ПМ на человека: 18 939 ₽/год</div>
+          </div>
+
+          <div class="pro-only" style="margin-bottom:10px;padding-top:10px;border-top:1px dashed var(--border-strong)">
+            <div class="ctrl-head" style="margin-bottom:4px">
+              <span class="ctrl-title" style="font-size:11.5px;color:var(--accent)">Pro · Ставка сглаживания</span>
+              <span class="ctrl-val" style="font-size:12px" id="proTaperBadge">50%</span>
+            </div>
+            <div class="chip-row" style="margin-bottom:6px">
+              <button class="chip" type="button" onclick="setTaperQuick(2500)">25%</button>
+              <button class="chip" type="button" onclick="setTaperQuick(5000)">50% (канон)</button>
+              <button class="chip" type="button" onclick="setTaperQuick(7500)">75%</button>
+              <button class="chip" type="button" onclick="setTaperQuick(10000)">100%</button>
+            </div>
+            <div class="chip-row">
+              <button class="chip" type="button" onclick="setRegionQuick('rf_avg')">РФ</button>
+              <button class="chip" type="button" onclick="setRegionQuick('moscow')">Москва</button>
+              <button class="chip" type="button" onclick="setRegionQuick('tatarstan')">Татарстан</button>
+            </div>
+          </div>
+
+          <details class="quiet-drawer" id="socFamilyDrawer">
+            <summary>Семья и регион · <span id="socSummaryLbl">2 взр., 2 дет. · РФ</span></summary>
+            <div class="field">
+              <label>Региональный ПМ 2026</label>
+              <select id="socRegion" onchange="applyRegion(); schedSocial()"></select>
+            </div>
+            <div class="row2 field">
+              <div>
+                <label>Взрослых</label>
+                <div class="stepper">
+                  <button type="button" onclick="stepInput('socAdults', -1, 1, 10); updateSocSummary(); schedSocial()">−</button>
+                  <input id="socAdults" type="number" value="2" min="1" oninput="updateSocSummary(); schedSocial()"/>
+                  <button type="button" onclick="stepInput('socAdults', 1, 1, 10); updateSocSummary(); schedSocial()">+</button>
+                </div>
+              </div>
+              <div>
+                <label>Детей до 17 лет</label>
+                <div class="stepper">
+                  <button type="button" onclick="stepInput('socKids', -1, 0, 12); updateSocSummary(); schedSocial()">−</button>
+                  <input id="socKids" type="number" value="2" min="0" oninput="updateSocSummary(); schedSocial()"/>
+                  <button type="button" onclick="stepInput('socKids', 1, 0, 12); updateSocSummary(); schedSocial()">+</button>
+                </div>
+              </div>
+            </div>
+            <div class="row2 field">
+              <div><label>ПМ на душу (₽)</label><input id="socPm" type="number" value="18939" oninput="updateDepQuickLabels(); schedSocial()"/></div>
+              <div><label>ПМ ребёнка (₽)</label><input id="socPmC" type="number" value="18371" oninput="schedSocial()"/></div>
+            </div>
+            <div class="field">
+              <label>Снижение бесшовной выплаты <span id="socTaperLbl">50 коп./₽</span></label>
+              <input id="socTaper" type="range" min="0" max="10000" step="500" value="5000" oninput="syncTaperLbl(); schedSocial()"/>
+            </div>
+          </details>
+          <div class="auto-hint">Пересчёт в ядре Lean 4 автоматически</div>
+        </div>
+
+        <div class="card stage-card" id="socOut">Вычисление в ядре Lean 4...</div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: SHIELD -->
+    <section id="view-shield" class="view">
+      <div class="topbar">
+        <button class="back-link" type="button" onclick="goView('overview')">← Обзор</button>
+        <span class="topbar-sep">/</span>
+        <h1>Проверка отказа или штрафа</h1>
+        <span class="topbar-sub">Узнайте, законен ли отказ ведомства, и скопируйте готовое возражение</span>
+      </div>
+      <div class="workspace">
+        <div class="card controls-card">
+          <div class="ctrl-title" style="margin-bottom:8px">Выберите похожую ситуацию</div>
+          <div class="case-list">
+            <button type="button" class="case-item active" data-case="obshchepit" onclick="selectShieldCase('obshchepit')">
+              <div class="case-item-title">Кафе / общепит: требуют 5% НДС вместо 0%</div>
+              <div class="case-item-who">Владельцам кафе, пекарен и столовых на УСН</div>
+            </button>
+            <button type="button" class="case-item" data-case="foiv_ecp" onclick="selectShieldCase('foiv_ecp')">
+              <div class="case-item-title">Отказали по свежему приказу ведомства</div>
+              <div class="case-item-who">Если ФНС или орган ссылается на приказ без Минюста</div>
+            </button>
+            <button type="button" class="case-item" data-case="gk333_hart" onclick="selectShieldCase('gk333_hart')">
+              <div class="case-item-title">Выставили завышенный штраф / неустойку</div>
+              <div class="case-item-who">Спор с банком, заказчиком или ЖКХ по ст. 333 ГК</div>
+            </button>
+            <button type="button" class="case-item" data-case="art73" onclick="selectShieldCase('art73')">
+              <div class="case-item-title">Отменили региональную льготу (ст. 73)</div>
+              <div class="case-item-who">Когда федеральный акт спорит с законом региона</div>
+            </button>
+          </div>
+          <select id="shCase" class="hidden" onchange="selectShieldCase(this.value)"></select>
+          <details class="quiet-drawer">
+            <summary>Проверить свои даты и реквизиты акта</summary>
+            <div class="row2 field">
+              <div><label>Вид акта</label><select id="shKind" onchange="runShield()"><option value="ФЗ">ФЗ (закон)</option><option value="ФОИВ">ФОИВ (приказ)</option></select></div>
+              <div><label>Режим</label><select id="shRegime" onchange="runShield()"><option value="НАЛОГ_ГОД">Налоговый (ст. 5)</option><option value="ОБЩИЙ_5ФЗ">Общий 10 дн.</option></select></div>
+            </div>
+            <div class="field">
+              <label>Публикация / Применение / Минюст</label>
+              <div class="row3"><input id="shPub" value="2025-11-28" oninput="sched('sh', runShield)"/><input id="shDecl" value="2026-01-01" oninput="sched('sh', runShield)"/><input id="shMiny" value="NONE" oninput="sched('sh', runShield)"/></div>
+            </div>
+          </details>
+          <div class="auto-hint">Проверка в ядре Lean 4 автоматически</div>
+        </div>
+        <div class="card stage-card" id="shOut">Проверка ситуации в ядре Lean 4...</div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: BIZ -->
+    <section id="view-biz" class="view">
+      <div class="topbar">
+        <button class="back-link" type="button" onclick="goView('overview')">← Обзор</button>
+        <span class="topbar-sep">/</span>
+        <h1>Пороги малого бизнеса · 425-ФЗ и НПД</h1>
+        <span class="topbar-sub">Сравнение резких порогов НДС с маржинальной шкалой</span>
+      </div>
+      <div class="workspace">
+        <div class="card controls-card">
+          <div class="seg">
+            <button type="button" id="segUsn" class="active" onclick="setBizMode('USN')">УСН + НДС</button>
+            <button type="button" id="segNpd" onclick="setBizMode('NPD')">Самозанятый</button>
+          </div>
+          <select id="bizMode" class="hidden"><option value="USN">USN</option><option value="NPD">NPD</option></select>
+
+          <div id="usnFields" class="primary-control">
+            <div class="ctrl-head">
+              <span class="ctrl-title">Годовая выручка УСН</span>
+              <span class="ctrl-val" id="bizRevLbl">40 000 000 ₽</span>
+            </div>
+            <input id="bizRev" type="number" value="40000000" step="1000000" oninput="syncBizSlider(); schedBiz()"/>
+            <input id="bizRevRange" type="range" min="10000000" max="520000000" step="1000000" value="40000000" oninput="document.getElementById('bizRev').value=this.value; syncBizLbl(); schedBiz()"/>
+            <div class="chip-row">
+              <button class="chip" type="button" onclick="setBizRevQuick(20000000)">20 млн</button>
+              <button class="chip" type="button" onclick="setBizRevQuick(20000001)">20 млн + 1 ₽</button>
+              <button class="chip" type="button" onclick="setBizRevQuick(40000000)">40 млн</button>
+              <button class="chip" type="button" onclick="setBizRevQuick(500000000)">500 млн</button>
+            </div>
+          </div>
+
+          <div id="npdFields" class="hidden">
+            <div class="field">
+              <label>Выручка от физлиц / мес (4%)</label>
+              <input id="npdInd" type="number" value="120000" step="5000" oninput="schedBiz()"/>
+            </div>
+            <div class="field">
+              <label>Выручка от юрлиц и ИП / мес (6%)</label>
+              <input id="npdLeg" type="number" value="110000" step="5000" oninput="schedBiz()"/>
+            </div>
+          </div>
+          <div class="auto-hint">Пересчёт в ядре Lean 4 автоматически</div>
+        </div>
+        <div class="card stage-card" id="bizOut">Расчёт бизнес-профиля Lean 4...</div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: ORV -->
+    <section id="view-orv" class="view">
+      <div class="topbar">
+        <button class="back-link" type="button" onclick="goView('overview')">← Обзор</button>
+        <span class="topbar-sep">/</span>
+        <h1>Кабинет ОРВ · Проверка законопроектов</h1>
+        <span class="topbar-sub">CompleteProver + автосинтез поправок BillRepair</span>
+      </div>
+      <div class="workspace">
+        <div class="card controls-card">
+          <div class="field">
+            <label>Пакет законопроекта (.rflaw)</label>
+            <select id="orvCorpus" onchange="syncOrvDate(); runOrv()"></select>
+          </div>
+          <div class="field">
+            <label>Контрольная дата проверки</label>
+            <input id="orvDate" value="2026-02-15"/>
+          </div>
+          <button class="btn-primary" onclick="runOrv()">Проверить пакет</button>
+        </div>
+        <div class="card stage-card" id="orvOut">Прогон CompleteProver + BillRepair...</div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: MATH & LEAN 4 (PRO) -->
+    <section id="view-math" class="view">
+      <div class="topbar">
+        <button class="back-link" type="button" onclick="goView('overview')">← Обзор</button>
+        <span class="topbar-sep">/</span>
+        <h1>Математика и доказательная база Lean 4</h1>
+        <span class="topbar-sub">Формальные теоремы, аудит аксиом (#print axioms) и мутационное тестирование</span>
+      </div>
+      <div id="mathRoot">Загрузка каталога теорем...</div>
+    </section>
+  </main>
+</div>
+
+<script>
+window.__BOOTSTRAP__ = __BOOTSTRAP_JSON__;
+</script>
+__SCRIPT_TAG__
+</body>
+</html>

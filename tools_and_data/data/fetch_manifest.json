@@ -1,0 +1,20 @@
+{
+  "pravo_counts": {
+    "fz_items": 500,
+    "foiv_items": 500,
+    "president_items": 200,
+    "gov_items": 200
+  },
+  "cached_176_fz_pages": 12,
+  "cached_russia_law_files": [
+    "197_fz_tk.md",
+    "206_fz.md",
+    "29_fz.md",
+    "311_fz.md",
+    "330_fz.md",
+    "konst_art015.md",
+    "konst_art065.md",
+    "konst_razdel2.md",
+    "laws.csv"
+  ]
+}

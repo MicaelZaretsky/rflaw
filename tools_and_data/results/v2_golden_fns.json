@@ -1,0 +1,277 @@
+{
+  "total_cases": 11,
+  "passed": 11,
+  "failed": 0,
+  "all_passed": true,
+  "cases": [
+    {
+      "id": "FNS_01_art5_425fz_nov28",
+      "source": "п. 1 ст. 5 НК РФ, 425-ФЗ от 28.11.2025",
+      "ok": true,
+      "expected": {
+        "effectiveFrom": "2026-01-01",
+        "violates": 0,
+        "minLegal": "2026-01-01"
+      },
+      "actual": {
+        "effectiveFrom": "2026-01-01",
+        "violates": 0,
+        "minLegal": "2026-01-01"
+      },
+      "mismatches": {}
+    },
+    {
+      "id": "FNS_02_art5_dec05_bugfix",
+      "source": "п. 1 ст. 5 НК РФ, Определение КС РФ 159-О, Постановление КС РФ 17-П (опубликование 05.12.2025)",
+      "ok": true,
+      "expected": {
+        "effectiveFrom": "2027-01-01",
+        "violates": 1,
+        "minLegal": "2027-01-01"
+      },
+      "actual": {
+        "effectiveFrom": "2027-01-01",
+        "violates": 1,
+        "minLegal": "2027-01-01"
+      },
+      "mismatches": {}
+    },
+    {
+      "id": "FNS_03_art427_msp_60k_2026",
+      "source": "ст. 427 НК РФ, 425-ФЗ, 429-ФЗ: МРОТ 27093, 1.5 МРОТ = 40639.50, з/п 60000/мес -> 15095.93/мес, вычет в УСН-6",
+      "ok": true,
+      "expected": {
+        "keptUsnFullYear": 1,
+        "usnLossMonth": 0,
+        "finalVatBps": 0,
+        "usnTaxRub": 418849,
+        "insuranceYearKop": 18115116,
+        "insuranceYearRub": 181151
+      },
+      "actual": {
+        "keptUsnFullYear": 1,
+        "usnLossMonth": 0,
+        "finalVatBps": 0,
+        "usnNetRevKop": 1000000000,
+        "osnoNetRevKop": 0,
+        "usnTaxRub": 418849,
+        "profitTaxRub": 0,
+        "minTaxTriggered": 0,
+        "vatPayableKop": 0,
+        "vatPayableRub": 0,
+        "insuranceYearKop": 18115116,
+        "insuranceYearRub": 181151,
+        "totalBurdenRub": 600000,
+        "netProfitKop": 867999984
+      },
+      "mismatches": {}
+    },
+    {
+      "id": "FNS_04_art427_msp_cross_epvb_2026",
+      "source": "ст. 427 НК РФ: 300 000 руб/мес пересекает ЕПВБ 2 979 000 руб в 10-м месяце (30%->15.1% до 1.5 МРОТ, 15% свыше)",
+      "ok": true,
+      "expected": {
+        "insuranceYearKop": 60104058,
+        "insuranceYearRub": 601041
+      },
+      "actual": {
+        "keptUsnFullYear": 1,
+        "usnLossMonth": 0,
+        "finalVatBps": 0,
+        "usnNetRevKop": 1000000000,
+        "osnoNetRevKop": 0,
+        "usnTaxRub": 300000,
+        "profitTaxRub": 0,
+        "minTaxTriggered": 0,
+        "vatPayableKop": 0,
+        "vatPayableRub": 0,
+        "insuranceYearKop": 60104058,
+        "insuranceYearRub": 601041,
+        "totalBurdenRub": 901041,
+        "netProfitKop": 549895942
+      },
+      "mismatches": {}
+    },
+    {
+      "id": "FNS_05_sd4_3_11836_vat_inc_5_105",
+      "source": "Письмо ФНС от 30.12.2025 № СД-4-3/11836@: цена с НДС 105 000/мес -> расчётный НДС 5/105 = 5000, база УСН 100 000",
+      "ok": true,
+      "expected": {
+        "finalVatBps": 500,
+        "usnNetRevKop": 120000000,
+        "vatPayableRub": 60000,
+        "usnTaxRub": 72000,
+        "netProfitKop": 112800000
+      },
+      "actual": {
+        "keptUsnFullYear": 1,
+        "usnLossMonth": 0,
+        "finalVatBps": 500,
+        "usnNetRevKop": 120000000,
+        "osnoNetRevKop": 0,
+        "usnTaxRub": 72000,
+        "profitTaxRub": 0,
+        "minTaxTriggered": 0,
+        "vatPayableKop": 6000000,
+        "vatPayableRub": 60000,
+        "insuranceYearKop": 0,
+        "insuranceYearRub": 0,
+        "totalBurdenRub": 132000,
+        "netProfitKop": 112800000
+      },
+      "mismatches": {}
+    },
+    {
+      "id": "FNS_06a_usn6_ip_100pct_deduction",
+      "source": "п. 3.1 ст. 346.21 НК РФ: ИП без работников уменьшает УСН-6 до 100% (1 000 000 * 6% - 57 390 = 2 610)",
+      "ok": true,
+      "expected": {
+        "usnTaxRub": 2610,
+        "insuranceYearRub": 57390
+      },
+      "actual": {
+        "keptUsnFullYear": 1,
+        "usnLossMonth": 0,
+        "finalVatBps": 0,
+        "usnNetRevKop": 100000000,
+        "osnoNetRevKop": 0,
+        "usnTaxRub": 2610,
+        "profitTaxRub": 0,
+        "minTaxTriggered": 0,
+        "vatPayableKop": 0,
+        "vatPayableRub": 0,
+        "insuranceYearKop": 5739000,
+        "insuranceYearRub": 57390,
+        "totalBurdenRub": 60000,
+        "netProfitKop": 94000000
+      },
+      "mismatches": {}
+    },
+    {
+      "id": "FNS_06b_usn6_employer_50pct_cap",
+      "source": "п. 3.1 ст. 346.21 НК РФ: работодатель уменьшает УСН-6 не более чем на 50% (60 000 - 30 000 = 30 000)",
+      "ok": true,
+      "expected": {
+        "usnTaxRub": 30000,
+        "insuranceYearRub": 180000
+      },
+      "actual": {
+        "keptUsnFullYear": 1,
+        "usnLossMonth": 0,
+        "finalVatBps": 0,
+        "usnNetRevKop": 100000000,
+        "osnoNetRevKop": 0,
+        "usnTaxRub": 30000,
+        "profitTaxRub": 0,
+        "minTaxTriggered": 0,
+        "vatPayableKop": 0,
+        "vatPayableRub": 0,
+        "insuranceYearKop": 18000000,
+        "insuranceYearRub": 180000,
+        "totalBurdenRub": 210000,
+        "netProfitKop": 19000000
+      },
+      "mismatches": {}
+    },
+    {
+      "id": "FNS_07_art145_monthly_vat_start_next_month",
+      "source": "п. 5 ст. 145 НК РФ (425-ФЗ): порог 20М превышен в мае -> НДС 5% стартует с 1 июня (месяцы 6..12 по 1M = 350 000)",
+      "ok": true,
+      "expected": {
+        "keptUsnFullYear": 1,
+        "finalVatBps": 500,
+        "usnNetRevKop": 3300000000,
+        "vatPayableRub": 350000
+      },
+      "actual": {
+        "keptUsnFullYear": 1,
+        "usnLossMonth": 0,
+        "finalVatBps": 500,
+        "usnNetRevKop": 3300000000,
+        "osnoNetRevKop": 0,
+        "usnTaxRub": 1980000,
+        "profitTaxRub": 0,
+        "minTaxTriggered": 0,
+        "vatPayableKop": 35000000,
+        "vatPayableRub": 350000,
+        "insuranceYearKop": 0,
+        "insuranceYearRub": 0,
+        "totalBurdenRub": 2330000,
+        "netProfitKop": 3067000000
+      },
+      "mismatches": {}
+    },
+    {
+      "id": "FNS_08_art346_13_monthly_loss_may",
+      "source": "п. 4 ст. 346.13 НК РФ: 100М/мес превышают 490.5М в мае (месяц 5) -> 1..4 УСН-6 (400M*6%=24M), 5..12 ОСНО (прибыль 400M*25%=100M)",
+      "ok": true,
+      "expected": {
+        "keptUsnFullYear": 0,
+        "usnLossMonth": 5,
+        "usnNetRevKop": 40000000000,
+        "osnoNetRevKop": 80000000000,
+        "usnTaxRub": 24000000,
+        "profitTaxRub": 100000000,
+        "vatPayableRub": 264000000
+      },
+      "actual": {
+        "keptUsnFullYear": 0,
+        "usnLossMonth": 5,
+        "finalVatBps": 2200,
+        "usnNetRevKop": 40000000000,
+        "osnoNetRevKop": 80000000000,
+        "usnTaxRub": 24000000,
+        "profitTaxRub": 100000000,
+        "minTaxTriggered": 0,
+        "vatPayableKop": 26400000000,
+        "vatPayableRub": 264000000,
+        "insuranceYearKop": 0,
+        "insuranceYearRub": 0,
+        "totalBurdenRub": 388000000,
+        "netProfitKop": 21200000000
+      },
+      "mismatches": {}
+    },
+    {
+      "id": "FNS_09_npd_chrono_422fz",
+      "source": "422-ФЗ: чеки 1.5М (4%) + 0.8М (6%) + чек 0.2М превысил 2.4М -> на 13% НДФЛ",
+      "ok": true,
+      "expected": {
+        "overLimit": 1,
+        "npdBaseKop": 230000000,
+        "excessNdflKop": 20000000,
+        "npdTaxRub": 108000,
+        "ndflTaxRub": 26000,
+        "totalTaxRub": 134000
+      },
+      "actual": {
+        "overLimit": 1,
+        "npdBaseKop": 230000000,
+        "excessNdflKop": 20000000,
+        "npdTaxRub": 108000,
+        "ndflTaxRub": 26000,
+        "totalTaxRub": 134000
+      },
+      "mismatches": {}
+    },
+    {
+      "id": "FNS_10_ndfl_carryover_art218",
+      "source": "п. 3 ст. 210, пп. 4 п. 1 ст. 218 НК РФ: янв-фев з/п 0, март-дек 50 000 -> право на 11 мес * 1400 = 15400, налог (500000-15400)*13%=62998",
+      "ok": true,
+      "expected": {
+        "annualSalaryKop": 50000000,
+        "appliedDedKop": 1540000,
+        "totalNdflRub": 62998
+      },
+      "actual": {
+        "annualSalaryKop": 50000000,
+        "appliedDedKop": 1540000,
+        "taxSalaryRub": 62998,
+        "taxDividendsRub": 0,
+        "totalNdflRub": 62998,
+        "netIncomeKop": 43700200
+      },
+      "mismatches": {}
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+name = "RFLaw"
+version = "0.9.0"
+defaultTargets = ["RFLaw", "rf_cli"]
+
+[[lean_lib]]
+name = "RFLaw"
+
+[[lean_exe]]
+name = "rf_cli"
+root = "RFLaw.Main"

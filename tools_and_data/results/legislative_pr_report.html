@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>RFLaw v3 — Доказательный PR-шлюз законопроектов</title>
+<style>
+  :root {
+    --bg: #0b1220;
+    --panel: #121c2f;
+    --panel-2: #17233b;
+    --border: #253659;
+    --text: #e6edf7;
+    --muted: #98a9c7;
+    --accent: #4ea8ff;
+    --ok: #2bd48f;
+    --warn: #ffb443;
+    --err: #ff5c73;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px 24px 64px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top right, #162440, var(--bg) 60%);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  h1 { margin: 0 0 8px; font-size: 28px; letter-spacing: -0.3px; }
+  h2 { margin: 28px 0 12px; font-size: 19px; color: #c9dbff; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  .sub { color: var(--muted); margin-bottom: 24px; font-size: 14px; }
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px;
+  }
+  .kpi {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px;
+  }
+  .kpi-num { font-size: 26px; font-weight: 700; color: var(--accent); }
+  .kpi-num.ok { color: var(--ok); }
+  .kpi-lbl { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; margin-top: 16px;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; }
+  .badge {
+    display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: 0.4px;
+  }
+  .badge.ok { background: rgba(43, 212, 143, 0.16); color: var(--ok); border: 1px solid rgba(43, 212, 143, 0.4); }
+  .badge.err { background: rgba(255, 92, 115, 0.16); color: var(--err); border: 1px solid rgba(255, 92, 115, 0.4); }
+  .badge.warn { background: rgba(255, 180, 67, 0.16); color: var(--warn); border: 1px solid rgba(255, 180, 67, 0.4); }
+  .pill {
+    display: inline-block; padding: 3px 8px; margin: 3px; border-radius: 6px; font-size: 12px;
+    background: var(--panel-2); border: 1px solid var(--border); color: #d5e2fa;
+  }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; background: rgba(255,255,255,0.02); }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 12px; color: #b7d7ff; }
+  ul { margin: 8px 0 0 18px; padding: 0; }
+  li { margin: 5px 0; }
+  .flow {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px 0;
+  }
+  .step-box {
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; font-size: 13px;
+  }
+  .arrow { color: var(--accent); font-weight: 700; font-size: 18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>RFLaw v3 — Доказательный PR-шлюз законопроектов РФ</h1>
+  <div class="sub">
+    Полная верификация <code>CorpusConsistentOn</code> внутри ядра Lean 4.24.0 (теорема клеточного разбиения порогов,
+    <code>0 sorry</code>, <code>0 native_decide</code>, нулевое доверие внешним решателям) + перекрёстный аудит Z3 и битемпоральное ядро.
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-num ok">KERNEL_CONSISTENT</div>
+      <div class="kpi-lbl">База НК РФ 2026 доказана для &forall; env : FactEnv</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-num ok">5 шагов</div>
+      <div class="kpi-lbl">Синтезировано минимальных поправок (SPEC / CARVEOUT)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-num">72 теоремы</div>
+      <div class="kpi-lbl">Аудировано в ядре (0 sorryAx, 0 ofReduceBool)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-num ok">7/7</div>
+      <div class="kpi-lbl">Битемпоральных сценариев (ст. 5 НК, КС, ВС АПК 311)</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>1. Маршрут доказательной проверки законопроекта (НК РФ 2026: УСН + НДС + ФОИВ + МСП)</h2>
+    <div class="flow">
+      <div class="step-box">База <code>nkrf_base_2026</code><br><span class="badge ok">KERNEL_CONSISTENT</span></div>
+      <div class="arrow">&rarr;</div>
+      <div class="step-box">Черновик PR <code>nkrf_usn_nds_draft</code><br><span class="badge err">REJECTED</span><br><small>3 конфликта, 1 мёртвая норма, 1 разрыв бланкета</small></div>
+      <div class="arrow">&rarr;</div>
+      <div class="step-box">Синтезатор <code>BillRepair</code><br><span class="badge warn">AUTO-REPAIRED</span><br><small>SPEC (5) / CARVEOUT (5)</small></div>
+      <div class="arrow">&rarr;</div>
+      <div class="step-box">Ядро <code>CompleteProver</code> + Z3<br><span class="badge ok">KERNEL_CERTIFIED</span><br><small>0 конфликтов, 0 мёртвых, 0 бланкетов</small></div>
+    </div>
+
+    <table>
+      <thead><tr><th>Пара норм в черновике PR</th><th>Тип коллизии</th><th>Контрпример свидетеля (Z3 / Lean)</th></tr></thead>
+      <tbody><tr><td><code>НК-164-п8-ставка5-2026</code> &harr; <code>Проект-ФЗ-Общепит-НДС0</code></td><td><span class="badge err">RATE_COLLISION</span></td><td><code>выбранПонижНДС=1;отрасльОбщепит=1;подакциз=0;режимУСН=1;статусМСП=0;электроннаяСдача=0;эцпПодтверждена=0; доляПрофильнойВыручки=0;доходПредГод=2340353025;доходТекГод=2725000000</code></td></tr><tr><td><code>НК-164-п8-ставка7-2026</code> &harr; <code>Проект-ФЗ-Общепит-НДС0</code></td><td><span class="badge err">RATE_COLLISION</span></td><td><code>выбранПонижНДС=1;отрасльОбщепит=1;подакциз=0;режимУСН=1;статусМСП=0;электроннаяСдача=0;эцпПодтверждена=0; доляПрофильнойВыручки=0;доходПредГод=2000000001;доходТекГод=2725000001</code></td></tr><tr><td><code>ФОИВ-Регламент-ПриемДекл</code> &harr; <code>ФОИВ-Ограничение-ЭЦП</code></td><td><span class="badge err">DEONTIC_DEADLOCK</span></td><td><code>выбранПонижНДС=0;отрасльОбщепит=0;подакциз=0;режимУСН=1;статусМСП=0;электроннаяСдача=1;эцпПодтверждена=0; доляПрофильнойВыручки=0;доходПредГод=0;доходТекГод=0</code></td></tr></tbody>
+    </table>
+    <p style="margin-top:10px;font-size:13px;color:var(--muted);">
+      <strong>Ядром Lean доказана мёртвая норма:</strong> <code>Проект-Мертвая-Норма</code>
+      &nbsp;|&nbsp; <strong>Разорванный бланкет до 2026-03-02:</strong> <code>НК-ст427-БланкетОКВЭД-&gt;ФОИВ-ПереченьОКВЭД-Задержка</code>
+    </p>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>2. Стратегия SPEC (<code>СПЕЦ_НАД</code>)</h2>
+      <p><span class="badge ok">KERNEL_CONSISTENT на 15.02 / 02.03 / 10.03</span> <span class="badge ok">Z3: 0 конфликтов</span></p>
+      <ul><li><code>REMOVE_DEAD(Проект-Мертвая-Норма)</code></li><li><code>ALIGN_ENTRY(НК-ст427-БланкетОКВЭД,2026-03-02)</code></li><li><code>LEX_SPECIALIS(Проект-ФЗ-Общепит-НДС0&gt;НК-164-п8-ставка5-2026)</code></li><li><code>LEX_SPECIALIS(Проект-ФЗ-Общепит-НДС0&gt;НК-164-п8-ставка7-2026)</code></li><li><code>LEX_SPECIALIS(ФОИВ-Ограничение-ЭЦП&gt;ФОИВ-Регламент-ПриемДекл)</code></li></ul>
+    </div>
+    <div class="card">
+      <h2>3. Стратегия CARVEOUT (оговорки <code>КРОМЕ:</code>)</h2>
+      <p><span class="badge ok">KERNEL_CONSISTENT на 15.02 / 02.03 / 10.03</span> <span class="badge ok">Z3: 0 конфликтов</span></p>
+      <ul><li><code>REMOVE_DEAD(Проект-Мертвая-Норма)</code></li><li><code>ALIGN_ENTRY(НК-ст427-БланкетОКВЭД,2026-03-02)</code></li><li><code>CARVE_OUT(НК-164-п8-ставка5-2026,(((режимУСН И отрасльОбщепит) И доходПредГод &gt; 2000000000) И доходПредГод &lt;= 2725000000))</code></li><li><code>CARVE_OUT(НК-164-п8-ставка7-2026,(((режимУСН И отрасльОбщепит) И доходПредГод &gt; 2000000000) И доходПредГод &lt;= 2725000000))</code></li><li><code>CARVE_OUT(ФОИВ-Регламент-ПриемДекл,(режимУСН И (НЕ эцпПодтверждена)))</code></li></ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>4. Межотраслевой PR-аудит (ГК + СК + КоАП + НК + субъекты РФ)</h2>
+    <p>
+      Статус исправленного корпуса <code>gk_repaired_bill.rflaw</code>:
+      <span class="badge ok">KERNEL_CONSISTENT (2025-06-01)</span>
+      <span class="badge ok">Ст. 73 Конституции РФ сохранена</span>
+    </p>
+    <ul><li><code>LEX_SPECIALIS(Проект-Сделка-Конфликт&gt;ГК-ст168-п1-оспоримость)</code></li></ul>
+    <p style="margin-top:10px;font-size:13px;color:var(--muted);">Изолированные нормы открытой текстуры Харта (авто-решение запрещено):<br><span class="pill">ГК-ст10-п1</span> <span class="pill">ГК-ст333</span> <span class="pill">СК-ст39-п2</span> <span class="pill">НК-ст54.1</span> <span class="pill">КоАП-ст2.9</span></p>
+  </div>
+
+  <div class="card">
+    <h2>5. Битемпоральная матрица <code>(tFact, tEval)</code> — <code>Core.Bitemporal</code></h2>
+    <table>
+      <thead><tr><th>ID сценария</th><th>Нормативный режим</th><th>Вердикт</th><th>Пояснение</th></tr></thead>
+      <tbody><tr><td><code>BT_01_worsening_no_retro</code></td><td>Ухудшающий налоговый ФЗ от 05.12.2025 (ст. 57 Конституции, п. 2 ст. 5 НК РФ)</td><td><span class="badge warn">БЛОКИРОВАН (0)</span></td><td>Факт от 2026-06-01 не подпадает под закон 2027 года даже при проверке в мае 2027</td></tr><tr><td><code>BT_02_improving_tax_retro</code></td><td>Улучшающая налоговая льгота с оговоркой обратной силы (п. 3–4 ст. 5 НК РФ)</td><td><span class="badge ok">ДЕЙСТВУЕТ (1)</span></td><td>Ретроактивное улучшение для факта от июня 2025 при проверке в феврале 2026</td></tr><tr><td><code>BT_03_ks_ex_tunc_blocks</code></td><td>Постановление КС РФ ex tunc без отсрочки (ст. 79 ФКЗ о КС РФ)</td><td><span class="badge warn">БЛОКИРОВАН (0)</span></td><td>Неконституционная норма блокируется немедленно при рассмотрении после решения КС</td></tr><tr><td><code>BT_04_ks_pro_futuro_grace_ok</code></td><td>Постановление КС РФ pro futuro внутри окна отсрочки</td><td><span class="badge ok">ДЕЙСТВУЕТ (1)</span></td><td>Внутри срока отсрочки (до 2026-10-01) норма временно сохраняет силу без вакуума</td></tr><tr><td><code>BT_05_ks_pro_futuro_expired</code></td><td>Постановление КС РФ pro futuro после истечения срока отсрочки</td><td><span class="badge warn">БЛОКИРОВАН (0)</span></td><td>С 2026-10-01 утрата силы наступает безусловно</td></tr><tr><td><code>BT_06a_vs_plenum_no_retro</code></td><td>ППВС РФ без оговорки об обратной силе (п. 5 ч. 3 ст. 311 АПК РФ)</td><td><span class="badge ok">ДЕЙСТВУЕТ (1)</span></td><td>Прошлый факт до постановления Пленума не пересматривается</td></tr><tr><td><code>BT_06b_vs_plenum_with_retro</code></td><td>ППВС РФ с прямой оговоркой о пересмотре (п. 5 ч. 3 ст. 311 АПК РФ)</td><td><span class="badge warn">БЛОКИРОВАН (0)</span></td><td>Прямая оговорка о пересмотре отменяет прежнее применение к факту 2025-11-01</td></tr></tbody>
+    </table>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,24 @@
+# Lean build artifacts
+lean_rf/.lake/
+*.olean
+*.ilean
+*.trace
+
+# Python caches & virtualenvs
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# Temporary runtime files
+tools_and_data/results/_*_tmp.*
+*.tmp
+.env
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

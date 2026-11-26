@@ -1,0 +1,1128 @@
+{
+  "version": "RFLaw v4",
+  "arbitrage": {
+    "entity_setup_cost_rub": 250000,
+    "theoretical_seamless_pair_cap_rub": 6450000.02,
+    "grid_count": 23,
+    "cliff_net_monotone_violations": [
+      {
+        "from_rev_rub": 20000000,
+        "to_rev_rub": 20000001,
+        "net_drop_rub": 999999.05
+      },
+      {
+        "from_rev_rub": 272500000,
+        "to_rev_rub": 272500001,
+        "net_drop_rub": 5449999.07
+      }
+    ],
+    "seamless_net_monotone_violations": [],
+    "peak_cliff_vat_arbitrage": {
+      "rev_rub": 500000000,
+      "optimal_k": 2,
+      "net_gain_rub": 9750000.0
+    },
+    "peak_seamless_vat_arbitrage": {
+      "rev_rub": 500000000,
+      "optimal_k": 4,
+      "net_gain_rub": 6800000.0
+    },
+    "peak_full_biz_v2_arbitrage": {
+      "rev_rub": 500000000,
+      "optimal_k": 2,
+      "net_gain_rub": 23916667.0,
+      "kept_usn_single": 0
+    },
+    "rows": [
+      {
+        "rev_rub": 15000000,
+        "cliff_vat_rub": 0.0,
+        "seamless_vat_rub": 0.0,
+        "cliff_net_after_vat_rub": 15000000.0,
+        "seamless_net_after_vat_rub": 15000000.0,
+        "biz_v2_kept_usn": 1,
+        "biz_v2_vat_bps": 0,
+        "biz_v2_total_burden_rub": 900000,
+        "optimal_cliff_k": 1,
+        "optimal_cliff_net_gain_rub": 0.0,
+        "optimal_seamless_k": 1,
+        "optimal_seamless_net_gain_rub": 0.0,
+        "optimal_biz_v2_k": 1,
+        "optimal_biz_v2_net_gain_rub": 0.0,
+        "splits": {
+          "2": {
+            "cliff_vat_net_gain_rub": -250000.0,
+            "cliff_vat_gross_gain_rub": 0.0,
+            "seamless_vat_net_gain_rub": -250000.0,
+            "seamless_vat_gross_gain_rub": 0.0,
+            "biz_v2_full_net_gain_rub": -250000.0,
+            "biz_v2_full_gross_gain_rub": 0.0
+          },
+          "3": {
+            "cliff_vat_net_gain_rub": -500000.0,
+            "cliff_vat_gross_gain_rub": 0.0,
+            "seamless_vat_net_gain_rub": -500000.0,
+            "seamless_vat_gross_gain_rub": 0.0,
+            "biz_v2_full_net_gain_rub": -500000.0,
+            "biz_v2_full_gross_gain_rub": 0.0
+          },
+          "4": {
+            "cliff_vat_net_gain_rub": -750000.0,
+            "cliff_vat_gross_gain_rub": 0.0,
+            "seamless_vat_net_gain_rub": -750000.0,
+            "seamless_vat_gross_gain_rub": 0.0,
+            "biz_v2_full_net_gain_rub": -750000.0,
+            "biz_v2_full_gross_gain_rub": 0.0
+          }
+        }
+      },
+      {
+        "rev_rub": 20000000,
+        "cliff_vat_rub": 0.0,
+        "seamless_vat_rub": 0.0,
+        "cliff_net_after_vat_rub": 20000000.0,
+        "seamless_net_after_vat_rub": 20000000.0,
+        "biz_v2_kept_usn": 1,
+        "biz_v2_vat_bps": 0,
+        "biz_v2_total_burden_rub": 1200000,
+        "optimal_cliff_k": 1,
+        "optimal_cliff_net_gain_rub": 0.0,
+        "optimal_seamless_k": 1,
+        "optimal_seamless_net_gain_rub": 0.0,
+        "optimal_biz_v2_k": 1,
+        "optimal_biz_v2_net_gain_rub": 0.0,
+        "splits": {
+          "2": {
+            "cliff_vat_net_gain_rub": -250000.0,
+            "cliff_vat_gross_gain_rub": 0.0,
+            "seamless_vat_net_gain_rub": -250000.0,
+            "seamless_vat_gross_gain_rub": 0.0,
+            "biz_v2_full_net_gain_rub": -250000.0,
+            "biz_v2_full_gross_gain_rub": 0.0
+          },
+          "3": {
+            "cliff_vat_net_gain_rub": -500000.0,
+            "cliff_vat_gross_gain_rub": 0.0,
+            "seamless_vat_net_gain_rub": -500000.0,
+            "seamless_vat_gross_gain_rub": 0.0,
+            "biz_v2_full_net_gain_rub": -500000.0,
+            "biz_v2_full_gross_gain_rub": 0.0
+          },
+          "4": {
+            "cliff_vat_net_gain_rub": -750000.0,
+            "cliff_vat_gross_gain_rub": 0.0,
+            "seamless_vat_net_gain_rub": -750000.0,
+            "seamless_vat_gross_gain_rub": 0.0,
+            "biz_v2_full_net_gain_rub": -750000.0,
+            "biz_v2_full_gross_gain_rub": 0.0
+          }
+        }
+      },
+      {
+        "rev_rub": 20000001,
+        "cliff_vat_rub": 1000000.05,
+        "seamless_vat_rub": 0.05,
+        "cliff_net_after_vat_rub": 19000000.95,
+        "seamless_net_after_vat_rub": 20000000.95,
+        "biz_v2_kept_usn": 1,
+        "biz_v2_vat_bps": 500,
+        "biz_v2_total_burden_rub": 2200000,
+        "optimal_cliff_k": 2,
+        "optimal_cliff_net_gain_rub": 750000.05,
+        "optimal_seamless_k": 1,
+        "optimal_seamless_net_gain_rub": 0.0,
+        "optimal_biz_v2_k": 2,
+        "optimal_biz_v2_net_gain_rub": 750000.0,
+        "splits": {
+          "2": {
+            "cliff_vat_net_gain_rub": 750000.05,
+            "cliff_vat_gross_gain_rub": 1000000.05,
+            "seamless_vat_net_gain_rub": -249999.95,
+            "seamless_vat_gross_gain_rub": 0.05,
+            "biz_v2_full_net_gain_rub": 750000.0,
+            "biz_v2_full_gross_gain_rub": 1000000.0
+          },
+          "3": {
+            "cliff_vat_net_gain_rub": 500000.05,
+            "cliff_vat_gross_gain_rub": 1000000.05,
+            "seamless_vat_net_gain_rub": -499999.95,
+            "seamless_vat_gross_gain_rub": 0.05,
+            "biz_v2_full_net_gain_rub": 500000.0,
+            "biz_v2_full_gross_gain_rub": 1000000.0
+          },
+          "4": {
+            "cliff_vat_net_gain_rub": 250000.05,
+            "cliff_vat_gross_gain_rub": 1000000.05,
+            "seamless_vat_net_gain_rub": -749999.95,
+            "seamless_vat_gross_gain_rub": 0.05,
+            "biz_v2_full_net_gain_rub": 250000.0,
+            "biz_v2_full_gross_gain_rub": 1000000.0
+          }
+        }
+      },
+      {
+        "rev_rub": 25000000,
+        "cliff_vat_rub": 1250000.0,
+        "seamless_vat_rub": 250000.0,
+        "cliff_net_after_vat_rub": 23750000.0,
+        "seamless_net_after_vat_rub": 24750000.0,
+        "biz_v2_kept_usn": 1,
+        "biz_v2_vat_bps": 500,
+        "biz_v2_total_burden_rub": 2750000,
+        "optimal_cliff_k": 2,
+        "optimal_cliff_net_gain_rub": 1000000.0,
+        "optimal_seamless_k": 1,
+        "optimal_seamless_net_gain_rub": 0.0,
+        "optimal_biz_v2_k": 2,
+        "optimal_biz_v2_net_gain_rub": 1000000.0,
+        "splits": {
+          "2": {
+            "cliff_vat_net_gain_rub": 1000000.0,
+            "cliff_vat_gross_gain_rub": 1250000.0,
+            "seamless_vat_net_gain_rub": 0.0,
+            "seamless_vat_gross_gain_rub": 250000.0,
+            "biz_v2_full_net_gain_rub": 1000000.0,
+            "biz_v2_full_gross_gain_rub": 1250000.0
+          },
+          "3": {
+            "cliff_vat_net_gain_rub": 750000.0,
+            "cliff_vat_gross_gain_rub": 1250000.0,
+            "seamless_vat_net_gain_rub": -250000.0,
+            "seamless_vat_gross_gain_rub": 250000.0,
+            "biz_v2_full_net_gain_rub": 750000.0,
+            "biz_v2_full_gross_gain_rub": 1250000.0
+          },
+          "4": {
+            "cliff_vat_net_gain_rub": 500000.0,
+            "cliff_vat_gross_gain_rub": 1250000.0,
+            "seamless_vat_net_gain_rub": -500000.0,
+            "seamless_vat_gross_gain_rub": 250000.0,
+            "biz_v2_full_net_gain_rub": 500000.0,
+            "biz_v2_full_gross_gain_rub": 1250000.0
+          }
+        }
+      },
+      {
+        "rev_rub": 35000000,
+        "cliff_vat_rub": 1750000.0,
+        "seamless_vat_rub": 750000.0,
+        "cliff_net_after_vat_rub": 33250000.0,
+        "seamless_net_after_vat_rub": 34250000.0,
+        "biz_v2_kept_usn": 1,
+        "biz_v2_vat_bps": 500,
+        "biz_v2_total_burden_rub": 3850000,
+        "optimal_cliff_k": 2,
+        "optimal_cliff_net_gain_rub": 1500000.0,
+        "optimal_seamless_k": 2,
+        "optimal_seamless_net_gain_rub": 500000.0,
+        "optimal_biz_v2_k": 2,
+        "optimal_biz_v2_net_gain_rub": 1500000.0,
+        "splits": {
+          "2": {
+            "cliff_vat_net_gain_rub": 1500000.0,
+            "cliff_vat_gross_gain_rub": 1750000.0,
+            "seamless_vat_net_gain_rub": 500000.0,
+            "seamless_vat_gross_gain_rub": 750000.0,
+            "biz_v2_full_net_gain_rub": 1500000.0,
+            "biz_v2_full_gross_gain_rub": 1750000.0
+          },
+          "3": {
+            "cliff_vat_net_gain_rub": 1250000.0,
+            "cliff_vat_gross_gain_rub": 1750000.0,
+            "seamless_vat_net_gain_rub": 250000.0,
+            "seamless_vat_gross_gain_rub": 750000.0,
+            "biz_v2_full_net_gain_rub": 1250000.0,
+            "biz_v2_full_gross_gain_rub": 1750000.0
+          },
+          "4": {
+            "cliff_vat_net_gain_rub": 1000000.0,
+            "cliff_vat_gross_gain_rub": 1750000.0,
+            "seamless_vat_net_gain_rub": 0.0,
+            "seamless_vat_gross_gain_rub": 750000.0,
+            "biz_v2_full_net_gain_rub": 1000000.0,
+            "biz_v2_full_gross_gain_rub": 1750000.0
+          }
+        }
+      },
+      {
+        "rev_rub": 40000000,
+        "cliff_vat_rub": 2000000.0,
+        "seamless_vat_rub": 1000000.0,
+        "cliff_net_after_vat_rub": 38000000.0,
+        "seamless_net_after_vat_rub": 39000000.0,
+        "biz_v2_kept_usn": 1,
+        "biz_v2_vat_bps": 500,
+        "biz_v2_total_burden_rub": 4400000,
+        "optimal_cliff_k": 2,
+        "optimal_cliff_net_gain_rub": 1750000.0,
+        "optimal_seamless_k": 2,
+        "optimal_seamless_net_gain_rub": 750000.0,
+        "optimal_biz_v2_k": 2,
+        "optimal_biz_v2_net_gain_rub": 1750000.0,
+        "splits": {
+          "2": {
+            "cliff_vat_net_gain_rub": 1750000.0,
+            "cliff_vat_gross_gain_rub": 2000000.0,
+            "seamless_vat_net_gain_rub": 750000.0,
+            "seamless_vat_gross_gain_rub": 1000000.0,
+            "biz_v2_full_net_gain_rub": 1750000.0,
+            "biz_v2_full_gross_gain_rub": 2000000.0
+          },
+          "3": {
+            "cliff_vat_net_gain_rub": 1500000.0,
+            "cliff_vat_gross_gain_rub": 2000000.0,
+            "seamless_vat_net_gain_rub": 500000.0,
+            "seamless_vat_gross_gain_rub": 1000000.0,
+            "biz_v2_full_net_gain_rub": 1500000.0,
+            "biz_v2_full_gross_gain_rub": 2000000.0
+          },
+          "4": {
+            "cliff_vat_net_gain_rub": 1250000.0,
+            "cliff_vat_gross_gain_rub": 2000000.0,
+            "seamless_vat_net_gain_rub": 250000.0,
+            "seamless_vat_gross_gain_rub": 1000000.0,
+            "biz_v2_full_net_gain_rub": 1250000.0,
+            "biz_v2_full_gross_gain_rub": 2000000.0
+          }
+        }
+      },
+      {
+        "rev_rub": 50000000,
+        "cliff_vat_rub": 2500000.0,
+        "seamless_vat_rub": 1500000.0,
+        "cliff_net_after_vat_rub": 47500000.0,
+        "seamless_net_after_vat_rub": 48500000.0,
+        "biz_v2_kept_usn": 1,
+        "biz_v2_vat_bps": 500,
+        "biz_v2_total_burden_rub": 5500000,
+        "optimal_cliff_k": 3,
+        "optimal_cliff_net_gain_rub": 2000000.0,
+        "optimal_seamless_k": 3,
+        "optimal_seamless_net_gain_rub": 1000000.0,
+        "optimal_biz_v2_k": 3,
+        "optimal_biz_v2_net_gain_rub": 2000000.0,
+        "splits": {
+          "2": {
+            "cliff_vat_net_gain_rub": -250000.0,
+            "cliff_vat_gross_gain_rub": 0.0,
+            "seamless_vat_net_gain_rub": 750000.0,
+            "seamless_vat_gross_gain_rub": 1000000.0,
+            "biz_v2_full_net_gain_rub": -250000.0,
+            "biz_v2_full_gross_gain_rub": 0.0
+          },
+          "3": {
+            "cliff_vat_net_gain_rub": 2000000.0,
+            "cliff_vat_gross_gain_rub": 2500000.0,
+            "seamless_vat_net_gain_rub": 1000000.0,
+            "seamless_vat_gross_gain_rub": 1500000.0,
+            "biz_v2_full_net_gain_rub": 2000000.0,
+            "biz_v2_full_gross_gain_rub": 2500000.0
+          },
+          "4": {
+            "cliff_vat_net_gain_rub": 1750000.0,
+            "cliff_vat_gross_gain_rub": 2500000.0,
+            "seamless_vat_net_gain_rub": 750000.0,
+            "seamless_vat_gross_gain_rub": 1500000.0,
+            "biz_v2_full_net_gain_rub": 1750000.0,
+            "biz_v2_full_gross_gain_rub": 2500000.0
+          }
+        }
+      },
+      {
+        "rev_rub": 60000000,
+        "cliff_vat_rub": 3000000.0,
+        "seamless_vat_rub": 2000000.0,
+        "cliff_net_after_vat_rub": 57000000.0,
+        "seamless_net_after_vat_rub": 58000000.0,
+        "biz_v2_kept_usn": 1,
+        "biz_v2_vat_bps": 500,
+        "biz_v2_total_burden_rub": 6600000,
+        "optimal_cliff_k": 3,
+        "optimal_cliff_net_gain_rub": 2500000.0,
+        "optimal_seamless_k": 3,
+        "optimal_seamless_net_gain_rub": 1500000.0,
+        "optimal_biz_v2_k": 3,
+        "optimal_biz_v2_net_gain_rub": 2500000.0,
+        "splits": {
+          "2": {
+            "cliff_vat_net_gain_rub": -250000.0,
+            "cliff_vat_gross_gain_rub": 0.0,
+            "seamless_vat_net_gain_rub": 750000.0,
+            "seamless_vat_gross_gain_rub": 1000000.0,
+            "biz_v2_full_net_gain_rub": -250000.0,
+            "biz_v2_full_gross_gain_rub": 0.0
+          },
+          "3": {
+            "cliff_vat_net_gain_rub": 2500000.0,
+            "cliff_vat_gross_gain_rub": 3000000.0,
+            "seamless_vat_net_gain_rub": 1500000.0,
+            "seamless_vat_gross_gain_rub": 2000000.0,
+            "biz_v2_full_net_gain_rub": 2500000.0,
+            "biz_v2_full_gross_gain_rub": 3000000.0
+          },
+          "4": {
+            "cliff_vat_net_gain_rub": 2250000.0,
+            "cliff_vat_gross_gain_rub": 3000000.0,
+            "seamless_vat_net_gain_rub": 1250000.0,
+            "seamless_vat_gross_gain_rub": 2000000.0,
+            "biz_v2_full_net_gain_rub": 2250000.0,
+            "biz_v2_full_gross_gain_rub": 3000000.0
+          }
+        }
+      },
+      {
+        "rev_rub": 80000000,
+        "cliff_vat_rub": 4000000.0,
+        "seamless_vat_rub": 3000000.0,
+        "cliff_net_after_vat_rub": 76000000.0,
+        "seamless_net_after_vat_rub": 77000000.0,
+        "biz_v2_kept_usn": 1,
+        "biz_v2_vat_bps": 500,
+        "biz_v2_total_burden_rub": 8800000,
+        "optimal_cliff_k": 4,
+        "optimal_cliff_net_gain_rub": 3250000.0,
+        "optimal_seamless_k": 4,
+        "optimal_seamless_net_gain_rub": 2250000.0,
+        "optimal_biz_v2_k": 4,
+        "optimal_biz_v2_net_gain_rub": 3250000.0,
+        "splits": {
+          "2": {
+            "cliff_vat_net_gain_rub": -250000.0,
+            "cliff_vat_gross_gain_rub": 0.0,
+            "seamless_vat_net_gain_rub": 750000.0,
+            "seamless_vat_gross_gain_rub": 1000000.0,
+            "biz_v2_full_net_gain_rub": -250000.0,
+            "biz_v2_full_gross_gain_rub": 0.0
+          },
+          "3": {
+            "cliff_vat_net_gain_rub": -499999.99,
+            "cliff_vat_gross_gain_rub": 0.01,
+            "seamless_vat_net_gain_rub": 1500000.01,
+            "seamless_vat_gross_gain_rub": 2000000.01,
+            "biz_v2_full_net_gain_rub": -499999.0,
+            "biz_v2_full_gross_gain_rub": 1.0
+          },
+          "4": {
+            "cliff_vat_net_gain_rub": 3250000.0,
+            "cliff_vat_gross_gain_rub": 4000000.0,
+            "seamless_vat_net_gain_rub": 2250000.0,
+            "seamless_vat_gross_gain_rub": 3000000.0,
+            "biz_v2_full_net_gain_rub": 3250000.0,
+            "biz_v2_full_gross_gain_rub": 4000000.0
+          }
+        }
+      },
+      {
+        "rev_rub": 100000000,
+        "cliff_vat_rub": 5000000.0,
+        "seamless_vat_rub": 4000000.0,
+        "cliff_net_after_vat_rub": 95000000.0,
+        "seamless_net_after_vat_rub": 96000000.0,
+        "biz_v2_kept_usn": 1,
+        "biz_v2_vat_bps": 500,
+        "biz_v2_total_burden_rub": 11000000,
+        "optimal_cliff_k": 1,
+        "optimal_cliff_net_gain_rub": 0.0,
+        "optimal_seamless_k": 4,
+        "optimal_seamless_net_gain_rub": 2250000.0,
+        "optimal_biz_v2_k": 1,
+        "optimal_biz_v2_net_gain_rub": 0.0,
+        "splits": {
+          "2": {
+            "cliff_vat_net_gain_rub": -250000.0,
+            "cliff_vat_gross_gain_rub": 0.0,
+            "seamless_vat_net_gain_rub": 750000.0,
+            "seamless_vat_gross_gain_rub": 1000000.0,
+            "biz_v2_full_net_gain_rub": -250000.0,
+            "biz_v2_full_gross_gain_rub": 0.0
+          },
+          "3": {
+            "cliff_vat_net_gain_rub": -499999.98,
+            "cliff_vat_gross_gain_rub": 0.02,
+            "seamless_vat_net_gain_rub": 1500000.02,
+            "seamless_vat_gross_gain_rub": 2000000.02,
+            "biz_v2_full_net_gain_rub": -500001.0,
+            "biz_v2_full_gross_gain_rub": -1.0
+          },
+          "4": {
+            "cliff_vat_net_gain_rub": -750000.0,
+            "cliff_vat_gross_gain_rub": 0.0,
+            "seamless_vat_net_gain_rub": 2250000.0,
+            "seamless_vat_gross_gain_rub": 3000000.0,
+            "biz_v2_full_net_gain_rub": -750000.0,
+            "biz_v2_full_gross_gain_rub": 0.0
+          }
+        }
+      },
+      {
+        "rev_rub": 150000000,
+        "cliff_vat_rub": 7500000.0,
+        "seamless_vat_rub": 6500000.0,
+        "cliff_net_after_vat_rub": 142500000.0,
+        "seamless_net_after_vat_rub": 143500000.0,
+        "biz_v2_kept_usn": 1,
+        "biz_v2_vat_bps": 500,
+        "biz_v2_total_burden_rub": 16500000,
+        "optimal_cliff_k": 1,
+        "optimal_cliff_net_gain_rub": 0.0,
+        "optimal_seamless_k": 4,
+        "optimal_seamless_net_gain_rub": 2250000.0,
+        "optimal_biz_v2_k": 1,
+        "optimal_biz_v2_net_gain_rub": 0.0,
+        "splits": {
+          "2": {
+            "cliff_vat_net_gain_rub": -250000.0,
+            "cliff_vat_gross_gain_rub": 0.0,
+            "seamless_vat_net_gain_rub": 750000.0,
+            "seamless_vat_gross_gain_rub": 1000000.0,
+            "biz_v2_full_net_gain_rub": -250000.0,
+            "biz_v2_full_gross_gain_rub": 0.0
+          },
+          "3": {
+            "cliff_vat_net_gain_rub": -500000.0,
+            "cliff_vat_gross_gain_rub": 0.0,
+            "seamless_vat_net_gain_rub": 1500000.0,
+            "seamless_vat_gross_gain_rub": 2000000.0,
+            "biz_v2_full_net_gain_rub": -500000.0,
+            "biz_v2_full_gross_gain_rub": 0.0
+          },
+          "4": {
+            "cliff_vat_net_gain_rub": -750000.0,
+            "cliff_vat_gross_gain_rub": 0.0,
+            "seamless_vat_net_gain_rub": 2250000.0,
+            "seamless_vat_gross_gain_rub": 3000000.0,
+            "biz_v2_full_net_gain_rub": -750000.0,
+            "biz_v2_full_gross_gain_rub": 0.0
+          }
+        }
+      },
+      {
+        "rev_rub": 200000000,
+        "cliff_vat_rub": 10000000.0,
+        "seamless_vat_rub": 9000000.0,
+        "cliff_net_after_vat_rub": 190000000.0,
+        "seamless_net_after_vat_rub": 191000000.0,
+        "biz_v2_kept_usn": 1,
+        "biz_v2_vat_bps": 500,
+        "biz_v2_total_burden_rub": 22000000,
+        "optimal_cliff_k": 1,
+        "optimal_cliff_net_gain_rub": 0.0,
+        "optimal_seamless_k": 4,
+        "optimal_seamless_net_gain_rub": 2250000.0,
+        "optimal_biz_v2_k": 1,
+        "optimal_biz_v2_net_gain_rub": 0.0,
+        "splits": {
+          "2": {
+            "cliff_vat_net_gain_rub": -250000.0,
+            "cliff_vat_gross_gain_rub": 0.0,
+            "seamless_vat_net_gain_rub": 750000.0,
+            "seamless_vat_gross_gain_rub": 1000000.0,
+            "biz_v2_full_net_gain_rub": -250000.0,
+            "biz_v2_full_gross_gain_rub": 0.0
+          },
+          "3": {
+            "cliff_vat_net_gain_rub": -499999.99,
+            "cliff_vat_gross_gain_rub": 0.01,
+            "seamless_vat_net_gain_rub": 1500000.01,
+            "seamless_vat_gross_gain_rub": 2000000.01,
+            "biz_v2_full_net_gain_rub": -499999.0,
+            "biz_v2_full_gross_gain_rub": 1.0
+          },
+          "4": {
+            "cliff_vat_net_gain_rub": -750000.0,
+            "cliff_vat_gross_gain_rub": 0.0,
+            "seamless_vat_net_gain_rub": 2250000.0,
+            "seamless_vat_gross_gain_rub": 3000000.0,
+            "biz_v2_full_net_gain_rub": -750000.0,
+            "biz_v2_full_gross_gain_rub": 0.0
+          }
+        }
+      },
+      {
+        "rev_rub": 250000000,
+        "cliff_vat_rub": 12500000.0,
+        "seamless_vat_rub": 11500000.0,
+        "cliff_net_after_vat_rub": 237500000.0,
+        "seamless_net_after_vat_rub": 238500000.0,
+        "biz_v2_kept_usn": 1,
+        "biz_v2_vat_bps": 500,
+        "biz_v2_total_burden_rub": 27500000,
+        "optimal_cliff_k": 1,
+        "optimal_cliff_net_gain_rub": 0.0,
+        "optimal_seamless_k": 4,
+        "optimal_seamless_net_gain_rub": 2250000.0,
+        "optimal_biz_v2_k": 1,
+        "optimal_biz_v2_net_gain_rub": 0.0,
+        "splits": {
+          "2": {
+            "cliff_vat_net_gain_rub": -250000.0,
+            "cliff_vat_gross_gain_rub": 0.0,
+            "seamless_vat_net_gain_rub": 750000.0,
+            "seamless_vat_gross_gain_rub": 1000000.0,
+            "biz_v2_full_net_gain_rub": -250000.0,
+            "biz_v2_full_gross_gain_rub": 0.0
+          },
+          "3": {
+            "cliff_vat_net_gain_rub": -499999.98,
+            "cliff_vat_gross_gain_rub": 0.02,
+            "seamless_vat_net_gain_rub": 1500000.02,
+            "seamless_vat_gross_gain_rub": 2000000.02,
+            "biz_v2_full_net_gain_rub": -500001.0,
+            "biz_v2_full_gross_gain_rub": -1.0
+          },
+          "4": {
+            "cliff_vat_net_gain_rub": -750000.0,
+            "cliff_vat_gross_gain_rub": 0.0,
+            "seamless_vat_net_gain_rub": 2250000.0,
+            "seamless_vat_gross_gain_rub": 3000000.0,
+            "biz_v2_full_net_gain_rub": -750000.0,
+            "biz_v2_full_gross_gain_rub": 0.0
+          }
+        }
+      },
+      {
+        "rev_rub": 272500000,
+        "cliff_vat_rub": 13625000.0,
+        "seamless_vat_rub": 12625000.0,
+        "cliff_net_after_vat_rub": 258875000.0,
+        "seamless_net_after_vat_rub": 259875000.0,
+        "biz_v2_kept_usn": 1,
+        "biz_v2_vat_bps": 500,
+        "biz_v2_total_burden_rub": 29975000,
+        "optimal_cliff_k": 1,
+        "optimal_cliff_net_gain_rub": 0.0,
+        "optimal_seamless_k": 4,
+        "optimal_seamless_net_gain_rub": 2250000.0,
+        "optimal_biz_v2_k": 1,
+        "optimal_biz_v2_net_gain_rub": 0.0,
+        "splits": {
+          "2": {
+            "cliff_vat_net_gain_rub": -250000.0,
+            "cliff_vat_gross_gain_rub": 0.0,
+            "seamless_vat_net_gain_rub": 750000.0,
+            "seamless_vat_gross_gain_rub": 1000000.0,
+            "biz_v2_full_net_gain_rub": -250000.0,
+            "biz_v2_full_gross_gain_rub": 0.0
+          },
+          "3": {
+            "cliff_vat_net_gain_rub": -499999.98,
+            "cliff_vat_gross_gain_rub": 0.02,
+            "seamless_vat_net_gain_rub": 1500000.02,
+            "seamless_vat_gross_gain_rub": 2000000.02,
+            "biz_v2_full_net_gain_rub": -500001.0,
+            "biz_v2_full_gross_gain_rub": -1.0
+          },
+          "4": {
+            "cliff_vat_net_gain_rub": -750000.0,
+            "cliff_vat_gross_gain_rub": 0.0,
+            "seamless_vat_net_gain_rub": 2250000.0,
+            "seamless_vat_gross_gain_rub": 3000000.0,
+            "biz_v2_full_net_gain_rub": -750000.0,
+            "biz_v2_full_gross_gain_rub": 0.0
+          }
+        }
+      },
+      {
+        "rev_rub": 272500001,
+        "cliff_vat_rub": 19075000.07,
+        "seamless_vat_rub": 12625000.07,
+        "cliff_net_after_vat_rub": 253425000.93,
+        "seamless_net_after_vat_rub": 259875000.93,
+        "biz_v2_kept_usn": 1,
+        "biz_v2_vat_bps": 700,
+        "biz_v2_total_burden_rub": 35425000,
+        "optimal_cliff_k": 2,
+        "optimal_cliff_net_gain_rub": 5200000.03,
+        "optimal_seamless_k": 4,
+        "optimal_seamless_net_gain_rub": 2250000.03,
+        "optimal_biz_v2_k": 2,
+        "optimal_biz_v2_net_gain_rub": 5200000.0,
+        "splits": {
+          "2": {
+            "cliff_vat_net_gain_rub": 5200000.03,
+            "cliff_vat_gross_gain_rub": 5450000.03,
+            "seamless_vat_net_gain_rub": 750000.03,
+            "seamless_vat_gross_gain_rub": 1000000.03,
+            "biz_v2_full_net_gain_rub": 5200000.0,
+            "biz_v2_full_gross_gain_rub": 5450000.0
+          },
+          "3": {
+            "cliff_vat_net_gain_rub": 4950000.03,
+            "cliff_vat_gross_gain_rub": 5450000.03,
+            "seamless_vat_net_gain_rub": 1500000.03,
+            "seamless_vat_gross_gain_rub": 2000000.03,
+            "biz_v2_full_net_gain_rub": 4949999.0,
+            "biz_v2_full_gross_gain_rub": 5449999.0
+          },
+          "4": {
+            "cliff_vat_net_gain_rub": 4700000.03,
+            "cliff_vat_gross_gain_rub": 5450000.03,
+            "seamless_vat_net_gain_rub": 2250000.03,
+            "seamless_vat_gross_gain_rub": 3000000.03,
+            "biz_v2_full_net_gain_rub": 4700000.0,
+            "biz_v2_full_gross_gain_rub": 5450000.0
+          }
+        }
+      },
+      {
+        "rev_rub": 280000000,
+        "cliff_vat_rub": 19600000.0,
+        "seamless_vat_rub": 13150000.0,
+        "cliff_net_after_vat_rub": 260400000.0,
+        "seamless_net_after_vat_rub": 266850000.0,
+        "biz_v2_kept_usn": 1,
+        "biz_v2_vat_bps": 700,
+        "biz_v2_total_burden_rub": 36400000,
+        "optimal_cliff_k": 2,
+        "optimal_cliff_net_gain_rub": 5350000.0,
+        "optimal_seamless_k": 4,
+        "optimal_seamless_net_gain_rub": 2400000.0,
+        "optimal_biz_v2_k": 2,
+        "optimal_biz_v2_net_gain_rub": 5350000.0,
+        "splits": {
+          "2": {
+            "cliff_vat_net_gain_rub": 5350000.0,
+            "cliff_vat_gross_gain_rub": 5600000.0,
+            "seamless_vat_net_gain_rub": 900000.0,
+            "seamless_vat_gross_gain_rub": 1150000.0,
+            "biz_v2_full_net_gain_rub": 5350000.0,
+            "biz_v2_full_gross_gain_rub": 5600000.0
+          },
+          "3": {
+            "cliff_vat_net_gain_rub": 5100000.02,
+            "cliff_vat_gross_gain_rub": 5600000.02,
+            "seamless_vat_net_gain_rub": 1650000.02,
+            "seamless_vat_gross_gain_rub": 2150000.02,
+            "biz_v2_full_net_gain_rub": 5099999.0,
+            "biz_v2_full_gross_gain_rub": 5599999.0
+          },
+          "4": {
+            "cliff_vat_net_gain_rub": 4850000.0,
+            "cliff_vat_gross_gain_rub": 5600000.0,
+            "seamless_vat_net_gain_rub": 2400000.0,
+            "seamless_vat_gross_gain_rub": 3150000.0,
+            "biz_v2_full_net_gain_rub": 4850000.0,
+            "biz_v2_full_gross_gain_rub": 5600000.0
+          }
+        }
+      },
+      {
+        "rev_rub": 300000000,
+        "cliff_vat_rub": 21000000.0,
+        "seamless_vat_rub": 14550000.0,
+        "cliff_net_after_vat_rub": 279000000.0,
+        "seamless_net_after_vat_rub": 285450000.0,
+        "biz_v2_kept_usn": 1,
+        "biz_v2_vat_bps": 700,
+        "biz_v2_total_burden_rub": 39000000,
+        "optimal_cliff_k": 2,
+        "optimal_cliff_net_gain_rub": 5750000.0,
+        "optimal_seamless_k": 4,
+        "optimal_seamless_net_gain_rub": 2800000.0,
+        "optimal_biz_v2_k": 2,
+        "optimal_biz_v2_net_gain_rub": 5750000.0,
+        "splits": {
+          "2": {
+            "cliff_vat_net_gain_rub": 5750000.0,
+            "cliff_vat_gross_gain_rub": 6000000.0,
+            "seamless_vat_net_gain_rub": 1300000.0,
+            "seamless_vat_gross_gain_rub": 1550000.0,
+            "biz_v2_full_net_gain_rub": 5750000.0,
+            "biz_v2_full_gross_gain_rub": 6000000.0
+          },
+          "3": {
+            "cliff_vat_net_gain_rub": 5500000.0,
+            "cliff_vat_gross_gain_rub": 6000000.0,
+            "seamless_vat_net_gain_rub": 2050000.0,
+            "seamless_vat_gross_gain_rub": 2550000.0,
+            "biz_v2_full_net_gain_rub": 5500000.0,
+            "biz_v2_full_gross_gain_rub": 6000000.0
+          },
+          "4": {
+            "cliff_vat_net_gain_rub": 5250000.0,
+            "cliff_vat_gross_gain_rub": 6000000.0,
+            "seamless_vat_net_gain_rub": 2800000.0,
+            "seamless_vat_gross_gain_rub": 3550000.0,
+            "biz_v2_full_net_gain_rub": 5250000.0,
+            "biz_v2_full_gross_gain_rub": 6000000.0
+          }
+        }
+      },
+      {
+        "rev_rub": 350000000,
+        "cliff_vat_rub": 24500000.0,
+        "seamless_vat_rub": 18050000.0,
+        "cliff_net_after_vat_rub": 325500000.0,
+        "seamless_net_after_vat_rub": 331950000.0,
+        "biz_v2_kept_usn": 1,
+        "biz_v2_vat_bps": 700,
+        "biz_v2_total_burden_rub": 45500000,
+        "optimal_cliff_k": 2,
+        "optimal_cliff_net_gain_rub": 6750000.0,
+        "optimal_seamless_k": 4,
+        "optimal_seamless_net_gain_rub": 3800000.0,
+        "optimal_biz_v2_k": 2,
+        "optimal_biz_v2_net_gain_rub": 6750000.0,
+        "splits": {
+          "2": {
+            "cliff_vat_net_gain_rub": 6750000.0,
+            "cliff_vat_gross_gain_rub": 7000000.0,
+            "seamless_vat_net_gain_rub": 2300000.0,
+            "seamless_vat_gross_gain_rub": 2550000.0,
+            "biz_v2_full_net_gain_rub": 6750000.0,
+            "biz_v2_full_gross_gain_rub": 7000000.0
+          },
+          "3": {
+            "cliff_vat_net_gain_rub": 6500000.01,
+            "cliff_vat_gross_gain_rub": 7000000.01,
+            "seamless_vat_net_gain_rub": 3050000.01,
+            "seamless_vat_gross_gain_rub": 3550000.01,
+            "biz_v2_full_net_gain_rub": 6500001.0,
+            "biz_v2_full_gross_gain_rub": 7000001.0
+          },
+          "4": {
+            "cliff_vat_net_gain_rub": 6250000.0,
+            "cliff_vat_gross_gain_rub": 7000000.0,
+            "seamless_vat_net_gain_rub": 3800000.0,
+            "seamless_vat_gross_gain_rub": 4550000.0,
+            "biz_v2_full_net_gain_rub": 6250000.0,
+            "biz_v2_full_gross_gain_rub": 7000000.0
+          }
+        }
+      },
+      {
+        "rev_rub": 400000000,
+        "cliff_vat_rub": 28000000.0,
+        "seamless_vat_rub": 21550000.0,
+        "cliff_net_after_vat_rub": 372000000.0,
+        "seamless_net_after_vat_rub": 378450000.0,
+        "biz_v2_kept_usn": 1,
+        "biz_v2_vat_bps": 700,
+        "biz_v2_total_burden_rub": 52000000,
+        "optimal_cliff_k": 2,
+        "optimal_cliff_net_gain_rub": 7750000.0,
+        "optimal_seamless_k": 4,
+        "optimal_seamless_net_gain_rub": 4800000.0,
+        "optimal_biz_v2_k": 2,
+        "optimal_biz_v2_net_gain_rub": 7750000.0,
+        "splits": {
+          "2": {
+            "cliff_vat_net_gain_rub": 7750000.0,
+            "cliff_vat_gross_gain_rub": 8000000.0,
+            "seamless_vat_net_gain_rub": 3300000.0,
+            "seamless_vat_gross_gain_rub": 3550000.0,
+            "biz_v2_full_net_gain_rub": 7750000.0,
+            "biz_v2_full_gross_gain_rub": 8000000.0
+          },
+          "3": {
+            "cliff_vat_net_gain_rub": 7500000.02,
+            "cliff_vat_gross_gain_rub": 8000000.02,
+            "seamless_vat_net_gain_rub": 4050000.02,
+            "seamless_vat_gross_gain_rub": 4550000.02,
+            "biz_v2_full_net_gain_rub": 7499999.0,
+            "biz_v2_full_gross_gain_rub": 7999999.0
+          },
+          "4": {
+            "cliff_vat_net_gain_rub": 7250000.0,
+            "cliff_vat_gross_gain_rub": 8000000.0,
+            "seamless_vat_net_gain_rub": 4800000.0,
+            "seamless_vat_gross_gain_rub": 5550000.0,
+            "biz_v2_full_net_gain_rub": 7250000.0,
+            "biz_v2_full_gross_gain_rub": 8000000.0
+          }
+        }
+      },
+      {
+        "rev_rub": 450000000,
+        "cliff_vat_rub": 31500000.0,
+        "seamless_vat_rub": 25050000.0,
+        "cliff_net_after_vat_rub": 418500000.0,
+        "seamless_net_after_vat_rub": 424950000.0,
+        "biz_v2_kept_usn": 1,
+        "biz_v2_vat_bps": 700,
+        "biz_v2_total_burden_rub": 58500000,
+        "optimal_cliff_k": 2,
+        "optimal_cliff_net_gain_rub": 8750000.0,
+        "optimal_seamless_k": 4,
+        "optimal_seamless_net_gain_rub": 5800000.0,
+        "optimal_biz_v2_k": 2,
+        "optimal_biz_v2_net_gain_rub": 8750000.0,
+        "splits": {
+          "2": {
+            "cliff_vat_net_gain_rub": 8750000.0,
+            "cliff_vat_gross_gain_rub": 9000000.0,
+            "seamless_vat_net_gain_rub": 4300000.0,
+            "seamless_vat_gross_gain_rub": 4550000.0,
+            "biz_v2_full_net_gain_rub": 8750000.0,
+            "biz_v2_full_gross_gain_rub": 9000000.0
+          },
+          "3": {
+            "cliff_vat_net_gain_rub": 8500000.0,
+            "cliff_vat_gross_gain_rub": 9000000.0,
+            "seamless_vat_net_gain_rub": 5050000.0,
+            "seamless_vat_gross_gain_rub": 5550000.0,
+            "biz_v2_full_net_gain_rub": 8500000.0,
+            "biz_v2_full_gross_gain_rub": 9000000.0
+          },
+          "4": {
+            "cliff_vat_net_gain_rub": 8250000.0,
+            "cliff_vat_gross_gain_rub": 9000000.0,
+            "seamless_vat_net_gain_rub": 5800000.0,
+            "seamless_vat_gross_gain_rub": 6550000.0,
+            "biz_v2_full_net_gain_rub": 8250000.0,
+            "biz_v2_full_gross_gain_rub": 9000000.0
+          }
+        }
+      },
+      {
+        "rev_rub": 490500000,
+        "cliff_vat_rub": 34335000.0,
+        "seamless_vat_rub": 27885000.0,
+        "cliff_net_after_vat_rub": 456165000.0,
+        "seamless_net_after_vat_rub": 462615000.0,
+        "biz_v2_kept_usn": 1,
+        "biz_v2_vat_bps": 700,
+        "biz_v2_total_burden_rub": 63765000,
+        "optimal_cliff_k": 2,
+        "optimal_cliff_net_gain_rub": 9560000.0,
+        "optimal_seamless_k": 4,
+        "optimal_seamless_net_gain_rub": 6610000.0,
+        "optimal_biz_v2_k": 2,
+        "optimal_biz_v2_net_gain_rub": 9560000.0,
+        "splits": {
+          "2": {
+            "cliff_vat_net_gain_rub": 9560000.0,
+            "cliff_vat_gross_gain_rub": 9810000.0,
+            "seamless_vat_net_gain_rub": 5110000.0,
+            "seamless_vat_gross_gain_rub": 5360000.0,
+            "biz_v2_full_net_gain_rub": 9560000.0,
+            "biz_v2_full_gross_gain_rub": 9810000.0
+          },
+          "3": {
+            "cliff_vat_net_gain_rub": 9310000.0,
+            "cliff_vat_gross_gain_rub": 9810000.0,
+            "seamless_vat_net_gain_rub": 5860000.0,
+            "seamless_vat_gross_gain_rub": 6360000.0,
+            "biz_v2_full_net_gain_rub": 9310000.0,
+            "biz_v2_full_gross_gain_rub": 9810000.0
+          },
+          "4": {
+            "cliff_vat_net_gain_rub": 9060000.0,
+            "cliff_vat_gross_gain_rub": 9810000.0,
+            "seamless_vat_net_gain_rub": 6610000.0,
+            "seamless_vat_gross_gain_rub": 7360000.0,
+            "biz_v2_full_net_gain_rub": 9060000.0,
+            "biz_v2_full_gross_gain_rub": 9810000.0
+          }
+        }
+      },
+      {
+        "rev_rub": 490500001,
+        "cliff_vat_rub": 34335000.07,
+        "seamless_vat_rub": 27885000.07,
+        "cliff_net_after_vat_rub": 456165000.93,
+        "seamless_net_after_vat_rub": 462615000.93,
+        "biz_v2_kept_usn": 0,
+        "biz_v2_vat_bps": 2200,
+        "biz_v2_total_burden_rub": 77662500,
+        "optimal_cliff_k": 2,
+        "optimal_cliff_net_gain_rub": 9560000.03,
+        "optimal_seamless_k": 4,
+        "optimal_seamless_net_gain_rub": 6610000.03,
+        "optimal_biz_v2_k": 2,
+        "optimal_biz_v2_net_gain_rub": 23457500.0,
+        "splits": {
+          "2": {
+            "cliff_vat_net_gain_rub": 9560000.03,
+            "cliff_vat_gross_gain_rub": 9810000.03,
+            "seamless_vat_net_gain_rub": 5110000.03,
+            "seamless_vat_gross_gain_rub": 5360000.03,
+            "biz_v2_full_net_gain_rub": 23457500.0,
+            "biz_v2_full_gross_gain_rub": 23707500.0
+          },
+          "3": {
+            "cliff_vat_net_gain_rub": 9310000.04,
+            "cliff_vat_gross_gain_rub": 9810000.04,
+            "seamless_vat_net_gain_rub": 5860000.04,
+            "seamless_vat_gross_gain_rub": 6360000.04,
+            "biz_v2_full_net_gain_rub": 23207500.0,
+            "biz_v2_full_gross_gain_rub": 23707500.0
+          },
+          "4": {
+            "cliff_vat_net_gain_rub": 9060000.03,
+            "cliff_vat_gross_gain_rub": 9810000.03,
+            "seamless_vat_net_gain_rub": 6610000.03,
+            "seamless_vat_gross_gain_rub": 7360000.03,
+            "biz_v2_full_net_gain_rub": 22957500.0,
+            "biz_v2_full_gross_gain_rub": 23707500.0
+          }
+        }
+      },
+      {
+        "rev_rub": 500000000,
+        "cliff_vat_rub": 35000000.0,
+        "seamless_vat_rub": 28550000.0,
+        "cliff_net_after_vat_rub": 465000000.0,
+        "seamless_net_after_vat_rub": 471450000.0,
+        "biz_v2_kept_usn": 0,
+        "biz_v2_vat_bps": 2200,
+        "biz_v2_total_burden_rub": 79166667,
+        "optimal_cliff_k": 2,
+        "optimal_cliff_net_gain_rub": 9750000.0,
+        "optimal_seamless_k": 4,
+        "optimal_seamless_net_gain_rub": 6800000.0,
+        "optimal_biz_v2_k": 2,
+        "optimal_biz_v2_net_gain_rub": 23916667.0,
+        "splits": {
+          "2": {
+            "cliff_vat_net_gain_rub": 9750000.0,
+            "cliff_vat_gross_gain_rub": 10000000.0,
+            "seamless_vat_net_gain_rub": 5300000.0,
+            "seamless_vat_gross_gain_rub": 5550000.0,
+            "biz_v2_full_net_gain_rub": 23916667.0,
+            "biz_v2_full_gross_gain_rub": 24166667.0
+          },
+          "3": {
+            "cliff_vat_net_gain_rub": 9500000.01,
+            "cliff_vat_gross_gain_rub": 10000000.01,
+            "seamless_vat_net_gain_rub": 6050000.01,
+            "seamless_vat_gross_gain_rub": 6550000.01,
+            "biz_v2_full_net_gain_rub": 23666668.0,
+            "biz_v2_full_gross_gain_rub": 24166668.0
+          },
+          "4": {
+            "cliff_vat_net_gain_rub": 9250000.0,
+            "cliff_vat_gross_gain_rub": 10000000.0,
+            "seamless_vat_net_gain_rub": 6800000.0,
+            "seamless_vat_gross_gain_rub": 7550000.0,
+            "biz_v2_full_net_gain_rub": 23416667.0,
+            "biz_v2_full_gross_gain_rub": 24166667.0
+          }
+        }
+      }
+    ]
+  },
+  "proof_carrying": {
+    "total_cases": 4,
+    "certified_count": 3,
+    "hart_escalation_count": 1,
+    "total_tamper_attacks": 6,
+    "rejected_tamper_attacks": 6,
+    "cases": [
+      {
+        "id": "PC_01_nkrf_obshchepit",
+        "title": "НК РФ: нулевой НДС общепита на УСН (ст. 149 / Поправка 2026 побеждает 5% по lex specialis)",
+        "corpus_name": "nkrf_repaired_bill.rflaw",
+        "date": "2026-02-15",
+        "bools": "режимУСН=1;отрасльОбщепит=1;выбранПонижНДС=1;подакциз=0",
+        "ints": "доходПредГод=2500000000;доходТекГод=2500000000",
+        "target": "Проект-ФЗ-Общепит-НДС0",
+        "expected_status": "CERT_VERIFIED",
+        "tamper_results": [
+          {
+            "kind": "BOOL",
+            "label": "Подмена факта: отрасльОбщепит=0",
+            "orig_ok": 1,
+            "tampered_ok": 0,
+            "rejected": true
+          },
+          {
+            "kind": "DATE",
+            "label": "Подмена даты на 2025-12-01 (до 2026-01-01)",
+            "orig_ok": 1,
+            "tampered_ok": 0,
+            "rejected": true
+          }
+        ],
+        "status": "CERT_VERIFIED",
+        "winner_id": "Проект-ФЗ-Общепит-НДС0",
+        "proof_steps": 18,
+        "effect": "СТАВКА(УСН_НДС, 0)",
+        "motivation": "МОТИВИРОВКА[VERIFIED]: норма «Проект-ФЗ-Общепит-НДС0» (Проект-Поправка-2026) применима на 2026-02-15 | Гипотеза ((((режимУСН И отрасльОбщепит) И доходПредГод > 2000000000) И доходПредГод <= 2725000000)) доказана (7 шагов) при фактах [режимУСН=true, отрасльОбщепит=true, выбранПонижНДС=true, подакциз=false; доходПредГод=2500000000, доходТекГод=2500000000] | Исключения: исключения отсутствуют | Контр-нормы корпуса (10 шт.): не конкурируют/проиграли=10, не действуют=0, ложная гипотеза=0, заблокированы исключением=0 | Правовое последствие: СТАВКА(УСН_НДС, 0) | Всего проверено шагов вывода: 18",
+        "sha256_short": "3ff4b9b11966677c"
+      },
+      {
+        "id": "PC_02_foiv_ecp",
+        "title": "Административный регламент ФНС: запрет приёма декларации без подтверждённой ЭЦП",
+        "corpus_name": "nkrf_repaired_bill.rflaw",
+        "date": "2026-02-15",
+        "bools": "режимУСН=1;эцпПодтверждена=0;электроннаяСдача=1",
+        "ints": "NONE",
+        "target": "ФОИВ-Ограничение-ЭЦП",
+        "expected_status": "CERT_VERIFIED",
+        "tamper_results": [
+          {
+            "kind": "BOOL",
+            "label": "Подмена факта: эцпПодтверждена=1",
+            "orig_ok": 1,
+            "tampered_ok": 0,
+            "rejected": true
+          },
+          {
+            "kind": "DATE",
+            "label": "Подмена даты на 2026-02-05 (до вступления приказа 2026-02-11)",
+            "orig_ok": 1,
+            "tampered_ok": 0,
+            "rejected": true
+          }
+        ],
+        "status": "CERT_VERIFIED",
+        "winner_id": "ФОИВ-Ограничение-ЭЦП",
+        "proof_steps": 15,
+        "effect": "ЗАПРЕЩЕНО(ИнспекцияФНС, ПринятьДекларациюУСН)",
+        "motivation": "МОТИВИРОВКА[VERIFIED]: норма «ФОИВ-Ограничение-ЭЦП» (Приказ-ФНС-102) применима на 2026-02-15 | Гипотеза ((режимУСН И (НЕ эцпПодтверждена))) доказана (4 шагов) при фактах [режимУСН=true, эцпПодтверждена=false, электроннаяСдача=true; ] | Исключения: исключения отсутствуют | Контр-нормы корпуса (10 шт.): не конкурируют/проиграли=10, не действуют=0, ложная гипотеза=0, заблокированы исключением=0 | Правовое последствие: ЗАПРЕЩЕНО(ИнспекцияФНС, ПринятьДекларациюУСН) | Всего проверено шагов вывода: 15",
+        "sha256_short": "1728d36f65ebcdbf"
+      },
+      {
+        "id": "PC_03_subject_art73",
+        "title": "Конституционная коллизия ст. 73: закон субъекта побеждает вторгающийся ФЗ",
+        "corpus_name": "gk_repaired_bill.rflaw",
+        "date": "2025-06-01",
+        "bools": "местныйРежим73=1",
+        "ints": "NONE",
+        "target": "ЗаконСубъекта-ст73",
+        "expected_status": "CERT_VERIFIED",
+        "tamper_results": [
+          {
+            "kind": "BOOL",
+            "label": "Подмена факта: местныйРежим73=0",
+            "orig_ok": 1,
+            "tampered_ok": 0,
+            "rejected": true
+          },
+          {
+            "kind": "IDX",
+            "label": "Подмена индекса победителя в сертификате",
+            "orig_ok": 1,
+            "tampered_ok": 0,
+            "rejected": true
+          }
+        ],
+        "status": "CERT_VERIFIED",
+        "winner_id": "ЗаконСубъекта-ст73",
+        "proof_steps": 13,
+        "effect": "ПРАВО(РегионОператор, ОказатьРегиональнуюПоддержку)",
+        "motivation": "МОТИВИРОВКА[VERIFIED]: норма «ЗаконСубъекта-ст73» (Закон-Субъекта-10) применима на 2025-06-01 | Гипотеза (местныйРежим73) доказана (1 шагов) при фактах [местныйРежим73=true; ] | Исключения: исключения отсутствуют | Контр-нормы корпуса (11 шт.): не конкурируют/проиграли=11, не действуют=0, ложная гипотеза=0, заблокированы исключением=0 | Правовое последствие: ПРАВО(РегионОператор, ОказатьРегиональнуюПоддержку) | Всего проверено шагов вывода: 13",
+        "sha256_short": "e902b95f125df4af"
+      },
+      {
+        "id": "PC_04_gk333_hart",
+        "title": "Открытая текстура Харта: ст. 333 ГК РФ («явная несоразмерность неустойки»)",
+        "corpus_name": "gk_repaired_bill.rflaw",
+        "date": "2025-06-01",
+        "bools": "заявлениеДолжника=1",
+        "ints": "NONE",
+        "target": "ГК-ст333",
+        "expected_status": "CERT_HART_ESCALATION",
+        "tamper_results": [],
+        "status": "CERT_HART_ESCALATION",
+        "winner_id": "ГК-ст333",
+        "proof_steps": 0,
+        "effect": "ЭСКАЛАЦИЯ СУДУ (Харт)",
+        "motivation": "Машина доказательно отказалась решать за судью: открытый критерий Харта [явная несоразмерность неустойки] в норме ГК-ст333.",
+        "hart_criteria": "явная несоразмерность неустойки",
+        "sha256_short": "5501ce2a3c73747d"
+      }
+    ]
+  }
+}

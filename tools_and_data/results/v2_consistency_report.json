@@ -1,0 +1,230 @@
+{
+  "nkrf_corpus_audit": {
+    "corpus": "nkrf_usn_nds_draft.rflaw",
+    "norms_count": 11,
+    "dead_unsat_norms": [
+      "Проект-Мертвая-Норма"
+    ],
+    "open_texture_hart_norms": [],
+    "primary_date": "2026-02-15",
+    "certified_conflicts": [
+      {
+        "norm1": "НК-164-п8-ставка5-2026",
+        "norm2": "Проект-ФЗ-Общепит-НДС0",
+        "kind": "RATE_COLLISION",
+        "date": "2026-02-15",
+        "witness_bools": "выбранПонижНДС=1;отрасльОбщепит=1;подакциз=0;режимУСН=1;статусМСП=0;электроннаяСдача=0;эцпПодтверждена=0",
+        "witness_ints": "доляПрофильнойВыручки=0;доходПредГод=2340353025;доходТекГод=2725000000",
+        "lean_status": "LEAN_CERTIFIED"
+      },
+      {
+        "norm1": "НК-164-п8-ставка7-2026",
+        "norm2": "Проект-ФЗ-Общепит-НДС0",
+        "kind": "RATE_COLLISION",
+        "date": "2026-02-15",
+        "witness_bools": "выбранПонижНДС=1;отрасльОбщепит=1;подакциз=0;режимУСН=1;статусМСП=0;электроннаяСдача=0;эцпПодтверждена=0",
+        "witness_ints": "доляПрофильнойВыручки=0;доходПредГод=2000000001;доходТекГод=2725000001",
+        "lean_status": "LEAN_CERTIFIED"
+      },
+      {
+        "norm1": "ФОИВ-Регламент-ПриемДекл",
+        "norm2": "ФОИВ-Ограничение-ЭЦП",
+        "kind": "DEONTIC_DEADLOCK",
+        "date": "2026-02-15",
+        "witness_bools": "выбранПонижНДС=0;отрасльОбщепит=0;подакциз=0;режимУСН=1;статусМСП=0;электроннаяСдача=1;эцпПодтверждена=0",
+        "witness_ints": "доляПрофильнойВыручки=0;доходПредГод=0;доходТекГод=0",
+        "lean_status": "LEAN_CERTIFIED"
+      }
+    ],
+    "resolved_conflicts_by_hierarchy": [],
+    "date_audits": {
+      "2026-02-15": {
+        "total_norms": 11,
+        "broken_blankets_count": 1,
+        "broken_blankets": [
+          "НК-ст427-БланкетОКВЭД->ФОИВ-ПереченьОКВЭД-Задержка"
+        ],
+        "pp96_flagged_norms": [
+          {
+            "normId": "ФОИВ-Коррупц-Проверка",
+            "normClass": "ПРОЦЕДУРНАЯ",
+            "flags": [
+              "PP96_NO_TERM",
+              "PP96_VPRAVE",
+              "PP96_OPEN_FOIV"
+            ]
+          }
+        ],
+        "calc_no_term_false_positives": 0
+      },
+      "2026-01-15": {
+        "total_norms": 11,
+        "broken_blankets_count": 1,
+        "broken_blankets": [
+          "НК-ст427-БланкетОКВЭД->ФОИВ-ПереченьОКВЭД-Задержка"
+        ],
+        "pp96_flagged_norms": [
+          {
+            "normId": "ФОИВ-Коррупц-Проверка",
+            "normClass": "ПРОЦЕДУРНАЯ",
+            "flags": [
+              "PP96_NO_TERM",
+              "PP96_VPRAVE",
+              "PP96_OPEN_FOIV"
+            ]
+          }
+        ],
+        "calc_no_term_false_positives": 0
+      },
+      "2026-03-10": {
+        "total_norms": 11,
+        "broken_blankets_count": 0,
+        "broken_blankets": [],
+        "pp96_flagged_norms": [
+          {
+            "normId": "ФОИВ-Коррупц-Проверка",
+            "normClass": "ПРОЦЕДУРНАЯ",
+            "flags": [
+              "PP96_NO_TERM",
+              "PP96_VPRAVE",
+              "PP96_OPEN_FOIV"
+            ]
+          }
+        ],
+        "calc_no_term_false_positives": 0
+      }
+    }
+  },
+  "gk_sk_koap_audit": {
+    "corpus": "gk_sk_koap_mixed.rflaw",
+    "norms_count": 11,
+    "dead_unsat_norms": [],
+    "open_texture_hart_norms": [
+      "ГК-ст10-п1",
+      "ГК-ст333",
+      "СК-ст39-п2",
+      "НК-ст54.1",
+      "КоАП-ст2.9"
+    ],
+    "primary_date": "2025-06-01",
+    "certified_conflicts": [
+      {
+        "norm1": "ГК-ст168-п1-оспоримость",
+        "norm2": "Проект-Сделка-Конфликт",
+        "kind": "VALIDITY_COLLISION",
+        "date": "2025-06-01",
+        "witness_bools": "гражданинДееспособен=0;заявлениеДолжника=0;крупнаяСделка=1;местныйРежим73=0;посягаетНаПубличныйИнтерес=0;разделИмущества=0;сделкаНарушаетЗакон=1",
+        "witness_ints": "NONE",
+        "lean_status": "LEAN_CERTIFIED"
+      }
+    ],
+    "resolved_conflicts_by_hierarchy": [
+      {
+        "norm1": "ЗаконСубъекта-ст73",
+        "norm2": "ФЗ-Вторжение-ст73",
+        "potential_kind": "RIGHT_VS_PROHIBITION",
+        "date": "2025-06-01",
+        "lean_triggered": "ЗаконСубъекта-ст73,ФЗ-Вторжение-ст73",
+        "lean_winners": "ЗаконСубъекта-ст73",
+        "resolution": "Resolved by hierarchy/temporal/scope rules in Lean kernel"
+      }
+    ],
+    "date_audits": {
+      "2025-06-01": {
+        "total_norms": 11,
+        "broken_blankets_count": 0,
+        "broken_blankets": [],
+        "pp96_flagged_norms": [
+          {
+            "normId": "ГК-ст10-п1",
+            "normClass": "ОРГАНИЗАЦИОННАЯ",
+            "flags": [
+              "PP96_LINGUISTIC"
+            ]
+          },
+          {
+            "normId": "ГК-ст333",
+            "normClass": "ПРОЦЕДУРНАЯ",
+            "flags": [
+              "PP96_NO_TERM",
+              "PP96_VPRAVE",
+              "PP96_LINGUISTIC"
+            ]
+          },
+          {
+            "normId": "СК-ст39-п2",
+            "normClass": "ПРОЦЕДУРНАЯ",
+            "flags": [
+              "PP96_NO_TERM",
+              "PP96_VPRAVE",
+              "PP96_LINGUISTIC"
+            ]
+          },
+          {
+            "normId": "НК-ст54.1",
+            "normClass": "ОРГАНИЗАЦИОННАЯ",
+            "flags": [
+              "PP96_LINGUISTIC"
+            ]
+          },
+          {
+            "normId": "КоАП-ст2.9",
+            "normClass": "ПРОЦЕДУРНАЯ",
+            "flags": [
+              "PP96_NO_TERM",
+              "PP96_VPRAVE",
+              "PP96_LINGUISTIC"
+            ]
+          }
+        ],
+        "calc_no_term_false_positives": 0
+      }
+    }
+  },
+  "usn_nds_coverage_gaps_z3": {
+    "with_reduced_vat_choice_5_7": {
+      "gap_found": false
+    },
+    "with_standard_vat_choice_22": {
+      "gap_found": true,
+      "witness_income_kop": 2383059649
+    }
+  },
+  "verified_tax_cliffs_v2": [
+    {
+      "cliff": "NDFL_450k_child_ded",
+      "tax_before_rub": 109044,
+      "tax_after_rub": 110370,
+      "tax_jump_rub": 1326,
+      "net_drop_kop": 132500,
+      "cliff_verified": true
+    },
+    {
+      "cliff": "USN_VAT_20M_425FZ_2026",
+      "burden_before_rub": 1080000,
+      "burden_after_rub": 1980000,
+      "burden_jump_rub": 900000,
+      "net_drop_kop": 90000000,
+      "usn_loss_month_after": 0,
+      "cliff_verified": true
+    },
+    {
+      "cliff": "MSP_OKVED_70_2026",
+      "burden_before_rub": 5363022,
+      "burden_after_rub": 7500000,
+      "burden_jump_rub": 2136978,
+      "net_drop_kop": 213697800,
+      "usn_loss_month_after": 0,
+      "cliff_verified": true
+    },
+    {
+      "cliff": "USN_CAP_490_5M_2026_DEC_LOSS",
+      "burden_before_rub": 58042500,
+      "burden_after_rub": 65690000,
+      "burden_jump_rub": 7647500,
+      "net_drop_kop": 764749907,
+      "usn_loss_month_after": 12,
+      "cliff_verified": true
+    }
+  ]
+}

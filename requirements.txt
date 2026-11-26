@@ -1,0 +1,6 @@
+# Core MVP (citizen_shield_app.py, golden_fns_verify.py, audit_project.py,
+# examples/api_quickstart.py, arbitrage_hunter.py, legislative_pr_gate.py)
+# runs purely on Python 3.10+ standard library with zero third-party packages.
+
+# Optional: cross-check consistency_solver.py against Z3 SMT solver
+z3-solver>=4.12.0

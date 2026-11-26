@@ -1,0 +1,195 @@
+/-
+  RFLaw.Tests — Исполняемые регрессионные `#guard`-проверки (бывшие «псевдотеоремы»
+  и новые контрольные кейсы v2: ст. 5 НК РФ, иерархия НПА, НК РФ по ФНС, обрывы,
+  хронологический НПД, DSL round-trip и проверка коллизий/бланкетов).
+-/
+
+import RFLaw
+
+namespace RFLaw.Tests
+open RFLaw.Core.Date
+open RFLaw.Core.Temporal
+open RFLaw.Core.Bitemporal
+open RFLaw.Core.Hierarchy
+open RFLaw.Blanket.Amendments
+open RFLaw.NormLogic
+open RFLaw.NormLogic.DSL
+open RFLaw.NKRF
+open RFLaw.VerifiedBills
+open RFLaw.Mechanism
+open RFLaw.ProofCarrying
+open RFLaw.Social
+
+-- 1. Темпоральность и исправление бага п. 1 ст. 5 НК РФ
+#guard (minLegalEntry (ValidDate.mk! 2025 11 28) (.taxWorseningArt5 .year)).toYMD = 20260101
+#guard (minLegalEntry (ValidDate.mk! 2025 12 5) (.taxWorseningArt5 .year)).toYMD = 20270101
+#guard (minLegalEntry (ValidDate.mk! 2025 12 1) (.taxWorseningArt5 .quarter)).toYMD = 20260401
+#guard (minLegalEntry (ValidDate.mk! 2025 12 1) (.taxWorseningArt5 .month)).toYMD = 20260201
+#guard (shiftToNextWorkingDay [20260101, 20260102] (ValidDate.mk! 2026 1 1)).toYMD = 20260105
+
+-- 2. Иерархия НПА (исправление subjectLaw и симметричного lex specialis)
+private def testAct (id : String) (kind : NpaKind) (eo : Nat := 1) : ActMetadata :=
+  { actId := id, kind := kind, regime := .generalFz5,
+    adoptedDate := ValidDate.mk! 2025 1 1,
+    publishedDate := some (ValidDate.mk! 2025 1 1),
+    eoOrder := eo }
+
+#guard outcomeKind (resolveConflict
+  { normId := "Указ", actMeta := testAct "Указ" .presDecree, scope := .federalArt71 }
+  { normId := "ЗаконСубъекта", actMeta := testAct "ЗаконСубъекта" .subjectLaw, scope := .jointArt72 }) = .kFirst
+
+#guard outcomeKind (resolveConflict
+  { normId := "ЗаконСубъекта73", actMeta := testAct "ЗС73" .subjectLaw, scope := .exclusiveSubjectArt73 }
+  { normId := "ФЗ", actMeta := testAct "ФЗ" .fzOrCode, scope := .federalArt71 }) = .kFirst
+
+#guard outcomeKind (resolveConflict
+  { normId := "А", actMeta := testAct "ФЗ1" .fzOrCode, scope := .federalArt71, specialOverIds := ["Б"] }
+  { normId := "Б", actMeta := testAct "ФЗ2" .fzOrCode, scope := .federalArt71, specialOverIds := ["А"] }) = .kUnresolved
+
+-- 3. Налоговые обрывы и контрольные расчёты НК РФ (ст. 218, 427, 145, 346.13, 346.21)
+-- 3.1. Обрыв ст. 218 НК РФ (450 000 ₽ на 3 детей)
+#guard
+  let below := calcNdfl { monthlySalaryKop := 7_500_000, month6BonusKop := 0, numChildren := 3 }
+  let above := calcNdfl { monthlySalaryKop := 7_500_000, month6BonusKop := 100, numChildren := 3 }
+  above.netIncomeKop < below.netIncomeKop && above.totalNdflRub = below.totalNdflRub + 1326
+
+-- 3.2. Взносы МСП 2026 г. для оклада 60 000 ₽ -> ровно 15 095.93 ₽ (1 509 593 коп.)
+#guard
+  let oneMil := mspMonthMil 6_000_000 0 cfg2026.epvbPerEmpKop cfg2026.mrot15MonthlyKop
+  (oneMil + 5000) / 10_000 = 1_509_593
+
+-- 3.3. Обрыв 69.99% vs 70.00% ОКВЭД в 2026 г. (20 сотр. по 100 000 ₽/мес)
+#guard
+  let p70 : BizProfileV2 := {
+    year := .y2026, usnObj := .income6, prevYearIncomeKop := 1_000_000_000,
+    months := uniformYearMonths 1_000_000_000 0 0 0,
+    employeesCount := 20, monthlyWageKop := 10_000_000,
+    isMsp := true, priorityOkved := true, prioRevShareBps := 7000 }
+  let p69 := { p70 with prioRevShareBps := 6999 }
+  (calcBusinessMonthly p70).insuranceYearRub < (calcBusinessMonthly p69).insuranceYearRub
+
+-- 3.4. Выделение НДС 5/105 (Письмо ФНС № СД-4-3/11836@): 105 000 ₽ -> НДС 5 000 ₽, база УСН 100 000 ₽
+#guard
+  let pInc : BizProfileV2 := {
+    year := .y2026, usnObj := .income6, vatChoice := .reduced5_7, priceMode := .vatIncluded,
+    prevYearIncomeKop := 3_000_000_000,
+    months := uniformYearMonths 12_600_000 0 0 0 }
+  let r := calcBusinessMonthly pInc
+  r.vatPayableRub = 6_000 && r.usnNetRevKop = 12_000_000 && r.usnTaxRub = 7_200 && r.netProfitKop = 11_280_000
+
+-- 3.5. Помесячное уменьшение УСН-6 на взносы (ИП без работников 100%, работодатель <= 50%)
+#guard
+  let ip := calcBusinessMonthly {
+    year := .y2026, usnObj := .income6, prevYearIncomeKop := 1_000_000_000,
+    months := uniformYearMonths 100_000_000 0 0 0,
+    employeesCount := 0, fixedIpInsuranceKop := 5_739_000 }
+  let emp := calcBusinessMonthly {
+    year := .y2026, usnObj := .income6, prevYearIncomeKop := 1_000_000_000,
+    months := uniformYearMonths 100_000_000 0 0 0,
+    employeesCount := 1, monthlyWageKop := 5_000_000 }
+  ip.usnTaxRub = 2_610 && emp.usnTaxRub = 30_000
+
+-- 3.6. Помесячный слёт с УСН в мае (месяц 5) по п. 4 ст. 346.13 НК РФ
+#guard
+  let ms := (List.range 12).map (fun _ => { grossRevenueKop := 10_000_000_000 : MonthlyBizInput })
+  let res := calcBusinessMonthly {
+    year := .y2026, usnObj := .income6, vatChoice := .reduced5_7,
+    prevYearIncomeKop := 40_000_000_000, months := ms }
+  res.keptUsnFullYear = false && res.usnLossMonth = some 5 && res.finalVatBps = 2200
+
+-- 3.7. Хронологический НПД (422-ФЗ): чек сверх 2.4 млн уходит в 13%
+#guard
+  let r := calcNpdChrono [
+    { clientKind := .individual, amountKop := 200_000_000 },
+    { clientKind := .legalEntity, amountKop := 50_000_000 }
+  ]
+  r.status = .overLimit2400k && r.npdTaxRub = 80_000 && r.ndflTaxRub = 65_000
+
+-- 4. Round-trip русского DSL и отсутствие ложных тревог ПП № 96 на расчётной норме
+private def sampleCardText : String :=
+"НОРМА: НК-145-тест
+АКТ: 425-ФЗ
+ВИД: ФЗ
+РЕЖИМ: НАЛОГ_КВАРТАЛ
+ПРИНЯТ: 2025-11-28
+ОПУБЛИКОВАН: 2025-11-28
+ВСТУПАЕТ: 2026-01-01
+УТРАТИЛ: НЕТ
+ЕО: 17
+МИНЮСТ: НЕТ
+ВЕДЕНИЕ: ФЕДЕРАЛЬНОЕ
+СПЕЦ_НАД: НЕТ
+ОТРАСЛЬ: НК_РФ
+КЛАСС: РАСЧЕТНАЯ
+ОБЛАСТЬ: гл.21
+ЕСЛИ: (режимУСН И доходПред <= 2000000000)
+КРОМЕ: подакциз
+ТО: ПРАВО(ПлательщикУСН, Применять освобождение от НДС)
+ССЫЛКИ: НЕТ
+ФОИВ_ОТКР: НЕТ"
+
+#guard
+  match parseNormCard sampleCardText with
+  | .error _ => false
+  | .ok n =>
+      (auditPP96v2 n = []) &&
+      (match parseNormCard (printNormCard n) with
+       | .ok n' => n' == n
+       | .error _ => false)
+
+-- 5. Битемпоральность (ст. 5 НК, КС exTunc/proFuturo, ВС АПК 311) и клеточное разбиение v3
+private def worseningTaxBa : BitemporalAct :=
+  { actMeta := {
+      actId := "Ухудш-Налог-05Дек", kind := .fzOrCode, regime := .taxWorseningArt5 .year,
+      adoptedDate := ValidDate.mk! 2025 12 5, publishedDate := some (ValidDate.mk! 2025 12 5),
+      declaredEffective := some (ValidDate.mk! 2027 1 1), eoOrder := 1 } }
+
+private def ksProFuturoBa : BitemporalAct :=
+  { actMeta := {
+      actId := "Норма-КС-Отсрочка", kind := .fzOrCode, regime := .generalFz5,
+      adoptedDate := ValidDate.mk! 2025 1 1, publishedDate := some (ValidDate.mk! 2025 1 1),
+      declaredEffective := some (ValidDate.mk! 2025 1 11), eoOrder := 1 },
+    ksOverride := some (.proFuturo (ValidDate.mk! 2026 4 1) (ValidDate.mk! 2026 10 1)) }
+
+#guard isApplicableAt worseningTaxBa (ValidDate.mk! 2026 6 1) (ValidDate.mk! 2027 5 1) = false
+#guard isApplicableAt ksProFuturoBa (ValidDate.mk! 2026 5 1) (ValidDate.mk! 2026 6 1) = true
+#guard isApplicableAt ksProFuturoBa (ValidDate.mk! 2026 5 1) (ValidDate.mk! 2026 10 1) = false
+#guard (snapInt [20_000_000, 27_250_000] 25_000_000 = 20_000_001)
+#guard isCorpusConsistentDec nkrfBase2026 (ValidDate.mk! 2026 2 15) = true
+#guard isCorpusConsistentDec nkrfDraft2026 (ValidDate.mk! 2026 2 15) = false
+#guard isNormDeadDec deadSubsidyNorm (ValidDate.mk! 2026 2 15) = true
+#guard
+  match synthesizeRepairPlan .preferLexSpecialis nkrfDraft2026 (ValidDate.mk! 2026 2 15) 16 with
+  | some (plan, rep) =>
+      !plan.isEmpty && isCleanCorpus rep (ValidDate.mk! 2026 3 10)
+  | none => false
+
+-- 6. Механизм-дизайн (v4): обрыв 425-ФЗ vs бесшовная маржинальная шкала
+#guard seamlessVatKop 2_000_000_000 = 0
+#guard seamlessVatKop 2_000_000_100 = 5
+#guard 2_000_000_100 - cliffVatKop 2_000_000_100 < 2_000_000_000 - cliffVatKop 2_000_000_000
+#guard 2_000_000_000 - seamlessVatKop 2_000_000_000 ≤ 2_000_000_100 - seamlessVatKop 2_000_000_100
+#guard cliffVatKop 4_000_000_000 - (cliffVatKop 2_000_000_000 + cliffVatKop 2_000_000_000) = 200_000_000
+#guard seamlessVatKop 4_000_000_000 - (seamlessVatKop 2_000_000_000 + seamlessVatKop 2_000_000_000) = 100_000_000
+
+-- 7. Proof-Carrying Legal Decisions (v4): синтез, проверка и отказ на фальсификации
+#guard
+  let bools := [("режимУСН", true), ("отрасльОбщепит", true), ("выбранПонижНДС", true), ("подакциз", false)]
+  let ints := [("доходПредГод", 2_500_000_000), ("доходТекГод", 2_500_000_000)]
+  match produceDecisionFor nkrfRepaired2026 (ValidDate.mk! 2026 2 15) bools ints (some "Проект-ФЗ-Общепит-НДС0") with
+  | .certified cert =>
+      verifyCert nkrfRepaired2026 cert &&
+      !(verifyCert nkrfRepaired2026 { cert with factBools := [("режимУСН", true), ("отрасльОбщепит", false), ("выбранПонижНДС", true), ("подакциз", false)] }) &&
+      !(verifyCert nkrfRepaired2026 { cert with date := ValidDate.mk! 2025 12 1 })
+  | _ => false
+
+-- 8. Социальная защита (v5): ловушка бедности ПП РФ № 2330 и бесшовное единое пособие
+#guard (calcCurrentUniversalBenefit (cashierFamily2026 7_575_600 0)).eligible = true
+#guard (calcCurrentUniversalBenefit (cashierFamily2026 7_575_600 0)).ratePct = 50
+#guard (calcCurrentUniversalBenefit (cashierFamily2026 7_575_600 0)).monthlyBenefitKop = 1_837_100
+#guard (calcCurrentUniversalBenefit (cashierFamily2026 7_585_600 0)).denial = .incomeAbovePM
+#guard (calcCurrentUniversalBenefit (cashierFamily2026 7_575_600 1_903_900)).denial = .depositAbovePM
+#guard totalSeamlessMonthlyKop 1_837_100 7_575_600 5000 7_575_600 = 9_412_700
+#guard totalSeamlessMonthlyKop 1_837_100 7_575_600 5000 7_585_600 = 9_417_700
+
+end RFLaw.Tests

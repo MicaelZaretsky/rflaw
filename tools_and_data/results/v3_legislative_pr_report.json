@@ -1,0 +1,506 @@
+{
+  "nkrf_base": {
+    "corpus": "nkrf_base_2026.rflaw",
+    "consistent": true,
+    "norms_count": 4,
+    "dead": {
+      "count": 0,
+      "ids": []
+    }
+  },
+  "nkrf_draft_rejected": {
+    "verdict": "REJECTED",
+    "kernel_result": {
+      "consistent": false,
+      "conflict": "НК-164-п8-ставка5-2026:Проект-ФЗ-Общепит-НДС0:RATE_COLLISION",
+      "witness_bools": "отрасльОбщепит=1;режимУСН=1;подакциз=0;выбранПонижНДС=1",
+      "witness_ints": "доходПредГод=2000000001;доходТекГод=1999999999"
+    },
+    "kernel_dead_norms": {
+      "count": 1,
+      "ids": [
+        "Проект-Мертвая-Норма"
+      ]
+    },
+    "blankets": {
+      "norms_count": 11,
+      "broken_count": 1,
+      "broken": [
+        "НК-ст427-БланкетОКВЭД->ФОИВ-ПереченьОКВЭД-Задержка"
+      ]
+    },
+    "z3_cross_check": {
+      "corpus": "nkrf_usn_nds_draft.rflaw",
+      "norms_count": 11,
+      "dead_unsat_norms": [
+        "Проект-Мертвая-Норма"
+      ],
+      "open_texture_hart_norms": [],
+      "primary_date": "2026-02-15",
+      "certified_conflicts": [
+        {
+          "norm1": "НК-164-п8-ставка5-2026",
+          "norm2": "Проект-ФЗ-Общепит-НДС0",
+          "kind": "RATE_COLLISION",
+          "date": "2026-02-15",
+          "witness_bools": "выбранПонижНДС=1;отрасльОбщепит=1;подакциз=0;режимУСН=1;статусМСП=0;электроннаяСдача=0;эцпПодтверждена=0",
+          "witness_ints": "доляПрофильнойВыручки=0;доходПредГод=2340353025;доходТекГод=2725000000",
+          "lean_status": "LEAN_CERTIFIED"
+        },
+        {
+          "norm1": "НК-164-п8-ставка7-2026",
+          "norm2": "Проект-ФЗ-Общепит-НДС0",
+          "kind": "RATE_COLLISION",
+          "date": "2026-02-15",
+          "witness_bools": "выбранПонижНДС=1;отрасльОбщепит=1;подакциз=0;режимУСН=1;статусМСП=0;электроннаяСдача=0;эцпПодтверждена=0",
+          "witness_ints": "доляПрофильнойВыручки=0;доходПредГод=2000000001;доходТекГод=2725000001",
+          "lean_status": "LEAN_CERTIFIED"
+        },
+        {
+          "norm1": "ФОИВ-Регламент-ПриемДекл",
+          "norm2": "ФОИВ-Ограничение-ЭЦП",
+          "kind": "DEONTIC_DEADLOCK",
+          "date": "2026-02-15",
+          "witness_bools": "выбранПонижНДС=0;отрасльОбщепит=0;подакциз=0;режимУСН=1;статусМСП=0;электроннаяСдача=1;эцпПодтверждена=0",
+          "witness_ints": "доляПрофильнойВыручки=0;доходПредГод=0;доходТекГод=0",
+          "lean_status": "LEAN_CERTIFIED"
+        }
+      ],
+      "resolved_conflicts_by_hierarchy": [],
+      "date_audits": {
+        "2026-02-15": {
+          "total_norms": 11,
+          "broken_blankets_count": 1,
+          "broken_blankets": [
+            "НК-ст427-БланкетОКВЭД->ФОИВ-ПереченьОКВЭД-Задержка"
+          ],
+          "pp96_flagged_norms": [
+            {
+              "normId": "ФОИВ-Коррупц-Проверка",
+              "normClass": "ПРОЦЕДУРНАЯ",
+              "flags": [
+                "PP96_NO_TERM",
+                "PP96_VPRAVE",
+                "PP96_OPEN_FOIV"
+              ]
+            }
+          ],
+          "calc_no_term_false_positives": 0
+        }
+      }
+    }
+  },
+  "nkrf_repaired_spec": {
+    "corpus": "nkrf_repaired_bill.rflaw",
+    "verdict": "KERNEL_CERTIFIED",
+    "repair_steps": 5,
+    "repair_actions": [
+      "REMOVE_DEAD(Проект-Мертвая-Норма)",
+      "ALIGN_ENTRY(НК-ст427-БланкетОКВЭД,2026-03-02)",
+      "LEX_SPECIALIS(Проект-ФЗ-Общепит-НДС0>НК-164-п8-ставка5-2026)",
+      "LEX_SPECIALIS(Проект-ФЗ-Общепит-НДС0>НК-164-п8-ставка7-2026)",
+      "LEX_SPECIALIS(ФОИВ-Ограничение-ЭЦП>ФОИВ-Регламент-ПриемДекл)"
+    ],
+    "dates": {
+      "2026-02-15": {
+        "kernel_consistent": true,
+        "broken_blankets": 0
+      },
+      "2026-03-02": {
+        "kernel_consistent": true,
+        "broken_blankets": 0
+      },
+      "2026-03-10": {
+        "kernel_consistent": true,
+        "broken_blankets": 0
+      }
+    },
+    "dead_count": 0,
+    "z3_cross_check": {
+      "corpus": "nkrf_repaired_bill.rflaw",
+      "norms_count": 10,
+      "dead_unsat_norms": [],
+      "open_texture_hart_norms": [],
+      "primary_date": "2026-02-15",
+      "certified_conflicts": [],
+      "resolved_conflicts_by_hierarchy": [
+        {
+          "norm1": "НК-164-п8-ставка5-2026",
+          "norm2": "Проект-ФЗ-Общепит-НДС0",
+          "potential_kind": "RATE_COLLISION",
+          "date": "2026-02-15",
+          "lean_triggered": "НК-164-п8-ставка5-2026,Проект-ФЗ-Общепит-НДС0,ФОИВ-Ограничение-ЭЦП,ФОИВ-Коррупц-Проверка",
+          "lean_winners": "Проект-ФЗ-Общепит-НДС0,ФОИВ-Ограничение-ЭЦП,ФОИВ-Коррупц-Проверка",
+          "resolution": "Resolved by hierarchy/temporal/scope rules in Lean kernel"
+        },
+        {
+          "norm1": "НК-164-п8-ставка7-2026",
+          "norm2": "Проект-ФЗ-Общепит-НДС0",
+          "potential_kind": "RATE_COLLISION",
+          "date": "2026-02-15",
+          "lean_triggered": "НК-164-п8-ставка7-2026,Проект-ФЗ-Общепит-НДС0,ФОИВ-Ограничение-ЭЦП,ФОИВ-Коррупц-Проверка",
+          "lean_winners": "Проект-ФЗ-Общепит-НДС0,ФОИВ-Ограничение-ЭЦП,ФОИВ-Коррупц-Проверка",
+          "resolution": "Resolved by hierarchy/temporal/scope rules in Lean kernel"
+        },
+        {
+          "norm1": "ФОИВ-Регламент-ПриемДекл",
+          "norm2": "ФОИВ-Ограничение-ЭЦП",
+          "potential_kind": "DEONTIC_DEADLOCK",
+          "date": "2026-02-15",
+          "lean_triggered": "НК-145-освоб-2026,ФОИВ-Регламент-ПриемДекл,ФОИВ-Ограничение-ЭЦП,ФОИВ-Коррупц-Проверка",
+          "lean_winners": "НК-145-освоб-2026,ФОИВ-Ограничение-ЭЦП,ФОИВ-Коррупц-Проверка",
+          "resolution": "Resolved by hierarchy/temporal/scope rules in Lean kernel"
+        }
+      ],
+      "date_audits": {
+        "2026-02-15": {
+          "total_norms": 10,
+          "broken_blankets_count": 0,
+          "broken_blankets": [],
+          "pp96_flagged_norms": [
+            {
+              "normId": "ФОИВ-Коррупц-Проверка",
+              "normClass": "ПРОЦЕДУРНАЯ",
+              "flags": [
+                "PP96_NO_TERM",
+                "PP96_VPRAVE",
+                "PP96_OPEN_FOIV"
+              ]
+            }
+          ],
+          "calc_no_term_false_positives": 0
+        },
+        "2026-03-10": {
+          "total_norms": 10,
+          "broken_blankets_count": 0,
+          "broken_blankets": [],
+          "pp96_flagged_norms": [
+            {
+              "normId": "ФОИВ-Коррупц-Проверка",
+              "normClass": "ПРОЦЕДУРНАЯ",
+              "flags": [
+                "PP96_NO_TERM",
+                "PP96_VPRAVE",
+                "PP96_OPEN_FOIV"
+              ]
+            }
+          ],
+          "calc_no_term_false_positives": 0
+        }
+      }
+    }
+  },
+  "nkrf_repaired_carveout": {
+    "corpus": "nkrf_repaired_carveout.rflaw",
+    "verdict": "KERNEL_CERTIFIED",
+    "repair_steps": 5,
+    "repair_actions": [
+      "REMOVE_DEAD(Проект-Мертвая-Норма)",
+      "ALIGN_ENTRY(НК-ст427-БланкетОКВЭД,2026-03-02)",
+      "CARVE_OUT(НК-164-п8-ставка5-2026,(((режимУСН И отрасльОбщепит) И доходПредГод > 2000000000) И доходПредГод <= 2725000000))",
+      "CARVE_OUT(НК-164-п8-ставка7-2026,(((режимУСН И отрасльОбщепит) И доходПредГод > 2000000000) И доходПредГод <= 2725000000))",
+      "CARVE_OUT(ФОИВ-Регламент-ПриемДекл,(режимУСН И (НЕ эцпПодтверждена)))"
+    ],
+    "dates": {
+      "2026-02-15": {
+        "kernel_consistent": true,
+        "broken_blankets": 0
+      },
+      "2026-03-02": {
+        "kernel_consistent": true,
+        "broken_blankets": 0
+      },
+      "2026-03-10": {
+        "kernel_consistent": true,
+        "broken_blankets": 0
+      }
+    },
+    "dead_count": 0,
+    "z3_cross_check": {
+      "corpus": "nkrf_repaired_carveout.rflaw",
+      "norms_count": 10,
+      "dead_unsat_norms": [],
+      "open_texture_hart_norms": [],
+      "primary_date": "2026-02-15",
+      "certified_conflicts": [],
+      "resolved_conflicts_by_hierarchy": [],
+      "date_audits": {
+        "2026-02-15": {
+          "total_norms": 10,
+          "broken_blankets_count": 0,
+          "broken_blankets": [],
+          "pp96_flagged_norms": [
+            {
+              "normId": "ФОИВ-Коррупц-Проверка",
+              "normClass": "ПРОЦЕДУРНАЯ",
+              "flags": [
+                "PP96_NO_TERM",
+                "PP96_VPRAVE",
+                "PP96_OPEN_FOIV"
+              ]
+            }
+          ],
+          "calc_no_term_false_positives": 0
+        },
+        "2026-03-10": {
+          "total_norms": 10,
+          "broken_blankets_count": 0,
+          "broken_blankets": [],
+          "pp96_flagged_norms": [
+            {
+              "normId": "ФОИВ-Коррупц-Проверка",
+              "normClass": "ПРОЦЕДУРНАЯ",
+              "flags": [
+                "PP96_NO_TERM",
+                "PP96_VPRAVE",
+                "PP96_OPEN_FOIV"
+              ]
+            }
+          ],
+          "calc_no_term_false_positives": 0
+        }
+      }
+    }
+  },
+  "gk_repaired_spec": {
+    "corpus": "gk_repaired_bill.rflaw",
+    "verdict": "KERNEL_CERTIFIED",
+    "repair_steps": 1,
+    "repair_actions": [
+      "LEX_SPECIALIS(Проект-Сделка-Конфликт>ГК-ст168-п1-оспоримость)"
+    ],
+    "kernel_consistent": true,
+    "dead_count": 0,
+    "broken_blankets": 0,
+    "z3_cross_check": {
+      "corpus": "gk_repaired_bill.rflaw",
+      "norms_count": 11,
+      "dead_unsat_norms": [],
+      "open_texture_hart_norms": [
+        "ГК-ст10-п1",
+        "ГК-ст333",
+        "СК-ст39-п2",
+        "НК-ст54.1",
+        "КоАП-ст2.9"
+      ],
+      "primary_date": "2025-06-01",
+      "certified_conflicts": [],
+      "resolved_conflicts_by_hierarchy": [
+        {
+          "norm1": "ГК-ст168-п1-оспоримость",
+          "norm2": "Проект-Сделка-Конфликт",
+          "potential_kind": "VALIDITY_COLLISION",
+          "date": "2025-06-01",
+          "lean_triggered": "ГК-ст168-п1-оспоримость,Проект-Сделка-Конфликт",
+          "lean_winners": "Проект-Сделка-Конфликт",
+          "resolution": "Resolved by hierarchy/temporal/scope rules in Lean kernel"
+        },
+        {
+          "norm1": "ЗаконСубъекта-ст73",
+          "norm2": "ФЗ-Вторжение-ст73",
+          "potential_kind": "RIGHT_VS_PROHIBITION",
+          "date": "2025-06-01",
+          "lean_triggered": "ЗаконСубъекта-ст73,ФЗ-Вторжение-ст73",
+          "lean_winners": "ЗаконСубъекта-ст73",
+          "resolution": "Resolved by hierarchy/temporal/scope rules in Lean kernel"
+        }
+      ],
+      "date_audits": {
+        "2025-06-01": {
+          "total_norms": 11,
+          "broken_blankets_count": 0,
+          "broken_blankets": [],
+          "pp96_flagged_norms": [
+            {
+              "normId": "ГК-ст10-п1",
+              "normClass": "ОРГАНИЗАЦИОННАЯ",
+              "flags": [
+                "PP96_LINGUISTIC"
+              ]
+            },
+            {
+              "normId": "ГК-ст333",
+              "normClass": "ПРОЦЕДУРНАЯ",
+              "flags": [
+                "PP96_NO_TERM",
+                "PP96_VPRAVE",
+                "PP96_LINGUISTIC"
+              ]
+            },
+            {
+              "normId": "СК-ст39-п2",
+              "normClass": "ПРОЦЕДУРНАЯ",
+              "flags": [
+                "PP96_NO_TERM",
+                "PP96_VPRAVE",
+                "PP96_LINGUISTIC"
+              ]
+            },
+            {
+              "normId": "НК-ст54.1",
+              "normClass": "ОРГАНИЗАЦИОННАЯ",
+              "flags": [
+                "PP96_LINGUISTIC"
+              ]
+            },
+            {
+              "normId": "КоАП-ст2.9",
+              "normClass": "ПРОЦЕДУРНАЯ",
+              "flags": [
+                "PP96_NO_TERM",
+                "PP96_VPRAVE",
+                "PP96_LINGUISTIC"
+              ]
+            }
+          ],
+          "calc_no_term_false_positives": 0
+        }
+      }
+    }
+  },
+  "gk_repaired_carveout": {
+    "corpus": "gk_repaired_carveout.rflaw",
+    "verdict": "KERNEL_CERTIFIED",
+    "repair_steps": 1,
+    "repair_actions": [
+      "CARVE_OUT(ГК-ст168-п1-оспоримость,(сделкаНарушаетЗакон И крупнаяСделка))"
+    ],
+    "kernel_consistent": true,
+    "dead_count": 0,
+    "broken_blankets": 0,
+    "z3_cross_check": {
+      "corpus": "gk_repaired_carveout.rflaw",
+      "norms_count": 11,
+      "dead_unsat_norms": [],
+      "open_texture_hart_norms": [
+        "ГК-ст10-п1",
+        "ГК-ст333",
+        "СК-ст39-п2",
+        "НК-ст54.1",
+        "КоАП-ст2.9"
+      ],
+      "primary_date": "2025-06-01",
+      "certified_conflicts": [],
+      "resolved_conflicts_by_hierarchy": [
+        {
+          "norm1": "ЗаконСубъекта-ст73",
+          "norm2": "ФЗ-Вторжение-ст73",
+          "potential_kind": "RIGHT_VS_PROHIBITION",
+          "date": "2025-06-01",
+          "lean_triggered": "ЗаконСубъекта-ст73,ФЗ-Вторжение-ст73",
+          "lean_winners": "ЗаконСубъекта-ст73",
+          "resolution": "Resolved by hierarchy/temporal/scope rules in Lean kernel"
+        }
+      ],
+      "date_audits": {
+        "2025-06-01": {
+          "total_norms": 11,
+          "broken_blankets_count": 0,
+          "broken_blankets": [],
+          "pp96_flagged_norms": [
+            {
+              "normId": "ГК-ст10-п1",
+              "normClass": "ОРГАНИЗАЦИОННАЯ",
+              "flags": [
+                "PP96_LINGUISTIC"
+              ]
+            },
+            {
+              "normId": "ГК-ст333",
+              "normClass": "ПРОЦЕДУРНАЯ",
+              "flags": [
+                "PP96_NO_TERM",
+                "PP96_VPRAVE",
+                "PP96_LINGUISTIC"
+              ]
+            },
+            {
+              "normId": "СК-ст39-п2",
+              "normClass": "ПРОЦЕДУРНАЯ",
+              "flags": [
+                "PP96_NO_TERM",
+                "PP96_VPRAVE",
+                "PP96_LINGUISTIC"
+              ]
+            },
+            {
+              "normId": "НК-ст54.1",
+              "normClass": "ОРГАНИЗАЦИОННАЯ",
+              "flags": [
+                "PP96_LINGUISTIC"
+              ]
+            },
+            {
+              "normId": "КоАП-ст2.9",
+              "normClass": "ПРОЦЕДУРНАЯ",
+              "flags": [
+                "PP96_NO_TERM",
+                "PP96_VPRAVE",
+                "PP96_LINGUISTIC"
+              ]
+            }
+          ],
+          "calc_no_term_false_positives": 0
+        }
+      }
+    }
+  },
+  "bitemporal_suite": [
+    {
+      "id": "BT_01_worsening_no_retro",
+      "title": "Ухудшающий налоговый ФЗ от 05.12.2025 (ст. 57 Конституции, п. 2 ст. 5 НК РФ)",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "note": "Факт от 2026-06-01 не подпадает под закон 2027 года даже при проверке в мае 2027"
+    },
+    {
+      "id": "BT_02_improving_tax_retro",
+      "title": "Улучшающая налоговая льгота с оговоркой обратной силы (п. 3–4 ст. 5 НК РФ)",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "note": "Ретроактивное улучшение для факта от июня 2025 при проверке в феврале 2026"
+    },
+    {
+      "id": "BT_03_ks_ex_tunc_blocks",
+      "title": "Постановление КС РФ ex tunc без отсрочки (ст. 79 ФКЗ о КС РФ)",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "note": "Неконституционная норма блокируется немедленно при рассмотрении после решения КС"
+    },
+    {
+      "id": "BT_04_ks_pro_futuro_grace_ok",
+      "title": "Постановление КС РФ pro futuro внутри окна отсрочки",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "note": "Внутри срока отсрочки (до 2026-10-01) норма временно сохраняет силу без вакуума"
+    },
+    {
+      "id": "BT_05_ks_pro_futuro_expired",
+      "title": "Постановление КС РФ pro futuro после истечения срока отсрочки",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "note": "С 2026-10-01 утрата силы наступает безусловно"
+    },
+    {
+      "id": "BT_06a_vs_plenum_no_retro",
+      "title": "ППВС РФ без оговорки об обратной силе (п. 5 ч. 3 ст. 311 АПК РФ)",
+      "expected": 1,
+      "actual": 1,
+      "passed": true,
+      "note": "Прошлый факт до постановления Пленума не пересматривается"
+    },
+    {
+      "id": "BT_06b_vs_plenum_with_retro",
+      "title": "ППВС РФ с прямой оговоркой о пересмотре (п. 5 ч. 3 ст. 311 АПК РФ)",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "note": "Прямая оговорка о пересмотре отменяет прежнее применение к факту 2025-11-01"
+    }
+  ]
+}
