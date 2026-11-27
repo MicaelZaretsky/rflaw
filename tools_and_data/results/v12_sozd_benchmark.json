@@ -1,0 +1,188 @@
+{
+  "corpora_count": 16,
+  "total_norms": 40,
+  "clean_corpora_count": 12,
+  "conflicts_detected_count": 3,
+  "broken_blankets_total": 3,
+  "dead_norms_total": 1,
+  "cross_graph": {
+    "edges_count": 9,
+    "has_cycle": true,
+    "dangling_count": 3,
+    "cascade_affected_count": 5,
+    "dangling_nodes": [
+      "ПП-972-РеестрИТ",
+      "ПП-1875-Перечень",
+      "Омнибус-Общепит0"
+    ],
+    "cascade_nodes": [
+      "НК284-ИТ-Льгота",
+      "ПП-972-РеестрИТ",
+      "ФЗ44-ст14-Нацрежим",
+      "ПП-1875-Перечень",
+      "Омнибус-Общепит0"
+    ]
+  },
+  "corpora": [
+    {
+      "file": "01_nk_176fz_usn_2025.rflaw",
+      "norms_count": 3,
+      "broken_blankets_count": 0,
+      "dead_norms_count": 0,
+      "consistent": true,
+      "conflict_pair": null,
+      "repair_steps": 0,
+      "elapsed_ms": 38.03
+    },
+    {
+      "file": "02_nk_425fz_usn_2026.rflaw",
+      "norms_count": 3,
+      "broken_blankets_count": 0,
+      "dead_norms_count": 0,
+      "consistent": true,
+      "conflict_pair": null,
+      "repair_steps": 0,
+      "elapsed_ms": 37.41
+    },
+    {
+      "file": "03_nk_ndfl_5tier_2025.rflaw",
+      "norms_count": 4,
+      "broken_blankets_count": 0,
+      "dead_norms_count": 0,
+      "consistent": true,
+      "conflict_pair": null,
+      "repair_steps": 0,
+      "elapsed_ms": 35.81
+    },
+    {
+      "file": "04_nk_it_privileges_conflict.rflaw",
+      "norms_count": 3,
+      "broken_blankets_count": 1,
+      "dead_norms_count": 0,
+      "consistent": false,
+      "conflict_pair": "НК284-общая25:Проект-ИТ-льгота5:RATE_COLLISION",
+      "repair_steps": -1,
+      "elapsed_ms": 36.44
+    },
+    {
+      "file": "05_nk_obshchepit_draft_collision.rflaw",
+      "norms_count": 2,
+      "broken_blankets_count": 0,
+      "dead_norms_count": 0,
+      "consistent": false,
+      "conflict_pair": "НК-УСН-НДС5-общ:Проект-Общепит-0:RATE_COLLISION",
+      "repair_steps": 1,
+      "elapsed_ms": 36.44
+    },
+    {
+      "file": "06_nk_hike_15m_worsening.rflaw",
+      "norms_count": 2,
+      "broken_blankets_count": 0,
+      "dead_norms_count": 0,
+      "consistent": true,
+      "conflict_pair": null,
+      "repair_steps": 0,
+      "elapsed_ms": 35.26
+    },
+    {
+      "file": "07_nk_foiv_unregistered_order.rflaw",
+      "norms_count": 2,
+      "broken_blankets_count": 1,
+      "dead_norms_count": 0,
+      "consistent": true,
+      "conflict_pair": null,
+      "repair_steps": -1,
+      "elapsed_ms": 33.96
+    },
+    {
+      "file": "08_jk_pp761_housing_subsidy.rflaw",
+      "norms_count": 2,
+      "broken_blankets_count": 0,
+      "dead_norms_count": 0,
+      "consistent": true,
+      "conflict_pair": null,
+      "repair_steps": 0,
+      "elapsed_ms": 35.16
+    },
+    {
+      "file": "09_gk_art333_consumer_moratorium.rflaw",
+      "norms_count": 2,
+      "broken_blankets_count": 0,
+      "dead_norms_count": 0,
+      "consistent": true,
+      "conflict_pair": null,
+      "repair_steps": 0,
+      "elapsed_ms": 36.16
+    },
+    {
+      "file": "10_sk_art39_alimony_hart.rflaw",
+      "norms_count": 2,
+      "broken_blankets_count": 0,
+      "dead_norms_count": 0,
+      "consistent": true,
+      "conflict_pair": null,
+      "repair_steps": 0,
+      "elapsed_ms": 35.26
+    },
+    {
+      "file": "11_koap_art29_regional_fine.rflaw",
+      "norms_count": 2,
+      "broken_blankets_count": 0,
+      "dead_norms_count": 0,
+      "consistent": true,
+      "conflict_pair": null,
+      "repair_steps": 0,
+      "elapsed_ms": 34.69
+    },
+    {
+      "file": "12_tk_mrot_regional_coeff.rflaw",
+      "norms_count": 2,
+      "broken_blankets_count": 0,
+      "dead_norms_count": 0,
+      "consistent": true,
+      "conflict_pair": null,
+      "repair_steps": 0,
+      "elapsed_ms": 36.26
+    },
+    {
+      "file": "13_fz44_gov_blanket_cascade.rflaw",
+      "norms_count": 3,
+      "broken_blankets_count": 0,
+      "dead_norms_count": 0,
+      "consistent": true,
+      "conflict_pair": null,
+      "repair_steps": 0,
+      "elapsed_ms": 38.66
+    },
+    {
+      "file": "14_fz247_mandatory_req_window.rflaw",
+      "norms_count": 2,
+      "broken_blankets_count": 0,
+      "dead_norms_count": 0,
+      "consistent": true,
+      "conflict_pair": null,
+      "repair_steps": 0,
+      "elapsed_ms": 39.52
+    },
+    {
+      "file": "15_uk_art10_retro_mitigation.rflaw",
+      "norms_count": 2,
+      "broken_blankets_count": 0,
+      "dead_norms_count": 0,
+      "consistent": true,
+      "conflict_pair": null,
+      "repair_steps": 0,
+      "elapsed_ms": 67.24
+    },
+    {
+      "file": "16_omnibus_cross_branch_2026.rflaw",
+      "norms_count": 4,
+      "broken_blankets_count": 1,
+      "dead_norms_count": 1,
+      "consistent": false,
+      "conflict_pair": "Омнибус-НК-НДС5:Омнибус-Общепит-0:RATE_COLLISION",
+      "repair_steps": -1,
+      "elapsed_ms": 39.25
+    }
+  ]
+}

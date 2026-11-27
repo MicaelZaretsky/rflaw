@@ -45,10 +45,14 @@ def build_math_catalog() -> dict:
         return _MATH_CACHE
 
     audit_path = LEAN_RF_DIR / "Audit.lean"
-    axioms_path = RES_DIR / "axioms_v10_audit.log"
+    axioms_path = RES_DIR / "axioms_v20_audit.log"
+    if not axioms_path.exists():
+        axioms_path = RES_DIR / "axioms_v10_audit.log"
     if not axioms_path.exists():
         axioms_path = RES_DIR / "axioms_v5_audit.log"
-    mut_path = RES_DIR / "v10_mutation_report.json"
+    mut_path = RES_DIR / "v20_mutation_report.json"
+    if not mut_path.exists():
+        mut_path = RES_DIR / "v10_mutation_report.json"
     if not mut_path.exists():
         mut_path = RES_DIR / "v5_mutation_report.json"
 
@@ -286,6 +290,7 @@ SHIELD_CASES = {
 ORV_CORPORA = {
     "nkrf_usn_nds_draft.rflaw": {"label": "Черновик поправок НК РФ 2026 (с коллизиями и бланкетом)", "date": "2026-02-15"},
     "nkrf_hike_draft_2026.rflaw": {"label": "Черновик повышения НДС (порог 15 млн ₽ — ухудшение ст. 5 НК)", "date": "2026-02-15"},
+    "nkrf_timebomb_2027.rflaw": {"label": "Бомба замедленного действия 2027 (ловит вечный дифф ∀ d ≥ d₀)", "date": "2026-02-15"},
     "nkrf_base_2026.rflaw": {"label": "Базовый НК РФ 2026 (425-ФЗ без коллизий)", "date": "2026-02-15"},
     "nkrf_repaired_bill.rflaw": {"label": "Отремонтированный пакет НК РФ (SPEC)", "date": "2026-03-10"},
     "gk_sk_koap_mixed.rflaw": {"label": "Смешанный пакет ГК / СК / КоАП / Закон субъекта", "date": "2025-06-01"},
@@ -818,7 +823,7 @@ def handle_orv_custom(payload: dict) -> dict:
                 p.unlink()
 
 
-def handle_semantic_diff(payload: dict) -> dict:
+def _resolve_diff_paths(payload: dict):
     old_name = payload.get("old_corpus", "nkrf_base_2026.rflaw")
     if old_name not in ORV_CORPORA:
         old_name = "nkrf_base_2026.rflaw"
@@ -827,18 +832,22 @@ def handle_semantic_diff(payload: dict) -> dict:
     date_str = payload.get("date", "2026-02-15")
     old_path = CORPORA_DIR / old_name
     tmp_new = None
-    try:
-        if new_dsl is not None and new_dsl.strip():
-            tmp_new = RES_DIR / f"_semdiff_new_{threading.get_ident()}.rflaw"
-            tmp_new.write_text(new_dsl, encoding="utf-8")
-            new_path = tmp_new
-            new_label = "custom_draft.rflaw"
-        else:
-            if new_name not in ORV_CORPORA:
-                new_name = "nkrf_hike_draft_2026.rflaw"
-            new_path = CORPORA_DIR / new_name
-            new_label = new_name
+    if new_dsl is not None and new_dsl.strip():
+        tmp_new = RES_DIR / f"_semdiff_new_{threading.get_ident()}.rflaw"
+        tmp_new.write_text(new_dsl, encoding="utf-8")
+        new_path = tmp_new
+        new_label = "custom_draft.rflaw"
+    else:
+        if new_name not in ORV_CORPORA:
+            new_name = "nkrf_hike_draft_2026.rflaw"
+        new_path = CORPORA_DIR / new_name
+        new_label = new_name
+    return old_name, new_label, date_str, old_path, new_path, tmp_new
 
+
+def handle_semantic_diff(payload: dict) -> dict:
+    old_name, new_label, date_str, old_path, new_path, tmp_new = _resolve_diff_paths(payload)
+    try:
         out = run_rf_cli([f"SEMANTIC_DIFF\t{old_path}\t{new_path}\t{date_str}"])[0]
         if out.startswith("ERR\t"):
             return {"valid": False, "parse_error": out}
@@ -848,15 +857,48 @@ def handle_semantic_diff(payload: dict) -> dict:
         eq_ok = c[4] == "EQUIVALENT"
         return {
             "valid": True,
+            "forever": False,
             "old_corpus": old_name,
             "new_corpus": new_label,
             "date": date_str,
             "non_worsening": nw_ok,
             "non_worsening_status": c[1],
+            "worsening_date": None if nw_ok else date_str,
             "worsening_witness": None if nw_ok else {"bools": c[2], "ints": c[3]},
             "equivalent": eq_ok,
             "equiv_status": c[4],
+            "diverges_date": None if eq_ok else date_str,
             "diverges_witness": None if eq_ok else {"bools": c[5], "ints": c[6]},
+        }
+    finally:
+        if tmp_new is not None and tmp_new.exists():
+            tmp_new.unlink()
+
+
+def handle_temporal_semantic_diff(payload: dict) -> dict:
+    old_name, new_label, date_str, old_path, new_path, tmp_new = _resolve_diff_paths(payload)
+    try:
+        out = run_rf_cli([f"TEMPORAL_SEMANTIC_DIFF\t{old_path}\t{new_path}\t{date_str}"])[0]
+        if out.startswith("ERR\t"):
+            return {"valid": False, "parse_error": out}
+        c = out.split("\t")
+        assert c[0] == "TEMPORAL_SEMANTIC_DIFF", f"Bad TEMPORAL_SEMANTIC_DIFF output: {out}"
+        nw_ok = c[1] == "NON_WORSENING_FOREVER"
+        eq_ok = c[5] == "EQUIV_FOREVER"
+        return {
+            "valid": True,
+            "forever": True,
+            "old_corpus": old_name,
+            "new_corpus": new_label,
+            "date": date_str,
+            "non_worsening": nw_ok,
+            "non_worsening_status": c[1],
+            "worsening_date": None if nw_ok else c[2],
+            "worsening_witness": None if nw_ok else {"bools": c[3], "ints": c[4]},
+            "equivalent": eq_ok,
+            "equiv_status": c[5],
+            "diverges_date": None if eq_ok else c[6],
+            "diverges_witness": None if eq_ok else {"bools": c[7], "ints": c[8]},
         }
     finally:
         if tmp_new is not None and tmp_new.exists():
@@ -955,6 +997,8 @@ class CitizenShieldHandler(BaseHTTPRequestHandler):
                 res = handle_orv_custom(payload)
             elif self.path == "/api/semantic_diff":
                 res = handle_semantic_diff(payload)
+            elif self.path == "/api/temporal_semantic_diff":
+                res = handle_temporal_semantic_diff(payload)
             else:
                 self._send(404, "application/json; charset=utf-8", b'{"error":"not_found"}')
                 return
@@ -984,8 +1028,8 @@ def run_smoke_test() -> None:
                 assert "http://" not in body and "https://" not in body, f"External link found in {route}"
                 if route == "/api/math":
                     mcat = json.loads(body)
-                    exp_thms = 105 if (RES_DIR / "axioms_v10_audit.log").exists() else 91
-                    exp_muts = 21 if (RES_DIR / "v10_mutation_report.json").exists() else 17
+                    exp_thms = 126 if (RES_DIR / "axioms_v20_audit.log").exists() else (105 if (RES_DIR / "axioms_v10_audit.log").exists() else 91)
+                    exp_muts = 27 if (RES_DIR / "v20_mutation_report.json").exists() else (21 if (RES_DIR / "v10_mutation_report.json").exists() else 17)
                     assert mcat["total_theorems"] == exp_thms, f"Expected {exp_thms} theorems, got {mcat['total_theorems']}"
                     assert mcat["sorry_count"] == 0 and mcat["reduce_bool_count"] == 0
                     assert mcat["mutations"]["killed_count"] == exp_muts, f"Expected {exp_muts} muts, got {mcat['mutations']}"
@@ -1066,6 +1110,20 @@ def run_smoke_test() -> None:
         })
         assert sem_diff_same["valid"] is True and sem_diff_same["non_worsening"] is True and sem_diff_same["equivalent"] is True
 
+        t_diff_bomb = post_json("/api/temporal_semantic_diff", {
+            "old_corpus": "nkrf_base_2026.rflaw",
+            "new_corpus": "nkrf_timebomb_2027.rflaw",
+            "date": "2026-02-15",
+        })
+        assert t_diff_bomb["valid"] is True and t_diff_bomb["non_worsening"] is False and t_diff_bomb["worsening_date"] == "2027-01-01"
+
+        t_diff_same = post_json("/api/temporal_semantic_diff", {
+            "old_corpus": "nkrf_base_2026.rflaw",
+            "new_corpus": "nkrf_base_2026.rflaw",
+            "date": "2026-02-15",
+        })
+        assert t_diff_same["valid"] is True and t_diff_same["non_worsening"] is True and t_diff_same["equivalent"] is True
+
         sample_bill_path = PROJECT_ROOT / "examples" / "custom_bill_sample.rflaw"
         if sample_bill_path.exists():
             custom_orv = post_json("/api/orv_custom", {
@@ -1075,7 +1133,7 @@ def run_smoke_test() -> None:
             assert custom_orv["valid"] is True and custom_orv["norms_count"] >= 1
 
         snapshot = {
-            "version": "RFLaw v1.0.0",
+            "version": "RFLaw v2.0.0",
             "social": soc_ok,
             "social_trap": soc_trap,
             "social_deposit_trap": soc_dep,
@@ -1087,6 +1145,8 @@ def run_smoke_test() -> None:
             "orv_diff": orv_diff,
             "semantic_diff_hike": sem_diff_hike,
             "semantic_diff_same": sem_diff_same,
+            "temporal_diff_bomb": t_diff_bomb,
+            "temporal_diff_same": t_diff_same,
         }
         rep_path = RES_DIR / "v5_citizen_shield_report.json"
         demo_path = RES_DIR / "citizen_shield_demo.html"
@@ -1104,14 +1164,15 @@ def run_smoke_test() -> None:
             (docs_dir / "observatory.html").write_text(obs_txt, encoding="utf-8")
 
         print(
-            f"CITIZEN SHIELD v1.0 OK: poverty_trap_plus1k={soc_ok['plus_1k_current_delta_rub']} RUB/mo, "
+            f"CITIZEN SHIELD v2.0 OK: poverty_trap_plus1k={soc_ok['plus_1k_current_delta_rub']} RUB/mo, "
             f"joint_triple_plus1k_cur={soc_ok['joint_triple']['plus_1k_cur_delta_rub']}, "
             f"joint_triple_plus1k_seam={soc_ok['joint_triple']['plus_1k_seam_delta_rub']}, "
             f"deposit_denial={soc_dep['current']['denial_code']}, "
             f"shield={shield_res['certificate']['status']}, "
             f"biz_usn_arb={biz_usn['split_k2_full_biz_net_saving_rub']}, "
             f"orv_repair_steps={orv_draft['repair_steps']}, "
-            f"sem_diff_hike={sem_diff_hike['non_worsening_status']}/{sem_diff_hike['equiv_status']}"
+            f"sem_diff_hike={sem_diff_hike['non_worsening_status']}/{sem_diff_hike['equiv_status']}, "
+            f"temporal_bomb={t_diff_bomb['non_worsening_status']}@{t_diff_bomb['worsening_date']}"
         )
     finally:
         server.shutdown()

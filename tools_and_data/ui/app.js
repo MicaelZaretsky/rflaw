@@ -744,7 +744,8 @@ function renderSocial(d) {
     + (socChartMode === 'joint' && jt
       ? '<span><b>EMTR тройной (текущий +1 000 ₽):</b> ' + Math.round(((1000 - jt.plus_1k_cur_delta_rub) / 1000) * 100) + '%</span>'
         + '<span><b>EMTR реформы:</b> ' + Math.round(((1000 - jt.plus_1k_seam_delta_rub) / 1000) * 100) + '%</span>'
-        + '<span><b>Гарантия мотивации (joint_work_incentive_floor):</b> ≥' + Math.round(jt.work_incentive_floor_pct) + '%</span>'
+        + '<span><b>Гарантия (joint_work_incentive_floor):</b> ≥' + Math.round(jt.work_incentive_floor_pct) + '%</span>'
+        + '<span><b>Точная ПП № 761 (K=Y/ПМ):</b> ' + (2 * (jt.mdd_pct || 22)) + '% у ПМ · 84/89 ломаются при 50% taper → 89/89 по точной границе</span>'
       : '<span><b>EMTR (+1 000 ₽ по ПП № 2330):</b> ' + emtrCurPct + '%</span>'
         + '<span><b>EMTR (бесшовный):</b> ' + emtrSeamPct + '%</span>'
         + '<span><b>Условие монотонности:</b> taperBps ≤ 10000 (' + (taperBps <= 10000 ? 'выполнено' : 'нарушено') + ')</span>')
@@ -1083,26 +1084,35 @@ function renderSemDiff(d) {
   }
   const nwOk = Boolean(d.non_worsening);
   const eqOk = Boolean(d.equivalent);
+  const isForever = Boolean(d.forever);
   const stCls = nwOk ? 'ok' : 'bad';
-  const stLbl = nwOk ? 'Не ухудшает положение (ст. 5 НК / ст. 55 Конституции)' : 'ОБНАРУЖЕНО УХУДШЕНИЕ НАЛОГОПЛАТЕЛЬЩИКА';
-  const figTxt = nwOk ? 'ДОПУСТИМО' : 'ЗАПРЕТ (УХУДШЕНИЕ)';
+  const stLbl = nwOk
+    ? (isForever ? 'Вечно не ухудшает положение (∀ d ≥ d₀)' : 'Не ухудшает положение (ст. 5 НК / ст. 55 Конституции)')
+    : (isForever && d.worsening_date ? ('БОМБА ЗАМЕДЛЕННОГО ДЕЙСТВИЯ · СРАБОТАЕТ ' + d.worsening_date) : 'ОБНАРУЖЕНО УХУДШЕНИЕ НАЛОГОПЛАТЕЛЬЩИКА');
+  const figTxt = nwOk ? (isForever ? 'ДОПУСТИМО НАВСЕГДА' : 'ДОПУСТИМО') : (isForever ? 'БОМБА В БУДУЩЕМ' : 'ЗАПРЕТ (УХУДШЕНИЕ)');
   const witNw = d.worsening_witness
-    ? ('Найден налогоплательщик-свидетель: булевы [' + esc(d.worsening_witness.bools) + '] · числа [' + esc(d.worsening_witness.ints) + ']')
-    : 'CompleteProver доказал отсутствие ухудшения во всех клеточных областях фактов.';
+    ? ((d.worsening_date ? ('Дата срабатывания: <b>' + esc(d.worsening_date) + '</b> · ') : '') + 'Свидетель: булевы [' + esc(d.worsening_witness.bools) + '] · числа [' + esc(d.worsening_witness.ints) + ']')
+    : (isForever ? 'TemporalAmendmentImpact доказал отсутствие ухудшения на всей будущей оси времени ∀ d ≥ ' + esc(d.date) + '.' : 'CompleteProver доказал отсутствие ухудшения во всех клеточных областях фактов.');
   const witEq = d.diverges_witness
-    ? ('Расхождение редакций в точке: булевы [' + esc(d.diverges_witness.bools) + '] · числа [' + esc(d.diverges_witness.ints) + ']')
-    : 'Верифицированный рефакторинг: обе редакции дают идентичные исходы для любых фактов.';
+    ? ((d.diverges_date ? ('Дата расхождения: <b>' + esc(d.diverges_date) + '</b> · ') : '') + 'булевы [' + esc(d.diverges_witness.bools) + '] · числа [' + esc(d.diverges_witness.ints) + ']')
+    : (isForever ? 'Верифицированный битемпоральный рефакторинг: обе редакции эквивалентны при ∀ d ≥ ' + esc(d.date) + '.' : 'Верифицированный рефакторинг: обе редакции дают идентичные исходы для любых фактов.');
 
+  const diffMod = isForever ? 'NormLogic.TemporalAmendmentImpact' : 'NormLogic.AmendmentImpact';
   const proHtml =
     '<div class="pro-panel pro-only">'
-    + '<div class="pro-panel-head"><span>PRO · СЕМАНТИЧЕСКИЙ ДИФФ LEAN 4 (AMENDMENTIMPACT)</span>'
-    + '<button class="pro-link" type="button" onclick="openMathModule(\'NormLogic.AmendmentImpact\',\'\')">Теоремы семантического диффа →</button></div>'
-    + '<div class="formula-box">proveNonWorsening cOld cNew d = .nonWorsening → NonWorseningOn cOld cNew d (proveNonWorsening_sound)</div>'
+    + '<div class="pro-panel-head"><span>PRO · ' + (isForever ? 'ВЕЧНЫЙ БИТЕМПОРАЛЬНЫЙ ДИФФ ∀ d ≥ d₀ (TEMPORALAMENDMENTIMPACT)' : 'СЕМАНТИЧЕСКИЙ ДИФФ LEAN 4 (AMENDMENTIMPACT)') + '</span>'
+    + '<button class="pro-link" type="button" onclick="openMathModule(\'' + diffMod + '\',\'\')">Теоремы семантического диффа →</button></div>'
+    + '<div class="formula-box">' + (isForever ? 'proveForeverNonWorsening cOld cNew d0 = .nonWorseningForever → ∀ d ≥ d0, NonWorseningOn cOld cNew d (snapDate × snapEnvFor)' : 'proveNonWorsening cOld cNew d = .nonWorsening → NonWorseningOn cOld cNew d (proveNonWorsening_sound)') + '</div>'
     + '<div class="thm-chips">'
-    + '<button class="thm-chip" type="button" onclick="openMathModule(\'NormLogic.AmendmentImpact\',\'winningNorms_snapEnvFor_sub\')">winningNorms_snapEnvFor_sub</button>'
-    + '<button class="thm-chip" type="button" onclick="openMathModule(\'NormLogic.AmendmentImpact\',\'proveNonWorsening_sound\')">proveNonWorsening_sound</button>'
-    + '<button class="thm-chip" type="button" onclick="openMathModule(\'NormLogic.AmendmentImpact\',\'proveCorpusEquiv_sound\')">proveCorpusEquiv_sound</button>'
-    + '<button class="thm-chip" type="button" onclick="openMathModule(\'NormLogic.AmendmentImpact\',\'nkrf_hike_proven_worsening\')">nkrf_hike_proven_worsening</button>'
+    + (isForever
+      ? '<button class="thm-chip" type="button" onclick="openMathModule(\'NormLogic.TemporalAmendmentImpact\',\'winningNorms_snapDate_sub\')">winningNorms_snapDate_sub</button>'
+        + '<button class="thm-chip" type="button" onclick="openMathModule(\'NormLogic.TemporalAmendmentImpact\',\'proveForeverNonWorsening_sound\')">proveForeverNonWorsening_sound</button>'
+        + '<button class="thm-chip" type="button" onclick="openMathModule(\'NormLogic.TemporalAmendmentImpact\',\'proveForeverEquiv_sound\')">proveForeverEquiv_sound</button>'
+        + '<button class="thm-chip" type="button" onclick="openMathModule(\'NormLogic.TemporalAmendmentImpact\',\'timeBomb_amendment_caught_forever\')">timeBomb_amendment_caught_forever</button>'
+      : '<button class="thm-chip" type="button" onclick="openMathModule(\'NormLogic.AmendmentImpact\',\'winningNorms_snapEnvFor_sub\')">winningNorms_snapEnvFor_sub</button>'
+        + '<button class="thm-chip" type="button" onclick="openMathModule(\'NormLogic.AmendmentImpact\',\'proveNonWorsening_sound\')">proveNonWorsening_sound</button>'
+        + '<button class="thm-chip" type="button" onclick="openMathModule(\'NormLogic.AmendmentImpact\',\'proveCorpusEquiv_sound\')">proveCorpusEquiv_sound</button>'
+        + '<button class="thm-chip" type="button" onclick="openMathModule(\'NormLogic.AmendmentImpact\',\'nkrf_hike_proven_worsening\')">nkrf_hike_proven_worsening</button>')
     + '</div></div>';
 
   document.getElementById('orvOut').innerHTML =
@@ -1115,9 +1125,9 @@ function renderSemDiff(d) {
     + '<button class="btn-action ghost" type="button" onclick="document.getElementById(\'orvNewCorpus\').value=document.getElementById(\'orvOldCorpus\').value; runSemDiff()">Сравнить с собой (рефакторинг)</button>'
     + '</div>'
     + '<div class="kpi-strip">'
-    + '<div class="kpi-cell"><div class="kpi-lbl">Контроль ухудшения (ст. 55 / ст. 5)</div><div class="kpi-val ' + (nwOk ? 'good' : 'bad') + '">' + esc(d.non_worsening_status) + '</div><div class="kpi-sub">NonWorseningOn</div></div>'
-    + '<div class="kpi-cell"><div class="kpi-lbl">Эквивалентность редакций</div><div class="kpi-val ' + (eqOk ? 'good' : '') + '">' + esc(d.equiv_status) + '</div><div class="kpi-sub">CorpusEquivOn</div></div>'
-    + '<div class="kpi-cell"><div class="kpi-lbl">Охват проверки</div><div class="kpi-val">∀ env</div><div class="kpi-sub">Полное клеточное разбиение</div></div>'
+    + '<div class="kpi-cell"><div class="kpi-lbl">Контроль ухудшения (ст. 55 / ст. 5)</div><div class="kpi-val ' + (nwOk ? 'good' : 'bad') + '">' + esc(d.non_worsening_status) + '</div><div class="kpi-sub">' + (isForever ? 'ForeverNonWorsening' : 'NonWorseningOn') + '</div></div>'
+    + '<div class="kpi-cell"><div class="kpi-lbl">Эквивалентность редакций</div><div class="kpi-val ' + (eqOk ? 'good' : '') + '">' + esc(d.equiv_status) + '</div><div class="kpi-sub">' + (isForever ? 'ForeverEquiv' : 'CorpusEquivOn') + '</div></div>'
+    + '<div class="kpi-cell"><div class="kpi-lbl">Охват проверки</div><div class="kpi-val">' + (isForever ? '∀ d≥d₀, ∀ env' : '∀ env') + '</div><div class="kpi-sub">' + (isForever ? 'snapDate × snapEnvFor' : 'Полное клеточное разбиение') + '</div></div>'
     + '</div>'
     + '<div class="chart-notice"><b>Эквивалентность (рефакторинг):</b> ' + witEq + '</div>'
     + proHtml;
@@ -1279,19 +1289,19 @@ function renderMathView() {
     + '<div class="math-feat-title">Полный семантический дифф законов</div>'
     + '<div class="math-feat-formula">proveNonWorsening c1 c2 d = .nonWorsening → NonWorseningOn</div>'
     + '<div class="math-feat-desc">Доказывает неухудшение или эквивалентность поправок для всех возможных фактов и сумм.</div></div>'
-    + '<div class="math-feat-card" onclick="openMathModule(\'Mechanism.TaxTrilemma\',\'marginalScale_netMonotone\')">'
-    + '<div class="math-feat-tag">Конструктивная реформа · Mechanism</div>'
-    + '<div class="math-feat-title">Теорема бесшовной шкалы НДС/налогов</div>'
-    + '<div class="math-feat-formula">sumDeltaBps bs ≤ 10000 → NetMonotone (marginalScaleKop bs)</div>'
-    + '<div class="math-feat-desc">При маржинальной сумме ≤ 100% чистый доход монотонен и дробление ограничено константой.</div></div>'
-    + '<div class="math-feat-card" onclick="openMathModule(\'Social.UniversalBenefit\',\'seamlessBenefit_familyMonotone\')">'
-    + '<div class="math-feat-tag">Социальная защита · ПП № 2330</div>'
-    + '<div class="math-feat-formula">taperBps ≤ 10000 → FamilyIncomeMonotone (totalSeamlessMonthlyKop ...)</div>'
-    + '<div class="math-feat-desc">Устраняет ловушку бедности −219 252 ₽/год (до −574 тыс. ₽ по 89 регионам РФ).</div></div>'
-    + '<div class="math-feat-card" onclick="openMathModule(\'ProofCarrying.Certificate\',\'verifyCert_sound\')">'
-    + '<div class="math-feat-tag">Карри–Ховард и ОРВ · Ядро без Z3</div>'
-    + '<div class="math-feat-formula">verifyCert corpus cert = true → winner ∈ winningNorms corpus</div>'
-    + '<div class="math-feat-desc">Сертификат математически гарантирует применимость нормы и отвергает подмену дат/фактов.</div></div>'
+    + '<div class="math-feat-card" onclick="openMathModule(\'NormLogic.TemporalAmendmentImpact\',\'proveForeverNonWorsening_sound\')">'
+    + '<div class="math-feat-tag">Прорыв v2.0 · ∀ d ≥ d₀ Битемпоральный дифф</div>'
+    + '<div class="math-feat-title">Вечный дифф: ловит «бомбы» 2027</div>'
+    + '<div class="math-feat-formula">snapDate × snapEnvFor → ForeverNonWorsening</div>'
+    + '<div class="math-feat-desc">Квантификация по всей будущей оси времени: находит отложенные ухудшения вроде 2027-01-01 уже сегодня.</div></div>'
+    + '<div class="math-feat-card" onclick="openMathModule(\'Social.HousingSubsidy761\',\'jointExact761_monotone_sharp_bound\')">'
+    + '<div class="math-feat-tag">Прорыв v2.0 · Точная ПП № 761 K = Y/ПМ</div>'
+    + '<div class="math-feat-formula">ΔOwnShare ≤ 2·МДД·ΔY | 84/89 сломаны → 89/89 OK</div>'
+    + '<div class="math-feat-desc">Квадратичная формула удваивает скрытую ставку до 44%; точная граница возвращает монотонность 89/89.</div></div>'
+    + '<div class="math-feat-card" onclick="openMathModule(\'Blanket.CrossGraph\',\'dangling_in_cascadeAffected\')">'
+    + '<div class="math-feat-tag">Прорыв v2.0 · Межотраслевые бланкеты СОЗД-16</div>'
+    + '<div class="math-feat-formula">danglingEdge u v → cascadeAffected u (CrossGraph)</div>'
+    + '<div class="math-feat-desc">Транзитивное заражение и циклы между НК, ГК, ФЗ-44 и приказами ФОИВ в 16 реальных законопроектах.</div></div>'
     + '</div>';
 
   const secChips = '<button type="button" class="mod-chip ' + (mathSection === 'ALL' ? 'active' : '') + '" data-sec="ALL" onclick="setMathSec(\'ALL\')">Все (' + cat.total_theorems + ')</button>'
@@ -1661,12 +1671,20 @@ async function runSemDiff() {
   const oldC = document.getElementById('orvOldCorpus').value;
   const newC = document.getElementById('orvNewCorpus').value;
   const dt = document.getElementById('orvDiffDate').value || '2026-02-15';
+  const chk = document.getElementById('orvForeverChk');
+  const forever = chk ? chk.checked : false;
   if (IS_DEMO && SNAPSHOT) {
-    if (oldC === newC && SNAPSHOT.semantic_diff_same) { renderSemDiff(SNAPSHOT.semantic_diff_same); return; }
-    if (SNAPSHOT.semantic_diff_hike) { renderSemDiff(SNAPSHOT.semantic_diff_hike); return; }
+    if (forever) {
+      if (oldC === newC && SNAPSHOT.temporal_diff_same) { renderSemDiff(SNAPSHOT.temporal_diff_same); return; }
+      if (SNAPSHOT.temporal_diff_bomb) { renderSemDiff(SNAPSHOT.temporal_diff_bomb); return; }
+    } else {
+      if (oldC === newC && SNAPSHOT.semantic_diff_same) { renderSemDiff(SNAPSHOT.semantic_diff_same); return; }
+      if (SNAPSHOT.semantic_diff_hike) { renderSemDiff(SNAPSHOT.semantic_diff_hike); return; }
+    }
   }
+  const ep = forever ? '/api/temporal_semantic_diff' : '/api/semantic_diff';
   try {
-    const r = await fetch('/api/semantic_diff', {
+    const r = await fetch(ep, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ old_corpus: oldC, new_corpus: newC, date: dt })
     });

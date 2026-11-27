@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.0.0 — Exact PP 761, SOZD-16 & CrossGraph, Forever Bitemporal Diff ∀d≥d₀, arXiv Paper & 4 Monographs (2026-11-27)
+
+### Научно-математический прорыв (`105 → 126` теорем, `0 sorryAx`, `0 ofReduceBool`)
+- **Рубеж 1 (`RFLaw.Social.HousingSubsidy761`, 7 теорем):** точная кусочно-квадратичная модель жилищной субсидии ПП РФ № 761 (`K = Y / ПМ`, имущественный норматив площади, судебный долг ЖКУ за 3 года по ч. 5 ст. 159 ЖК РФ). Доказано удвоение маржинального изъятия до `2×МДД` (`19.9%–43.9%`) у порога ПМ и разрушение наивной 50%-ной реформы в **84 из 89 субъектов РФ** (`benchmark_pp761_exact_89.py`), а также точная алгебраическая граница возврата к `89/89` монотонности.
+- **Рубеж 2 (`RFLaw.Blanket.CrossGraph` + `SOZD-16`, 7 теорем):** межотраслевой граф бланкетных зависимостей, поиск циклов (`selfLoop_implies_hasCycle`), транзитивное заражение (`dangling_in_cascadeAffected`, `cascadeAffected_closed_backward`) и инвариантность разбиения омнибусов (`omnibus_split_preserves_dangling`). Реализован 16-корпусный бенчмарк `tools_and_data/corpora_sozd/01..16.rflaw` (40 норм: 12 чистых, 3 коллизии, каскад `3 → 5`).
+- **Рубеж 3 (`RFLaw.NormLogic.TemporalAmendmentImpact`, 7 теорем):** произведение конечных абстракций `snapDate × snapEnvFor` переносит верификацию поправок на всю бесконечную будущую ось `∀ d ≥ d₀` (`ForeverNonWorsening`, `ForeverEquiv`). Команда `TEMPORAL_SEMANTIC_DIFF` и корпус `nkrf_timebomb_2027.rflaw` разоблачают отложенные «законодательные бомбы» (срабатывающие `2027-01-01`), полностью невидимые точечному диффу на `2026-02-15`.
+- **Мутационная стойкость (`M01–M27`):** **`27 / 27` убитых мутаций (`100.0%`)** (`v20_mutation_report.json`), все исходники проверены по SHA-256.
+- **Статья arXiv и 4 научные монографии-эссе:** `paper/rflaw_v2_arxiv.tex` + `paper/references.bib` + `paper/reproduce_all.py` (`v20_paper_tables.json`), а также 4 больших технических эссе с самокритикой (`17_Эссе_1...` – `20_Эссе_4...`).
+- **Веб-студия `RFLaw Studio v2.0`:** `POST /api/temporal_semantic_diff`, галочка `∀ d ≥ d₀` в кабинете ОРВ, обновление карточек Pro-режима до `126` теорем и `27` мутаций, автономный `docs/index.html`.
+
 ## v1.0.0 — Compositional Stability, Semantic Diff, 89 Regions & GitHub Pages (2026-11-26)
 
 ### Научно-математический прорыв (`91 → 105` теорем, `0 sorryAx`, `0 ofReduceBool`)

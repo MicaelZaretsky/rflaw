@@ -1,0 +1,111 @@
+{
+  "version": "2.0.0",
+  "latex": {
+    "tex_bytes": 23271,
+    "bib_entries": 12,
+    "cited_keys": [
+      "alchourron1971normative",
+      "dung1995acceptability",
+      "governatori2010changing",
+      "merigoux2021catala",
+      "moura2021lean4",
+      "pp_rf_2330",
+      "pp_rf_761",
+      "prakken1996dialectical",
+      "prakken2010abstract",
+      "rf_fz44",
+      "rf_housing_code",
+      "rf_tax_code"
+    ],
+    "environments_balanced": true
+  },
+  "axioms": {
+    "theorems": 126,
+    "sorryAx": 0,
+    "ofReduceBool": 0
+  },
+  "mutations": {
+    "killed": 27,
+    "total": 27,
+    "kill_rate_pct": 100.0
+  },
+  "pp761_89": {
+    "total": 89,
+    "naive50_broken": 84,
+    "sharp_monotone": 89,
+    "emtr_min_pct": 19.9,
+    "emtr_max_pct": 43.9,
+    "max_quadratic_bonus_rub": 10874.82,
+    "by_district": {
+      "ЦФО": {
+        "regions": 18,
+        "broken": 0,
+        "sharp": 0
+      },
+      "СЗФО": {
+        "regions": 11,
+        "broken": 0,
+        "sharp": 0
+      },
+      "ЮФО": {
+        "regions": 12,
+        "broken": 0,
+        "sharp": 0
+      },
+      "СФО": {
+        "regions": 10,
+        "broken": 0,
+        "sharp": 0
+      },
+      "ПФО": {
+        "regions": 14,
+        "broken": 0,
+        "sharp": 0
+      },
+      "ДФО": {
+        "regions": 11,
+        "broken": 0,
+        "sharp": 0
+      },
+      "СКФО": {
+        "regions": 7,
+        "broken": 0,
+        "sharp": 0
+      },
+      "УФО": {
+        "regions": 6,
+        "broken": 0,
+        "sharp": 0
+      }
+    }
+  },
+  "sozd_16": {
+    "corpora": 16,
+    "norms": 40,
+    "clean": 12,
+    "conflicts": 3,
+    "cross_graph": {
+      "edges_count": 9,
+      "has_cycle": true,
+      "dangling_count": 3,
+      "cascade_affected_count": 5,
+      "dangling_nodes": [
+        "ПП-972-РеестрИТ",
+        "ПП-1875-Перечень",
+        "Омнибус-Общепит0"
+      ],
+      "cascade_nodes": [
+        "НК284-ИТ-Льгота",
+        "ПП-972-РеестрИТ",
+        "ФЗ44-ст14-Нацрежим",
+        "ПП-1875-Перечень",
+        "Омнибус-Общепит0"
+      ]
+    }
+  },
+  "timebomb_cli": {
+    "point_in_time_2026_02_15": "SEMANTIC_DIFF\tNON_WORSENING\tNONE\tNONE\tEQUIVALENT\tNONE\tNONE",
+    "forever_from_2026_02_15": "TEMPORAL_SEMANTIC_DIFF\tWORSENING_AT\t2027-01-01\tподакциз=0;выбранПонижНДС=1;режимУСН=1\tдоходТекГод=1500000001;доходПредГод=1499999999\tDIVERGES_AT\t2027-01-01\tподакциз=0;выбранПонижНДС=0;режимУСН=1\tдоходТекГод=1500000001;доходПредГод=1499999999",
+    "self_forever": "TEMPORAL_SEMANTIC_DIFF\tNON_WORSENING_FOREVER\tNONE\tNONE\tNONE\tEQUIV_FOREVER\tNONE\tNONE\tNONE"
+  }
+}

@@ -536,6 +536,99 @@ def audit_v10_artifacts() -> bool:
     return ok
 
 
+def audit_v20_artifacts() -> bool:
+    print("Auditing v2.0.0 breakthrough artifacts...")
+    ok = True
+
+    build_log = RES_DIR / "lake_v20_build.log"
+    if not build_log.exists() or "Build completed successfully" not in build_log.read_text(encoding="utf-8", errors="ignore"):
+        print("  FAIL: lake_v20_build.log missing or incomplete")
+        ok = False
+    else:
+        print("  OK: lake_v20_build.log")
+
+    ax_log = RES_DIR / "axioms_v20_audit.log"
+    if not ax_log.exists():
+        print("  FAIL: axioms_v20_audit.log missing")
+        ok = False
+    else:
+        atxt = ax_log.read_text(encoding="utf-8")
+        thm_lines = [
+            ln for ln in atxt.splitlines()
+            if "depends on axioms:" in ln or "does not depend on any axioms" in ln
+        ]
+        if len(thm_lines) != 126 or "sorryAx" in atxt or "Lean.ofReduceBool" in atxt:
+            print(f"  FAIL: axioms_v20_audit.log count={len(thm_lines)}, sorry={'sorryAx' in atxt}, rb={'Lean.ofReduceBool' in atxt}")
+            ok = False
+        else:
+            print("  OK: axioms_v20_audit.log (126 theorems, 0 sorryAx, 0 ofReduceBool)")
+
+    mut20_file = RES_DIR / "v20_mutation_report.json"
+    if not mut20_file.exists():
+        print("  FAIL: v20_mutation_report.json missing")
+        ok = False
+    else:
+        m20 = json.loads(mut20_file.read_text(encoding="utf-8"))
+        if not (
+            m20.get("mutation_score_pct") == 100.0
+            and m20.get("killed_count") == 27
+            and m20.get("total_mutations") == 27
+            and m20.get("all_source_hashes_restored") is True
+        ):
+            print(f"  FAIL: v20_mutation_report.json -> {m20.get('killed_count')}/{m20.get('total_mutations')}")
+            ok = False
+        else:
+            print("  OK: v20_mutation_report.json (27/27 killed = 100.0%, hashes restored)")
+
+    pp761_file = RES_DIR / "v11_pp761_89_report.json"
+    sozd_file = RES_DIR / "v12_sozd_benchmark.json"
+    paper_tbl = RES_DIR / "v20_paper_tables.json"
+    tex_file = BASE / "paper" / "rflaw_v2_arxiv.tex"
+    bib_file = BASE / "paper" / "references.bib"
+    for p in (pp761_file, sozd_file, paper_tbl, tex_file, bib_file):
+        if not p.exists() or p.stat().st_size == 0:
+            print(f"  FAIL: missing/empty {p}")
+            ok = False
+    if pp761_file.exists():
+        r761 = json.loads(pp761_file.read_text(encoding="utf-8"))
+        if r761.get("regions_count") != 89 or r761.get("naive_50_reform_broken_regions") != 84 or r761.get("sharp_bound_monotone_regions") != 89:
+            print(f"  FAIL: v11_pp761_89_report.json mismatch: {r761.get('naive_50_reform_broken_regions')}/{r761.get('regions_count')}")
+            ok = False
+        else:
+            print("  OK: v11_pp761_89_report.json (89 regions, 84/89 broken 50% taper -> 89/89 sharp monotone)")
+    if sozd_file.exists():
+        rs = json.loads(sozd_file.read_text(encoding="utf-8"))
+        cg = rs.get("cross_graph", {})
+        if rs.get("corpora_count") != 16 or rs.get("total_norms") != 40 or cg.get("cascade_affected_count") != 5:
+            print(f"  FAIL: v12_sozd_benchmark.json mismatch")
+            ok = False
+        else:
+            print("  OK: v12_sozd_benchmark.json (16 corpora, 40 norms, CrossGraph cascade 3 -> 5)")
+
+    essays = [
+        "17_Эссе_1_Точная_Модель_ПП761_Квадратичный_Коэффициент_K_и_Имущественный_Ценз.md",
+        "18_Эссе_2_Реальные_Законопроекты_СОЗД_Омнибусы_и_Перекрестные_Бланкеты.md",
+        "19_Эссе_3_Вечный_Битемпоральный_Семантический_Дифф_Квантификация_По_Времени.md",
+        "20_Эссе_4_Научная_Парадигма_Доказательного_Права_Критика_Рецензента_2_и_Будущее_RFLaw.md",
+    ]
+    for ef in essays:
+        ep = BASE / ef
+        if not ep.exists():
+            print(f"  FAIL: missing essay {ef}")
+            ok = False
+        else:
+            ln = len(ep.read_text(encoding="utf-8"))
+            if ln < 42000:
+                print(f"  FAIL: {ef} too short ({ln} < 42000 chars)")
+                ok = False
+            else:
+                print(f"  OK: {ef} ({ln} chars, {ln / 4200.0:.2f} small-print pages)")
+
+    if ok:
+        print("ALL V2.0.0 ARTIFACTS OK")
+    return ok
+
+
 if __name__ == "__main__":
     ok1 = audit_reports()
     ok2 = audit_lean_sources()
@@ -545,5 +638,6 @@ if __name__ == "__main__":
     ok6 = audit_v5_artifacts()
     ok7 = audit_v09_release()
     ok8 = audit_v10_artifacts()
-    if not (ok1 and ok2 and ok3 and ok4 and ok5 and ok6 and ok7 and ok8):
+    ok9 = audit_v20_artifacts()
+    if not (ok1 and ok2 and ok3 and ok4 and ok5 and ok6 and ok7 and ok8 and ok9):
         raise SystemExit(1)

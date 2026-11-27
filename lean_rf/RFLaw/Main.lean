@@ -10,6 +10,7 @@ open RFLaw.Core.Date
 open RFLaw.Core.Temporal
 open RFLaw.Core.Bitemporal
 open RFLaw.Core.Hierarchy
+open RFLaw.Blanket
 open RFLaw.NormLogic
 open RFLaw.NormLogic.DSL
 open RFLaw.NKRF
@@ -421,6 +422,66 @@ private def processLineIO (line : String) : IO String := do
                 return s!"SEMANTIC_DIFF\t{nwCode}\t{nwB}\t{nwI}\t{eqCode}\t{eqB}\t{eqI}"
           catch e =>
             return s!"ERR\tIO_SEMANTIC_DIFF\t{e}"
+  | ["HOUSING761_EXACT", jkuKopS, mddBpsS, pmFamKopS, incKopS, hasDebtS] =>
+      match jkuKopS.trim.toNat?, mddBpsS.trim.toNat?, pmFamKopS.trim.toNat?, incKopS.trim.toNat? with
+      | some jkuKop, some mddBps, some pmFamKop, some incKop =>
+          let debt := hasDebtS.trim == "1"
+          let prop : PropertyProfile761 := { standardProp761 with hasConfirmedCourtUtilityDebt3Y := debt }
+          let hExact := exactHousing761Kop jkuKop mddBps pmFamKop incKop prop
+          let hLinear := if debt then 0 else jkuKop - (incKop * mddBps) / 10000
+          let incAtPm := pmFamKop
+          let incBelow := pmFamKop - 100_000
+          let hBelow := exactHousing761Kop jkuKop mddBps pmFamKop incBelow standardProp761
+          let hAtPm := exactHousing761Kop jkuKop mddBps pmFamKop incAtPm standardProp761
+          let margDrop := hBelow - hAtPm
+          let socTh := (pmFamKop * 85) / 100
+          let net50 := jointExact761NetKop [(0, 1300)] [{ baseKop := 1_837_100, thresholdKop := socTh, taperBps := 5000 }] jkuKop mddBps pmFamKop
+          let safeTaper := if 1300 + 2 * mddBps ≤ 10000 then 10000 - (1300 + 2 * mddBps) else 0
+          let netSafe := jointExact761NetKop [(0, 1300)] [{ baseKop := 1_837_100, thresholdKop := socTh, taperBps := safeTaper }] jkuKop mddBps pmFamKop
+          let drops50 := if net50 incAtPm < net50 incBelow then 1 else 0
+          let okSafe := if netSafe incBelow ≤ netSafe incAtPm then 1 else 0
+          return s!"HOUSING761_EXACT\t{hExact}\t{hLinear}\t{margDrop}\t{safeTaper}\t{drops50}\t{okSafe}"
+      | _, _, _, _ => return "ERR\tPARSE_HOUSING761"
+  | ["CHECK_CROSS_GRAPH", edgesSpec] =>
+      let entries := (edgesSpec.splitOn ";").filter (fun s => !s.trim.isEmpty)
+      let edges : List BlanketEdge := entries.filterMap fun item =>
+        match item.splitOn "|" with
+        | [src, tgt, act, br, actS] =>
+            some { srcNorm := src.trim, targetNorm := tgt.trim, targetAct := act.trim, branch := br.trim, isTargetActive := (actS.trim == "1") }
+        | _ => none
+      let cyc := hasCycleIn edges
+      let dang := danglingNodes edges
+      let casc := cascadeAffectedAt (edges.length + 2) edges
+      let cyc01 := if cyc then 1 else 0
+      let dangStr := if dang.isEmpty then "NONE" else String.intercalate "," dang
+      let cascStr := if casc.isEmpty then "NONE" else String.intercalate "," casc
+      return s!"CROSS_GRAPH\t{edges.length}\t{cyc01}\t{dang.length}\t{casc.length}\t{dangStr}\t{cascStr}"
+  | ["TEMPORAL_SEMANTIC_DIFF", oldPath, newPath, dateStr] =>
+      match ValidDate.parseIso? dateStr with
+      | none => return s!"ERR\tBAD_DATE\t{dateStr}"
+      | some d0 =>
+          try
+            let t1 ← IO.FS.readFile oldPath
+            let t2 ← IO.FS.readFile newPath
+            match parseCorpusDsl t1, parseCorpusDsl t2 with
+            | .error msg, _ => return s!"ERR\tPARSE_DSL_OLD\t{msg}"
+            | _, .error msg => return s!"ERR\tPARSE_DSL_NEW\t{msg}"
+            | .ok cOld, .ok cNew =>
+                let (nwCode, nwDt, nwB, nwI) :=
+                  match proveForeverNonWorsening cOld cNew d0 with
+                  | .nonWorseningForever => ("NON_WORSENING_FOREVER", "NONE", "NONE", "NONE")
+                  | .worseningAt dt wit =>
+                      let (bs, is) := formatWitness wit
+                      ("WORSENING_AT", dt.toIsoString, bs, is)
+                let (eqCode, eqDt, eqB, eqI) :=
+                  match proveForeverEquiv cOld cNew d0 with
+                  | .equivForever => ("EQUIV_FOREVER", "NONE", "NONE", "NONE")
+                  | .divergesAt dt wit =>
+                      let (bs, is) := formatWitness wit
+                      ("DIVERGES_AT", dt.toIsoString, bs, is)
+                return s!"TEMPORAL_SEMANTIC_DIFF\t{nwCode}\t{nwDt}\t{nwB}\t{nwI}\t{eqCode}\t{eqDt}\t{eqB}\t{eqI}"
+          catch e =>
+            return s!"ERR\tIO_TEMP_DIFF\t{e}"
   | _ => return "ERR\tUNKNOWN_CMD"
 
 partial def runLoop (stdin : IO.FS.Stream) (stdout : IO.FS.Stream) : IO Unit := do

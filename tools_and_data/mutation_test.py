@@ -182,6 +182,48 @@ MUTATIONS = [
         "replacement": "true &&",
         "desc": "Пропуск проверки потери существующих норм при верификации эквивалентности редакций",
     },
+    {
+        "id": "M22_Housing761_drop_quadratic_K",
+        "file": "RFLaw/Social/HousingSubsidy761.lean",
+        "target": "  if incKop ≤ pmFamKop then\n    incKop * incKop * mddBps",
+        "replacement": "  if incKop ≤ pmFamKop then\n    incKop * mddBps * pmFamKop",
+        "desc": "Замена квадратичного коэффициента K=Y/ПМ в ПП № 761 на линейную формулу для малоимущих",
+    },
+    {
+        "id": "M23_Housing761_ignore_court_debt",
+        "file": "RFLaw/Social/HousingSubsidy761.lean",
+        "target": "!prop.hasConfirmedCourtUtilityDebt3Y &&",
+        "replacement": "true &&",
+        "desc": "Игнорирование судебного долга за ЖКУ (ч. 5 ст. 159 ЖК РФ) при назначении субсидии",
+    },
+    {
+        "id": "M24_CrossGraph_drop_cycle_check",
+        "file": "RFLaw/Blanket/CrossGraph.lean",
+        "target": "g.any (fun e => canReach g.length g e.targetNorm e.srcNorm)",
+        "replacement": "let _ := g; false",
+        "desc": "Отключение детектора циклических бланкетных ссылок («матрёшек»)",
+    },
+    {
+        "id": "M25_CrossGraph_drop_transitive_cascade",
+        "file": "RFLaw/Blanket/CrossGraph.lean",
+        "target": "else (directAdj g u).any (fun w => canReach n g w v)",
+        "replacement": "else let _ := g; false",
+        "desc": "Обрыв транзитивного поиска в графе бланкетов (только прямые соседи теряются)",
+    },
+    {
+        "id": "M26_TemporalDiff_ignore_repeal_date",
+        "file": "RFLaw/NormLogic/TemporalAmendmentImpact.lean",
+        "target": "    let repL := match n.actMeta.repealedDate with\n      | some rep => if d0.toYMD ≤ rep.toYMD then [rep] else []",
+        "replacement": "    let repL := match n.actMeta.repealedDate with\n      | some _ => []",
+        "desc": "Игнорирование сроков утраты силы (sunset clauses) при вечной проверке поправок ∀ d ≥ d₀",
+    },
+    {
+        "id": "M27_TemporalDiff_ignore_effective_date",
+        "file": "RFLaw/NormLogic/TemporalAmendmentImpact.lean",
+        "target": "    let effL := match effectiveFrom? n.actMeta with\n      | some eff => if d0.toYMD ≤ eff.toYMD then [eff] else []",
+        "replacement": "    let effL := match effectiveFrom? n.actMeta with\n      | some _ => []",
+        "desc": "Игнорирование отложенных дат вступления в силу при проверке поправок ∀ d ≥ d₀",
+    },
 ]
 
 
@@ -295,7 +337,7 @@ def main():
         "total_elapsed_sec": round(time.perf_counter() - t_start, 2),
         "mutations": results,
     }
-    out_file = RES_DIR / "v10_mutation_report.json"
+    out_file = RES_DIR / "v20_mutation_report.json"
     out_file.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"MUTATION TEST COMPLETE: {killed_count}/{len(results)} killed ({summary['mutation_score_pct']}%)")
     if killed_count != len(results):

@@ -144,3 +144,30 @@ import RFLaw
 #print axioms RFLaw.NormLogic.proveCorpusEquiv_sound
 #print axioms RFLaw.NormLogic.proveCorpusEquiv_witness_refutes
 #print axioms RFLaw.NormLogic.nkrf_hike_proven_worsening
+
+-- 18. Social.HousingSubsidy761 (точная квадратичная модель ПП РФ № 761: K = Y/ПМ, имущество, долги ЖКУ)
+#print axioms RFLaw.Social.exactOwnShare761_le_linear_below_pm
+#print axioms RFLaw.Social.exactOwnShare761_continuous_at_pm
+#print axioms RFLaw.Social.exactOwnShare761_inc_bound
+#print axioms RFLaw.Social.housing761_quadratic_marginal_double_witness
+#print axioms RFLaw.Social.exact761_breaks_naive_50_taper_reform
+#print axioms RFLaw.Social.jointExact761_monotone_sharp_bound
+#print axioms RFLaw.Social.housing761_court_debt_cliff
+
+-- 19. Blanket.CrossGraph (межотраслевой граф бланкетных зависимостей и транзитивное заражение)
+#print axioms RFLaw.Blanket.canReach_refl
+#print axioms RFLaw.Blanket.canReach_mono_fuel
+#print axioms RFLaw.Blanket.canReach_step_left
+#print axioms RFLaw.Blanket.selfLoop_implies_hasCycle
+#print axioms RFLaw.Blanket.dangling_in_cascadeAffected
+#print axioms RFLaw.Blanket.cascadeAffected_closed_backward
+#print axioms RFLaw.Blanket.omnibus_split_preserves_dangling
+
+-- 20. NormLogic.TemporalAmendmentImpact (вечный битемпоральный дифф поправок на всей оси времени ∀ d ≥ d₀)
+#print axioms RFLaw.NormLogic.snapDate_props
+#print axioms RFLaw.NormLogic.isActEffectiveOn_snapDate
+#print axioms RFLaw.NormLogic.winningNorms_snapDate_sub
+#print axioms RFLaw.NormLogic.proveForeverNonWorsening_sound
+#print axioms RFLaw.NormLogic.proveForeverNonWorsening_witness_refutes
+#print axioms RFLaw.NormLogic.proveForeverEquiv_sound
+#print axioms RFLaw.NormLogic.timeBomb_amendment_caught_forever

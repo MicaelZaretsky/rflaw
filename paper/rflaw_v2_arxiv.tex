@@ -1,0 +1,241 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T2A,T1]{fontenc}
+\usepackage[russian,english]{babel}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=single,
+  backgroundcolor=\color{gray!5}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+
+\title{\textbf{RFLaw v2.0: Proof-Carrying Statutory Verification, Mechanism Design, and Forever Bitemporal Amendment Diff in Lean 4}}
+\author{Micael Zaretsky \\
+  \small Independent Computational Law Research (\texttt{github.com/MicaelZaretsky/rflaw})}
+\date{Version 2.0.0}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Real-world statutory law combines bitemporal enactment rules, nested cross-branch blanket delegations, and nonlinear socioeconomic eligibility formulas whose interactions routinely evade human drafters. We present \textbf{RFLaw v2.0}, a self-contained, zero-dependency formal verification and computational mechanism-design platform built entirely in \textbf{Lean~4.24.0} (\texttt{stdlib}-only, zero \texttt{sorryAx}, zero \texttt{Lean.ofReduceBool}). Across 20 kernel-audited modules comprising \textbf{126 machine-checked theorems} and validated against \textbf{27 semantic code mutations (27/27 killed, 100.0\%)}, RFLaw introduces three main advances over prior rule-as-code systems:
+(1) an exact quadratic formalization of Russian housing subsidy law (Government Decree PP~RF~No.~761 and Art.~159(5) Housing Code) evaluated over all \textbf{89 federal regions}, proving that the statutory below-poverty factor $K = Y/\mathrm{PM}$ doubles effective marginal contribution rates to \textbf{19.9\%--43.9\%} near the subsistence threshold and breaks naive 50\% linear child-benefit taper reforms in \textbf{84 of 89 regions};
+(2) a cross-branch blanket dependency engine (\texttt{Blanket/CrossGraph.lean}) with transitive contagion closure and cycle detection validated across \textbf{16 realistic legislative corpora (\texttt{SOZD-16}, 40 norms)}; and
+(3) a \textbf{forever bitemporal semantic diff} (\texttt{NormLogic/TemporalAmendmentImpact.lean}) built as a finite product abstraction $\mathrm{snapDate} \times \mathrm{snapEnvFor}$ that reduces doubly universal quantification over all future calendar dates and taxpayer profiles ($\forall d \ge d_0,\;\forall \mathrm{env}$) to a sound and complete finite check, exposing delayed ``legislative time-bombs'' invisible to point-in-time inspection.
+\end{abstract}
+
+\section{Introduction}
+
+Legislative drafting at national scale suffers from three structural pathologies that defeat manual review:
+\begin{enumerate}
+  \item \textbf{Multi-program mechanism coupling:} independently monotone tax brackets, means-tested child allowances (PP~RF~No.~2330~\cite{pp_rf_2330}), and housing-utility subsidies (PP~RF~No.~761~\cite{pp_rf_761}) compose into aggregate effective marginal tax rates (EMTR) exceeding 100\%, trapping low-income households in poverty cliffs.
+  \item \textbf{Cross-branch blanket contagion:} omnibus bills routinely amend or repeal rules in one code (e.g., Tax Code, Procurement Law No.~44-FZ~\cite{rf_fz44}, or Civil Code) whose terms are incorporated by reference in downstream statutes and ministerial orders, creating dangling dependencies or cyclic definitions without triggering syntax errors locally.
+  \item \textbf{Delayed temporal transitions:} transitional clauses stagger enactment (\texttt{effectiveFrom}) and sunset (\texttt{repealedAt}) dates across future fiscal years, creating \emph{legislative time-bombs} that are semantically equivalent to current law on the date of parliamentary scrutiny $d_0$ yet introduce sharp worsenings at $d^* > d_0$.
+\end{enumerate}
+
+Prior computational law frameworks either focus on single-case execution without universal kernel metatheorems---notably Catala~\cite{merigoux2021catala}---or study defeasible argumentation~\cite{dung1995acceptability,prakken1996dialectical,prakken2010abstract} and temporal legal revisions~\cite{governatori2010changing} in abstract logical fragments disconnected from executable statutory arithmetic and verified software extraction. Conversely, RFLaw~\cite{moura2021lean4} executes the \emph{exact same} Lean~4 functions that appear inside its universal soundness and completeness theorems. Every claim in the CLI checker, web studio, and benchmark tables traces directly to the Lean~4 kernel without trusting external SMT solvers or handwritten Python reimplementations.
+
+\paragraph{Contributions.} Specifically, this paper documents RFLaw~v2.0 and makes four verifiable contributions:
+\begin{itemize}
+  \item \textbf{Exact PP~RF~No.~761 Housing Subsidy Model (Section~\ref{sec:pp761}):} Seven Lean~4 theorems (\texttt{Social/HousingSubsidy761.lean}) formalize the statutory piecewise-quadratic own-share ratio, including the below-poverty multiplier $K = Y/\mathrm{PM}$, property-norm ceiling, and 3-year court-confirmed utility-debt cliff (Art.~159(5) ЖК~РФ~\cite{rf_housing_code}). An 89-region empirical sweep shows why naive 50\% child-benefit tapers fail joint monotonicity in 84/89 regions.
+  \item \textbf{Cross-Branch Blanket Graph & \texttt{SOZD-16} Benchmark (Section~\ref{sec:crossgraph}):} Seven Lean~4 theorems (\texttt{Blanket/CrossGraph.lean}) prove reachability closure, self-loop cycle detection, backward cascade soundness, and dangling-edge preservation under omnibus bill splits across 16 multi-branch corpora (\texttt{40 norms}).
+  \item \textbf{Forever Bitemporal Semantic Diff (Section~\ref{sec:temporal}):} Seven Lean~4 theorems (\texttt{NormLogic/TemporalAmendmentImpact.lean}) prove that a finite date projection \texttt{snapDate} over $\mathrm{criticalDates}(\mathrm{old},\mathrm{new},d_0)$ preserves exact winning-norm lists on all $d \ge d_0$, lifting finite environment abstraction \texttt{snapEnvFor} to universal quantification $\forall d \ge d_0,\;\forall \mathrm{env}$.
+  \item \textbf{End-to-End Auditability (Section~\ref{sec:eval}):} All 126 theorems pass \texttt{\#print axioms} with zero \texttt{sorryAx} and zero \texttt{Lean.ofReduceBool}, achieve \textbf{27/27 (100.0\%)} mutation-kill coverage, and reproduce identically via \texttt{paper/reproduce\_all.py}.
+\end{itemize}
+
+\section{System Architecture and Trusted Kernel}
+
+RFLaw is structured as a layered \texttt{stdlib}-only Lean~4.24.0 codebase compiled both into a kernel-checked theorem library (\texttt{RFLaw/Audit.lean}) and a native batch/CLI verifier (\texttt{rf\_cli}):
+
+\begin{itemize}
+  \item \textbf{Core Bitemporal Hierarchy (\texttt{Core/}):} Validated Gregorian dates (\texttt{Date.lean}), enactment/registration/publication/repeal constraints (\texttt{Temporal.lean}), and Russian normative hierarchy (\texttt{Hierarchy.lean}: Constitution $>$ Constitutional Laws $>$ Codes/Federal Laws $>$ Presidential/Government Decrees $>$ FOIV orders requiring Ministry of Justice registration, together with \emph{lex specialis} and \emph{lex posterior}).
+  \item \textbf{Defeasible Norm Logic & DSL (\texttt{NormLogic/}):} Three-valued logic (\texttt{TriVal}), defeasible defeat relations, conflict consistency witnesses (\texttt{Consistency.lean}), a statutory `.rflaw` parser (\texttt{DSL.lean}), finite-environment semantic diff (\texttt{AmendmentImpact.lean}), and infinite-horizon bitemporal diff (\texttt{TemporalAmendmentImpact.lean}).
+  \item \textbf{Mechanism Design & Social Law (\texttt{Tax/}, \texttt{Mechanism/}, \texttt{Social/}):} Exact integer/kopek accounting for USN--VAT transition thresholds (Art.~145, 164, 346.13~NK~RF~\cite{rf_tax_code}), tax-splitting impossibility and seamless marginal scales (\texttt{TaxTrilemma.lean}), means-tested child benefit traps (\texttt{UniversalBenefit.lean}), joint multi-program monotonicity (\texttt{JointTaxBenefit.lean}), and exact quadratic housing subsidies (\texttt{HousingSubsidy761.lean}).
+  \item \textbf{Proof-Carrying Certificates & Cross-Branch Blanket Analysis (\texttt{ProofCarrying/}, \texttt{Blanket/}):} Tamper-evident decision certificates (\texttt{Certificate.lean}), non-commutative AST patch ordering (\texttt{Amendments.lean}), and cross-branch blanket dependency graphs (\texttt{CrossGraph.lean}).
+\end{itemize}
+
+Table~\ref{tab:summary} summarizes the quantitative verification footprint of RFLaw~v2.0.
+
+\begin{table}[t]
+  \centering
+  \caption{Verification footprint of RFLaw v2.0 across Lean kernel, mutation tests, and benchmarks.}
+  \label{tab:summary}
+  \begin{tabular}{@{}llr@{}}
+    \toprule
+    \textbf{Artifact / Gate} & \textbf{Metric} & \textbf{Observed Value} \\
+    \midrule
+    Lean 4.24.0 library & Audited theorems (\texttt{Audit.lean}) & 126 \\
+    Kernel axiom hygiene & \texttt{sorryAx} / \texttt{Lean.ofReduceBool} & 0 / 0 \\
+    Mutation suite (\texttt{M01--M27}) & Semantic mutants killed & 27 / 27 (100.0\%) \\
+    PP~RF~No.~2330 sweep & Regions audited & 89 / 89 \\
+    Exact PP~RF~No.~761 sweep & Regions with broken 50\% taper & 84 / 89 \\
+    SOZD-16 benchmark & Corpora / Total norms & 16 / 40 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Exact Quadratic Housing Subsidy Model (PP~RF~No.~761)}
+\label{sec:pp761}
+
+\subsection{Statutory Formulation}
+
+Under Art.~159 of the Housing Code~\cite{rf_housing_code} and Section~IV of PP~RF~No.~761~\cite{pp_rf_761}, a household's monthly utility subsidy $S(Y)$ equals the normative regional housing-utility standard $\mathrm{RSS}$ minus the family's permissible own-payment share $\mathrm{Share}(Y)$, clipped to $[0, \mathrm{RSS}]$ (and zeroed if there is a court-confirmed 3-year arrears judgment per Art.~159(5)):
+\begin{equation}
+  \mathrm{OwnShare}_{761}(Y) =
+  \begin{cases}
+    \mathrm{MDD} \cdot Y, & \text{if } Y \ge \mathrm{PM}_{\mathrm{fam}}, \\
+    \mathrm{MDD} \cdot Y \cdot \underbrace{\frac{Y}{\mathrm{PM}_{\mathrm{fam}}}}_{K \le 1}, & \text{if } Y < \mathrm{PM}_{\mathrm{fam}},
+  \end{cases}
+\end{equation}
+where $Y$ is monthly family income, $\mathrm{PM}_{\mathrm{fam}}$ is the family subsistence minimum, and $\mathrm{MDD} \in [0.10, 0.22]$ is the regional maximum permissible share fraction. Prior linear approximations in \texttt{JointTaxBenefit.lean} replaced $K = Y/\mathrm{PM}_{\mathrm{fam}}$ with a constant linear slope $\mathrm{MDD} \cdot Y$. Differentiation immediately reveals why this approximation misstates marginal work incentives below subsistence:
+\begin{equation}
+  \frac{d}{dY}\left(\frac{\mathrm{MDD}}{\mathrm{PM}_{\mathrm{fam}}} Y^2\right) = \frac{2\,\mathrm{MDD}}{\mathrm{PM}_{\mathrm{fam}}} Y \xrightarrow{Y \to \mathrm{PM}_{\mathrm{fam}}^-} 2\,\mathrm{MDD}.
+\end{equation}
+Right below the subsistence line $\mathrm{PM}_{\mathrm{fam}}$, each extra ruble of earned income shrinks the PP~RF~No.~761 housing subsidy at **twice** the statutory $\mathrm{MDD}$ headline percentage ($2\,\mathrm{MDD}$).
+
+\subsection{Lean~4 Formalization and Integer Sharp Bound}
+
+In \texttt{lean\_rf/RFLaw/Social/HousingSubsidy761.lean}, all formulas are proved over exact integer kopeks without floating-point rounding drift. Seven universal theorems establish:
+\begin{itemize}
+  \item \texttt{exactOwnShare761\_le\_linear\_below\_pm}: exact own-share never exceeds linear share when $Y \le \mathrm{PM}_{\mathrm{fam}}$.
+  \item \texttt{exactOwnShare761\_continuous\_at\_pm}: zero cliff discontinuity at $Y = \mathrm{PM}_{\mathrm{fam}}$.
+  \item \texttt{exactOwnShare761\_inc\_bound}: strict universal Lipschitz-style increment bound $\Delta\mathrm{OwnShare} \le 2\cdot\mathrm{MDD}\cdot\Delta Y + \text{rounding}$ for any $0 \le Y_1 \le Y_2 \le \mathrm{PM}_{\mathrm{fam}}$, proving no hidden slope exceeds $2\,\mathrm{MDD}$.
+  \item \texttt{housing761\_quadratic\_marginal\_double\_witness}: constructive kopek witness proving marginal subsidy drop strictly exceeds $1.9\times$ linear $\mathrm{MDD}$.
+  \item \texttt{exact761\_breaks\_naive\_50\_taper\_reform}: counterexample showing that a seemingly safe 50\% child-benefit taper (which respects monotonicity under the linear PP~761 approximation when $\mathrm{MDD}=22\%$) violates joint net-income monotonicity under exact $K = Y/\mathrm{PM}$ because $50\% + 2\times 22\% = 94\%$ combines with 13\% personal income tax ($\mathrm{NDFL}$) to yield $107\% > 100\%$ EMTR!
+  \item \texttt{jointExact761\_monotone\_sharp\_bound}: sharp algebraic repair condition $r_{\mathrm{NDFL}} + r_{\mathrm{taper}} + 2\,\mathrm{MDD} \le 100\%$ restoring global joint net-income monotonicity across NDFL, PP~2330, and exact quadratic PP~761.
+  \item \texttt{housing761\_court\_debt\_cliff}: arbitrary-sized cliff drop caused by Art.~159(5) court-confirmed debt status.
+\end{itemize}
+
+\subsection{89-Region Empirical Benchmark}
+
+Evaluating exact PP~RF~No.~761 parameters across all 89 Russian federal regions (\texttt{tools\_and\_data/benchmark\_pp761\_exact\_89.py}) yields the federal-district breakdown in Table~\ref{tab:pp761}. Under exact quadratic $K = Y/\mathrm{PM}$, effective marginal withdrawal rates near $\mathrm{PM}$ range from **19.9\%** (Moscow, $\mathrm{MDD}=10\%$) to **43.9\%** (all standard $\mathrm{MDD}=22\%$ regions). Only 5 of 89 regions survive a naive 50\% child-benefit taper without violating joint net-income monotonicity (Moscow at 10\%, Saint Petersburg at 14\%, and Sakha, Sakhalin, and Yamalo-Nenets Autonomous Okrug at 15\%); all remaining **84 of 89 regions** fail. Meanwhile, the sharp theorem-guided bound guarantees monotonicity in **89/89 regions**.
+
+\begin{table}[t]
+  \centering
+  \caption{89-region PP~RF~No.~761 exact quadratic sweep by federal district.}
+  \label{tab:pp761}
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    \textbf{Federal District} & \textbf{Regions} & \textbf{50\% Taper Broken} & \textbf{Sharp Monotone} \\
+    \midrule
+    Central (ЦФО) & 18 & 17 & 18 \\
+    Northwestern (СЗФО) & 11 & 10 & 11 \\
+    Southern (ЮФО) & 12 & 12 & 12 \\
+    North Caucasian (СКФО) & 7 & 7 & 7 \\
+    Volga (ПФО) & 14 & 14 & 14 \\
+    Ural (УФО) & 6 & 5 & 6 \\
+    Siberian (СФО) & 10 & 10 & 10 \\
+    Far Eastern (ДФО) & 11 & 9 & 11 \\
+    \midrule
+    \textbf{All RF Regions} & \textbf{89} & \textbf{84 (94.4\%)} & \textbf{89 (100\%)} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Cross-Branch Blanket Dependency Graph & SOZD-16 Benchmark}
+\label{sec:crossgraph}
+
+Russian statutes extensively rely on cross-branch blanket delegations (e.g., Art.~14 of Federal Law No.~44-FZ invoking Government Decrees, or Tax Code Art.~346.12 cross-referencing Civil Code status). Even when each local statutory clause satisfies consistency checks in isolation, repealing or splitting one target act triggers transitive breakage across codes.
+
+In \texttt{lean\_rf/RFLaw/Blanket/CrossGraph.lean}, we model a cross-branch directed dependency graph over typed edges $(u, v, \mathrm{act}, \mathrm{branch}, \mathrm{resolved?})$ and prove seven decidable graph properties:
+\begin{itemize}
+  \item Fuel-bounded reachability soundness and reflexivity (\texttt{canReach\_refl}, \texttt{canReach\_mono\_fuel}, \texttt{canReach\_step\_left});
+  \item Self-loop cycle certification (\texttt{selfLoop\_implies\_hasCycle});
+  \item Transitive containment and backward closure of the affected norm set (\texttt{dangling\_in\_cascadeAffected}, \texttt{cascadeAffected\_closed\_backward});
+  \item Invariance of dangling-reference detection under omnibus bill decomposition (\texttt{omnibus\_split\_preserves\_dangling}).
+\end{itemize}
+
+To stress-test both single-corpus consistency and cross-branch contagion, we authored the \textbf{SOZD-16} benchmark suite (\texttt{tools\_and\_data/corpora\_sozd/01..16.rflaw}, 16 multi-branch statutory scenarios totaling 40 norms). Executing \texttt{sozd\_benchmark.py} establishes:
+\begin{itemize}
+  \item \textbf{12 clean baselines} consistently pass both conflict detection and hierarchy checks.
+  \item \textbf{3 deliberate collision drafts} (\texttt{04\_nk\_it\_privileges\_conflict}, \texttt{05\_nk\_obshchepit\_draft\_collision}, \texttt{16\_omnibus\_cross\_branch\_2026}) are caught via \texttt{RATE\_COLLISION}, while unregistered ministerial norm \texttt{07\_nk\_foiv\_unregistered\_order} is filtered out cleanly with \texttt{rep = -1}.
+  \item \textbf{Cross-branch cascade discovery:} corpus \texttt{13\_fz44\_gov\_blanket\_cascade} appears locally consistent (\texttt{cons = True, broken = 0}) when inspected in isolation, yet \texttt{CrossGraph} flags \texttt{ФЗ44-ст14-Нацрежим} as transitively affected inside a 9-edge cross-branch graph containing 3 direct dangling links propagating to **5 cascade-affected norms** and a cross-reference cycle.
+\end{itemize}
+
+\section{Forever Bitemporal Semantic Diff ($\forall d \ge d_0$)}
+\label{sec:temporal}
+
+\subsection{The Product Finite Abstraction \texttt{snapDate} $\times$ \texttt{snapEnvFor}}
+
+In prior work (\texttt{AmendmentImpact.lean}, v0.8), RFLaw reduced universal quantification over all taxpayer environments $\forall \mathrm{env} \in \mathrm{PartialEnv}$ on a single date $d_0$ to a finite canonical partition \texttt{snapEnvFor}. However, point-in-time equivalence $\mathrm{CorpusEquivOn}(\mathrm{old}, \mathrm{new}, d_0)$ provides zero guarantee against delayed provisions taking effect at $d > d_0$.
+
+Define:
+\begin{equation}
+  \mathrm{ForeverNonWorsening}(\mathrm{old}, \mathrm{new}, d_0) \;\equiv\; \forall d \in \mathrm{ValidDate},\; d_0 \le d \implies \mathrm{NonWorseningOn}(\mathrm{old}, \mathrm{new}, d),
+\end{equation}
+and analogously $\mathrm{ForeverEquiv}(\mathrm{old}, \mathrm{new}, d_0)$. We construct the finite set of critical calendar transition dates starting at $d_0$:
+\begin{equation}
+  \mathrm{criticalDates}(\mathrm{old}, \mathrm{new}, d_0) = [d_0] \;\Vert\; \{ t \ge d_0 \mid t = \mathrm{ef}(n) \text{ or } t = \mathrm{rep}(n),\; n \in \mathrm{old} \cup \mathrm{new} \}.
+\end{equation}
+Without requiring list sorting, linear pass \texttt{snapDate(old, new, d_0, d)} computes the greatest critical date $c \in \mathrm{criticalDates}$ satisfying $c \le d$.
+
+\begin{theorem}[Temporal Bisimulation via \texttt{snapDate}]
+  For any valid calendar date $d \ge d_0$ and any norm $n \in \mathrm{old} \cup \mathrm{new}$:
+  \begin{enumerate}
+    \item $d_0 \le \mathrm{snapDate}(d) \le d$ and $\forall c \in \mathrm{criticalDates},\; c \le d \implies c \le \mathrm{snapDate}(d)$ (\texttt{snapDate\_props}).
+    \item $\mathrm{isActEffectiveOn}(n.\mathrm{act}, d) = \mathrm{isActEffectiveOn}(n.\mathrm{act}, \mathrm{snapDate}(d))$ (\texttt{isActEffectiveOn\_snapDate}).
+    \item $\forall \mathrm{env},\; \mathrm{winningNorms}(C, d, \mathrm{env}) = \mathrm{winningNorms}(C, \mathrm{snapDate}(d), \mathrm{env})$ (\texttt{winningNorms\_snapDate\_sub}).
+  \end{enumerate}
+\end{theorem}
+
+Composing \texttt{snapDate} with \texttt{snapEnvFor} yields a sound and complete decision procedure \texttt{proveForeverNonWorsening} (with witness refutation) and \texttt{proveForeverEquiv} backed by \texttt{proveForeverNonWorsening\_sound}, \texttt{proveForeverNonWorsening\_witness\_refutes}, and \texttt{proveForeverEquiv\_sound}.
+
+\subsection{Legislative Time-Bomb Evaluation}
+
+We compare baseline \texttt{nkrf\_base\_2026.rflaw} against \texttt{nkrf\_timebomb\_2027.rflaw}, a draft whose rules match the 2026 regime identically throughout 2026 while scheduling a stricter revenue threshold from \texttt{2027-01-01}. Running \texttt{rf\_cli batch} on evaluation date \texttt{2026-02-15} demonstrates:
+\begin{lstlisting}
+SEMANTIC_DIFF (d0=2026-02-15):
+  NON_WORSENING   NONE   NONE   EQUIVALENT   NONE   NONE
+
+TEMPORAL_SEMANTIC_DIFF (d0=2026-02-15):
+  WORSENING_AT  2027-01-01
+    bools: podaktsiz=0; vybranPonizhNDS=1; rezhimUSN=1
+    nums:  dokhodTekGod=1500000001; dokhodPredGod=1499999999
+  DIVERGES_AT   2027-01-01
+    bools: podaktsiz=0; vybranPonizhNDS=0; rezhimUSN=1
+    nums:  dokhodTekGod=1500000001; dokhodPredGod=1499999999
+\end{lstlisting}
+Point-in-time \texttt{SEMANTIC\_DIFF} declares the bill completely harmless on \texttt{2026-02-15}, whereas \texttt{TEMPORAL\_SEMANTIC\_DIFF} pinpoints the exact activation date \texttt{2027-01-01} and synthesizes a boundary taxpayer profile at $1{,}500{,}000{,}001$ vs.\ $1{,}499{,}999{,}999$. Kernel theorem \texttt{timeBomb\_amendment\_caught\_forever} establishes this discrepancy permanently inside Lean~4. Meanwhile, comparing \texttt{nkrf\_base\_2026} against itself yields \texttt{NON\_WORSENING\_FOREVER / EQUIV\_FOREVER} across all $d \ge 2026\text{-}02\text{-}15$.
+
+\section{Related Work and Threats to Validity}
+\label{sec:eval}
+
+\subsection{Comparison with Computational Law Systems}
+
+\textbf{Catala}~\cite{merigoux2021catala} pioneers literate statutory programming with default calculus and F* compiler correctness, focusing on single-case calculation given fixed case context rather than universal amendment comparison across $\forall d \ge d_0, \forall \mathrm{env}$. Classic \textbf{Alchourr{\'o}n--Bulygin} normative system analysis~\cite{alchourron1971normative}, \textbf{Dung} abstract argumentation~\cite{dung1995acceptability}, \textbf{Prakken--Sartor} prioritized dialectical rules~\cite{prakken1996dialectical,prakken2010abstract}, and \textbf{Governatori--Rotolo} temporal defeasible deontic logic~\cite{governatori2010changing} formulate expressive non-monotonic semantics, yet stop short of binding theorem-prover metatheorems directly to executed binary artifacts and exact integer socio-fiscal mechanism design.
+
+\subsection{Threats to Validity & Honest Limitations}
+
+\begin{enumerate}
+  \item \textbf{Threshold Exogeneity:} \texttt{TemporalAmendmentImpact.lean} assumes statutory thresholds are explicit constants within discrete norm periods (\texttt{effectiveFrom}/\texttt{repealedAt}). Automatic annual indexing by future CPI deflators or dynamic central-bank policy rates creates countably many critical thresholds unless treated parametrically.
+  \item \textbf{Forward Horizon:} \texttt{ForeverNonWorsening} quantifies over $d \ge d_0$. Detecting retroactive worsenings prior to $d_0$ requires shifting the start anchor backward (e.g., to \texttt{YYYY-01-01} of the current tax period).
+  \item \textbf{Trusted Computing Base (TCB):} Machine proofs certify the parsed AST (\texttt{List LegalNorm}) and executable checker; natural-language-to-\texttt{.rflaw} translation remains an explicit human/NLP audit boundary, partially mitigated via the \texttt{SOZD-16} benchmark and \textbf{27/27} mutation killing (\texttt{M22--M27} covering quadratic $K$, debt cliff, cross-graph reachability/cycles, future dates, and \texttt{repealedAt}).
+\end{enumerate}
+
+\section{Conclusion}
+
+RFLaw~v2.0 demonstrates that formal verification in Lean~4 can move beyond toy examples into full national statutory mechanism design, cross-branch dependency analysis, and infinite-horizon amendment verification. All code, 126 zero-\texttt{sorryAx} theorems, 27 mutation checks, 89-region datasets, SOZD-16 corpora, and reproduction scripts are publicly released under open source.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,8 @@
+✔ [52/59] Built RFLaw.NormLogic.TemporalAmendmentImpact (26s)
+✔ [53/59] Built RFLaw (1.1s)
+✔ [55/59] Built RFLaw.NormLogic.TemporalAmendmentImpact:c.o (1.1s)
+✔ [56/59] Built RFLaw:c.o (6.0s)
+✔ [57/59] Built RFLaw.Main (7.1s)
+✔ [58/59] Built RFLaw.Main:c.o (16s)
+✔ [59/59] Built rf_cli:exe (3.0s)
+Build completed successfully (59 jobs).

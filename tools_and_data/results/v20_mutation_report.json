@@ -1,0 +1,253 @@
+{
+  "total_mutations": 27,
+  "killed_count": 27,
+  "survived_count": 0,
+  "mutation_score_pct": 100.0,
+  "all_source_hashes_restored": true,
+  "total_elapsed_sec": 330.98,
+  "mutations": [
+    {
+      "id": "M01_Temporal_st5_bug_reintroduced",
+      "file": "RFLaw/Core/Temporal.lean",
+      "desc": "Возврат бага v1 п. 1 ст. 5 НК РФ (опубликованный 05.12 вступает 05.01)",
+      "killed": true,
+      "killed_by": "LEAN_PROOF_OR_GUARD",
+      "elapsed_sec": 3.63,
+      "detail": "error: RFLaw/Core/Temporal.lean:94:61: maximum recursion depth has been reached"
+    },
+    {
+      "id": "M02_Temporal_foiv_no_minyust",
+      "file": "RFLaw/Core/Temporal.lean",
+      "desc": "Допуск ведомственных актов ФОИВ без госрегистрации Минюста (ПП № 1009)",
+      "killed": true,
+      "killed_by": "LEAN_PROOF_OR_GUARD",
+      "elapsed_sec": 2.48,
+      "detail": "error: RFLaw/Core/Temporal.lean:240:13: unsolved goals"
+    },
+    {
+      "id": "M03_Hierarchy_subject_above_president",
+      "file": "RFLaw/Core/Hierarchy.lean",
+      "desc": "Возврат конституционного бага v1: закон субъекта вне ст. 73 выше Указа Президента",
+      "killed": true,
+      "killed_by": "LEAN_PROOF_OR_GUARD",
+      "elapsed_sec": 2.67,
+      "detail": "error: RFLaw/Core/Hierarchy.lean:215:55: unsolved goals"
+    },
+    {
+      "id": "M04_Hierarchy_lex_specialis_asymm",
+      "file": "RFLaw/Core/Hierarchy.lean",
+      "desc": "Потеря симметрии при цикле lex specialis (результат зависит от порядка аргументов)",
+      "killed": true,
+      "killed_by": "LEAN_PROOF_OR_GUARD",
+      "elapsed_sec": 2.57,
+      "detail": "error: RFLaw/Core/Hierarchy.lean:162:6: unsolved goals"
+    },
+    {
+      "id": "M05_USN_disable_usn6_deduction",
+      "file": "RFLaw/NKRF/USN_NDS.lean",
+      "desc": "Отключение уменьшения УСН-6 на страховые взносы (п. 3.1 ст. 346.21 НК РФ)",
+      "killed": true,
+      "killed_by": "LEAN_PROOF_OR_GUARD",
+      "elapsed_sec": 7.42,
+      "detail": "error: RFLaw/NKRF/Theorems.lean:26:2: Type mismatch"
+    },
+    {
+      "id": "M06_USN_vat_included_not_deducted",
+      "file": "RFLaw/NKRF/USN_NDS.lean",
+      "desc": "Неисключение расчётного НДС из базы УСН при цене с НДС (Письмо ФНС СД-4-3/11836@)",
+      "killed": true,
+      "killed_by": "LEAN_TESTS_GUARD",
+      "elapsed_sec": 15.26,
+      "detail": "RFLaw/Tests.lean:73:0: error: Expression\n  let pInc :=\n    { year := TaxYear.y2026, usnObj := UsnObject.income6, priceMode := PriceMode.vatIncluded,\n      prevYearIncomeKop := 3000"
+    },
+    {
+      "id": "M07_USN_msp_ignore_epvb_cap",
+      "file": "RFLaw/NKRF/USN_NDS.lean",
+      "desc": "Игнорирование потолка ЕПВБ для льготы МСП (30% сверх ЕПВБ до 1.5 МРОТ)",
+      "killed": true,
+      "killed_by": "LEAN_PROOF_OR_GUARD",
+      "elapsed_sec": 7.11,
+      "detail": "error: RFLaw/NKRF/Theorems.lean:35:8: Tactic `rewrite` failed: Did not find an occurrence of the pattern"
+    },
+    {
+      "id": "M08_USN_no_monthly_vat_next_month",
+      "file": "RFLaw/NKRF/USN_NDS.lean",
+      "desc": "Отключение помесячного старта обязанности по НДС со следующего месяца (п. 5 ст. 145)",
+      "killed": true,
+      "killed_by": "GOLDEN_FNS_ORACLE",
+      "elapsed_sec": 16.58,
+      "detail": "FAILED: FNS_07_art145_monthly_vat_start_next_month {'finalVatBps': {'expected': 500, 'actual': 0}, 'vatPayableRub': {'expected': 350000, 'actual': 0}}"
+    },
+    {
+      "id": "M09_Consistency_calc_no_term_pp96",
+      "file": "RFLaw/NormLogic/Consistency.lean",
+      "desc": "Возврат бага v1: ложные срабатывания PP96_NO_TERM на расчётных нормах",
+      "killed": true,
+      "killed_by": "LEAN_PROOF_OR_GUARD",
+      "elapsed_sec": 6.91,
+      "detail": "error: RFLaw/NormLogic/Consistency.lean:280:55: unsolved goals"
+    },
+    {
+      "id": "M10_Consistency_unrelated_defeater_bug",
+      "file": "RFLaw/NormLogic/Consistency.lean",
+      "desc": "Подавление акта ФОИВ неконфликтующим ФЗ по другому предмету (ошибка фильтра победителей)",
+      "killed": true,
+      "killed_by": "Z3_CONSISTENCY_SOLVER",
+      "elapsed_sec": 56.98,
+      "detail": "Traceback (most recent call last):\n  File \"C:\\Users\\Mikhail\\Desktop\\01_Учеба и Наука\\Размышления\\Формальное право РФ и Lean\\tools_and_data\\consistency_solver.py\", line 608, in <mod"
+    },
+    {
+      "id": "M11_Bitemporal_allow_retro_worsening",
+      "file": "RFLaw/Core/Bitemporal.lean",
+      "desc": "Допуск обратной силы для ухудшающего налогового закона в нарушение ст. 57 Конституции / п. 2 ст. 5 НК РФ",
+      "killed": true,
+      "killed_by": "LEAN_PROOF_OR_GUARD",
+      "elapsed_sec": 46.72,
+      "detail": "error: RFLaw/Core/Bitemporal.lean:110:34: unsolved goals"
+    },
+    {
+      "id": "M12_CompleteProver_drop_snap_upper_cell",
+      "file": "RFLaw/NormLogic/CompleteProver.lean",
+      "desc": "Пропуск промежуточной ячейки в клеточном разбиении порогов CompleteProver",
+      "killed": true,
+      "killed_by": "LEAN_PROOF_OR_GUARD",
+      "elapsed_sec": 5.49,
+      "detail": "error: RFLaw/NormLogic/CompleteProver.lean:170:8: unsolved goals"
+    },
+    {
+      "id": "M13_BillRepair_skip_clean_check",
+      "file": "RFLaw/NormLogic/BillRepair.lean",
+      "desc": "Снятие финальной гарантии непротиворечивости в синтезаторе поправок BillRepair",
+      "killed": true,
+      "killed_by": "LEAN_PROOF_OR_GUARD",
+      "elapsed_sec": 3.32,
+      "detail": "error: RFLaw/NormLogic/BillRepair.lean:204:6: unsolved goals"
+    },
+    {
+      "id": "M14_TaxTrilemma_break_seamless_monotonicity",
+      "file": "RFLaw/Mechanism/TaxTrilemma.lean",
+      "desc": "Порча бесшовной маржинальной шкалы: маржинальная ставка > 100% ломает NetMonotone",
+      "killed": true,
+      "killed_by": "LEAN_PROOF_OR_GUARD",
+      "elapsed_sec": 3.07,
+      "detail": "error: RFLaw/Mechanism/TaxTrilemma.lean:205:56: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "M15_Certificate_bypass_defeater_check",
+      "file": "RFLaw/ProofCarrying/Certificate.lean",
+      "desc": "Отключение проверки опровержения контр-норм (defeaters) в доверенном чекере verifyCert",
+      "killed": true,
+      "killed_by": "LEAN_PROOF_OR_GUARD",
+      "elapsed_sec": 11.36,
+      "detail": "error: RFLaw/ProofCarrying/Certificate.lean:416:85: Application type mismatch: The argument"
+    },
+    {
+      "id": "M16_Social_break_seamless_taper",
+      "file": "RFLaw/Social/UniversalBenefit.lean",
+      "desc": "Порча бесшовного сглаживания единого пособия: коэффициент снижения > 100% ломает монотонность семьи",
+      "killed": true,
+      "killed_by": "LEAN_PROOF_OR_GUARD",
+      "elapsed_sec": 2.85,
+      "detail": "error: RFLaw/Social/UniversalBenefit.lean:159:69: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "M17_Social_ignore_deposit_cliff",
+      "file": "RFLaw/Social/UniversalBenefit.lean",
+      "desc": "Игнорирование обрыва по процентам вклада (> 1 ПМ) в правилах единого пособия (ПП № 2330)",
+      "killed": true,
+      "killed_by": "LEAN_PROOF_OR_GUARD",
+      "elapsed_sec": 2.33,
+      "detail": "error: RFLaw/Social/UniversalBenefit.lean:112:2: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "M18_Joint_break_compositional_sum",
+      "file": "RFLaw/Mechanism/JointTaxBenefit.lean",
+      "desc": "Нарушение композиционной суммы в единой реформе 2026 (13% + 75% + 22% = 110% > 100%)",
+      "killed": true,
+      "killed_by": "LEAN_PROOF_OR_GUARD",
+      "elapsed_sec": 6.31,
+      "detail": "error: RFLaw/Mechanism/JointTaxBenefit.lean:369:5: unsolved goals"
+    },
+    {
+      "id": "M19_Joint_drop_housing_norm_cap",
+      "file": "RFLaw/Mechanism/JointTaxBenefit.lean",
+      "desc": "Выход жилищной субсидии ПП № 761 за пределы регионального стандарта стоимости ЖКХ",
+      "killed": true,
+      "killed_by": "LEAN_PROOF_OR_GUARD",
+      "elapsed_sec": 7.76,
+      "detail": "error: RFLaw/Mechanism/JointTaxBenefit.lean:329:4: Type mismatch"
+    },
+    {
+      "id": "M20_Amendment_ignore_rate_hike",
+      "file": "RFLaw/NormLogic/AmendmentImpact.lean",
+      "desc": "Сокрытие повышения налоговой ставки в верификаторе не-ухудшения поправок (ст. 5 НК РФ)",
+      "killed": true,
+      "killed_by": "LEAN_PROOF_OR_GUARD",
+      "elapsed_sec": 2.06,
+      "detail": "error: RFLaw/NormLogic/AmendmentImpact.lean:526:2: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "M21_Amendment_skip_forward_equiv",
+      "file": "RFLaw/NormLogic/AmendmentImpact.lean",
+      "desc": "Пропуск проверки потери существующих норм при верификации эквивалентности редакций",
+      "killed": true,
+      "killed_by": "LEAN_TESTS_GUARD",
+      "elapsed_sec": 34.1,
+      "detail": "RFLaw/Tests.lean:216:0: error: Expression\n  match proveCorpusEquiv nkrfBase2026 [] (ValidDate.mk! 2026 2 15 ⋯ ⋯ ⋯ ⋯) with\n  | CorpusEquivResult.equivalent => false\n  | CorpusEquivR"
+    },
+    {
+      "id": "M22_Housing761_drop_quadratic_K",
+      "file": "RFLaw/Social/HousingSubsidy761.lean",
+      "desc": "Замена квадратичного коэффициента K=Y/ПМ в ПП № 761 на линейную формулу для малоимущих",
+      "killed": true,
+      "killed_by": "LEAN_PROOF_OR_GUARD",
+      "elapsed_sec": 25.06,
+      "detail": "error: RFLaw/Social/HousingSubsidy761.lean:110:6: Tactic `rewrite` failed: Did not find an occurrence of the pattern"
+    },
+    {
+      "id": "M23_Housing761_ignore_court_debt",
+      "file": "RFLaw/Social/HousingSubsidy761.lean",
+      "desc": "Игнорирование судебного долга за ЖКУ (ч. 5 ст. 159 ЖК РФ) при назначении субсидии",
+      "killed": true,
+      "killed_by": "LEAN_PROOF_OR_GUARD",
+      "elapsed_sec": 4.14,
+      "detail": "error: RFLaw/Social/HousingSubsidy761.lean:317:79: unsolved goals"
+    },
+    {
+      "id": "M24_CrossGraph_drop_cycle_check",
+      "file": "RFLaw/Blanket/CrossGraph.lean",
+      "desc": "Отключение детектора циклических бланкетных ссылок («матрёшек»)",
+      "killed": true,
+      "killed_by": "LEAN_PROOF_OR_GUARD",
+      "elapsed_sec": 1.47,
+      "detail": "error: RFLaw/Blanket/CrossGraph.lean:98:6: Tactic `rewrite` failed: Did not find an occurrence of the pattern"
+    },
+    {
+      "id": "M25_CrossGraph_drop_transitive_cascade",
+      "file": "RFLaw/Blanket/CrossGraph.lean",
+      "desc": "Обрыв транзитивного поиска в графе бланкетов (только прямые соседи теряются)",
+      "killed": true,
+      "killed_by": "LEAN_PROOF_OR_GUARD",
+      "elapsed_sec": 1.51,
+      "detail": "error: RFLaw/Blanket/CrossGraph.lean:72:12: No goals to be solved"
+    },
+    {
+      "id": "M26_TemporalDiff_ignore_repeal_date",
+      "file": "RFLaw/NormLogic/TemporalAmendmentImpact.lean",
+      "desc": "Игнорирование сроков утраты силы (sunset clauses) при вечной проверке поправок ∀ d ≥ d₀",
+      "killed": true,
+      "killed_by": "LEAN_PROOF_OR_GUARD",
+      "elapsed_sec": 20.63,
+      "detail": "error: RFLaw/NormLogic/TemporalAmendmentImpact.lean:150:41: unsolved goals"
+    },
+    {
+      "id": "M27_TemporalDiff_ignore_effective_date",
+      "file": "RFLaw/NormLogic/TemporalAmendmentImpact.lean",
+      "desc": "Игнорирование отложенных дат вступления в силу при проверке поправок ∀ d ≥ d₀",
+      "killed": true,
+      "killed_by": "LEAN_PROOF_OR_GUARD",
+      "elapsed_sec": 20.92,
+      "detail": "error: RFLaw/NormLogic/TemporalAmendmentImpact.lean:139:41: unsolved goals"
+    }
+  ]
+}

@@ -12,6 +12,7 @@ open RFLaw.Core.Temporal
 open RFLaw.Core.Bitemporal
 open RFLaw.Core.Hierarchy
 open RFLaw.Blanket.Amendments
+open RFLaw.Blanket
 open RFLaw.NormLogic
 open RFLaw.NormLogic.DSL
 open RFLaw.NKRF
@@ -216,5 +217,43 @@ private def ksProFuturoBa : BitemporalAct :=
   match proveCorpusEquiv nkrfBase2026 [] (ValidDate.mk! 2026 2 15) with
   | .equivalent => false
   | .diverges _ => true
+
+-- 10. Точное ПП № 761 (v1.1): квадратичный коэффициент K = Y / ПМ, удвоение EMTR и судебный долг
+#guard exactOwnShare761Kop 2200 7_575_600 3_787_800 < (3_787_800 * 2200) / 10000
+#guard exactHousing761Kop 950_000 2200 7_575_600 3_000_000 standardProp761 > 0
+#guard exactHousing761Kop 950_000 2200 7_575_600 3_000_000 { standardProp761 with hasConfirmedCourtUtilityDebt3Y := true } = 0
+#guard
+  let net50 := jointExact761NetKop [(0, 1300)] [{ baseKop := 1_837_100, thresholdKop := 6_500_000, taperBps := 5000 }] 1_800_000 2200 7_575_600
+  let net40 := jointExact761NetKop [(0, 1300)] [{ baseKop := 1_837_100, thresholdKop := 6_500_000, taperBps := 4000 }] 1_800_000 2200 7_575_600
+  (net50 7_575_600 < net50 7_475_600) && (net40 7_475_600 ≤ net40 7_575_600)
+
+-- 11. Межотраслевой граф бланкетных зависимостей (v1.2)
+#guard
+  let g : List BlanketEdge := [
+    { srcNorm := "НК-ст284-ИТ", targetNorm := "ПП-реестр-ИТ", targetAct := "ПП-972", branch := "НК_РФ", isTargetActive := true },
+    { srcNorm := "ПП-реестр-ИТ", targetNorm := "Приказ-Минцифры-Бланкет", targetAct := "Приказ-711", branch := "ИНФОРМ_ПРАВО", isTargetActive := false }
+  ]
+  !(hasCycleIn g) &&
+  ("ПП-реестр-ИТ" ∈ cascadeAffectedAt g.length g) &&
+  ("НК-ст284-ИТ" ∈ cascadeAffectedAt (g.length + 1) g)
+#guard
+  let loopG : List BlanketEdge := [
+    { srcNorm := "Норма-Петля", targetNorm := "Норма-Петля", targetAct := "Омнибус-1", branch := "КОАП_РФ", isTargetActive := true }
+  ]
+  hasCycleIn loopG = true
+
+-- 12. Вечный битемпоральный дифф (v1.3): «бомба замедленного действия» 2027-01-01
+#guard
+  match proveForeverNonWorsening nkrfBase2026 nkrfBase2026 (ValidDate.mk! 2026 2 15) with
+  | .nonWorseningForever => true
+  | .worseningAt _ _ => false
+#guard
+  match proveForeverNonWorsening nkrfBase2026 nkrfTimeBomb2027 (ValidDate.mk! 2026 2 15) with
+  | .nonWorseningForever => false
+  | .worseningAt dt _ => dt.toYMD = 20270101
+#guard
+  match proveForeverEquiv nkrfBase2026 nkrfTimeBomb2027 (ValidDate.mk! 2026 2 15) with
+  | .equivForever => false
+  | .divergesAt dt _ => dt.toYMD = 20270101
 
 end RFLaw.Tests

@@ -1,5 +1,5 @@
 {
-  "version": "RFLaw v1.0.0",
+  "version": "RFLaw v2.0.0",
   "social": {
     "pm_family_rub": 75756,
     "pm_per_capita_rub": 18939,
@@ -429,7 +429,7 @@
       ]
     },
     "document_note": "ПРОТОКОЛ ПРОВЕРКИ ПРАВА НА ЕДИНОЕ ПОСОБИЕ (ПП РФ № 2330 + ПП РФ № 761, ядро Lean 4 RFLaw v1.0)\nСостав семьи: 2 взр., 2 дет. | Порог ПМ семьи: 75,756 ₽/мес | Заявленный доход: 75,756 ₽/мес | Вклады: 0 ₽/год | ЖКУ (ПП 761): 9,500 ₽/мес (МДД 22%).\nТекущий статус по ПП № 2330: Одобрено (условия ПП РФ № 2330 соблюдены) (ставка 50%, выплата 18,371 ₽/мес = 220,452 ₽/год).\nЗапас до обрыва дохода (1 ПМ): 0 ₽/мес | Запас/превышение по вкладам (1 ПМ = 18,939 ₽/год): +18,939 ₽/год.\nСтресс-тест +1 000 ₽/мес (ПП 2330): действующий закон -17,371 ₽/мес; бесшовный (seamlessBenefit_familyMonotone) +500 ₽/мес.\nТройной эффект (НДФЛ 13% + ПП 2330 + ПП 761 ЖКХ): текущий итог 84,279 ₽/мес (+1000 ₽ -> -17,501 ₽), реформа (joint_russian_reform_2026_monotone, минимум труда ≥25%): 84,279 ₽/мес (+1000 ₽ -> +470 ₽).",
-    "elapsed_ms": 36.9
+    "elapsed_ms": 34.4
   },
   "social_trap": {
     "pm_family_rub": 75756,
@@ -860,7 +860,7 @@
       ]
     },
     "document_note": "ПРОТОКОЛ ПРОВЕРКИ ПРАВА НА ЕДИНОЕ ПОСОБИЕ (ПП РФ № 2330 + ПП РФ № 761, ядро Lean 4 RFLaw v1.0)\nСостав семьи: 2 взр., 2 дет. | Порог ПМ семьи: 75,756 ₽/мес | Заявленный доход: 75,856 ₽/мес | Вклады: 0 ₽/год | ЖКУ (ПП 761): 9,500 ₽/мес (МДД 22%).\nТекущий статус по ПП № 2330: Среднедушевой доход превысил 1 ПМ семьи (ловушка бедности!) (ставка 0%, выплата 0 ₽/мес = 0 ₽/год).\nЗапас до обрыва дохода (1 ПМ): 0 ₽/мес | Запас/превышение по вкладам (1 ПМ = 18,939 ₽/год): +18,939 ₽/год.\nСтресс-тест +1 000 ₽/мес (ПП 2330): действующий закон +1,000 ₽/мес; бесшовный (seamlessBenefit_familyMonotone) +500 ₽/мес.\nТройной эффект (НДФЛ 13% + ПП 2330 + ПП 761 ЖКХ): текущий итог 65,995 ₽/мес (+1000 ₽ -> +870 ₽), реформа (joint_russian_reform_2026_monotone, минимум труда ≥25%): 84,326 ₽/мес (+1000 ₽ -> +470 ₽).",
-    "elapsed_ms": 35.9
+    "elapsed_ms": 33.3
   },
   "social_deposit_trap": {
     "pm_family_rub": 75756,
@@ -1291,7 +1291,7 @@
       ]
     },
     "document_note": "ПРОТОКОЛ ПРОВЕРКИ ПРАВА НА ЕДИНОЕ ПОСОБИЕ (ПП РФ № 2330 + ПП РФ № 761, ядро Lean 4 RFLaw v1.0)\nСостав семьи: 2 взр., 2 дет. | Порог ПМ семьи: 75,756 ₽/мес | Заявленный доход: 75,756 ₽/мес | Вклады: 19,039 ₽/год | ЖКУ (ПП 761): 9,500 ₽/мес (МДД 22%).\nТекущий статус по ПП № 2330: Проценты по банковским вкладам за год превысили 1 ПМ на человека! (ставка 0%, выплата 0 ₽/мес = 0 ₽/год).\nЗапас до обрыва дохода (1 ПМ): 0 ₽/мес | Запас/превышение по вкладам (1 ПМ = 18,939 ₽/год): -100 ₽/год.\nСтресс-тест +1 000 ₽/мес (ПП 2330): действующий закон +1,000 ₽/мес; бесшовный (seamlessBenefit_familyMonotone) +1,000 ₽/мес.\nТройной эффект (НДФЛ 13% + ПП 2330 + ПП 761 ЖКХ): текущий итог 65,908 ₽/мес (+1000 ₽ -> +870 ₽), реформа (joint_russian_reform_2026_monotone, минимум труда ≥25%): 65,908 ₽/мес (+1000 ₽ -> +870 ₽).",
-    "elapsed_ms": 37.4
+    "elapsed_ms": 33.3
   },
   "shield": {
     "case_label": "НК РФ: 0% НДС для общепита на УСН (побеждает 5% по lex specialis)",
@@ -1318,7 +1318,7 @@
       "rejected": true
     },
     "objection_text": "ПРАВОВАЯ ПОЗИЦИЯ / ВОЗРАЖЕНИЕ С ДОКАЗАТЕЛЬНЫМ СЕРТИФИКАТОМ LEAN 4 (RFLaw v5)\n1. Проверка темпоральной легальности акта (ФОИВ, опубликован 2026-02-01, Минюст=NONE): min законная дата=2026-02-11, нарушение барьера=ДА (АКТ НЕДЕЙСТВУЮЩИЙ).\n2. Статус решения по корпусу (nkrf_repaired_bill.rflaw на 2026-02-15): CERT_VERIFIED [SHA-256: 3ff4b9b11966677c].\n3. МОТИВИРОВКА[VERIFIED]: норма «Проект-ФЗ-Общепит-НДС0» (Проект-Поправка-2026) применима на 2026-02-15 | Гипотеза ((((режимУСН И отрасльОбщепит) И доходПредГод > 2000000000) И доходПредГод <= 2725000000)) доказана (7 шагов) при фактах [режимУСН=true, отрасльОбщепит=true, выбранПонижНДС=true, подакциз=false; доходПредГод=2500000000, доходТекГод=2500000000] | Исключения: исключения отсутствуют | Контр-нормы корпуса (10 шт.): не конкурируют/проиграли=10, не действуют=0, ложная гипотеза=0, заблокированы исключением=0 | Правовое последствие: СТАВКА(УСН_НДС, 0) | Всего проверено шагов вывода: 18",
-    "elapsed_ms": 38.0
+    "elapsed_ms": 38.4
   },
   "biz_usn": {
     "mode": "USN",
@@ -1333,7 +1333,7 @@
     "split_k2_cliff_net_saving_rub": 1750000.0,
     "split_k2_seamless_net_saving_rub": 750000.0,
     "split_k2_full_biz_net_saving_rub": 1750000,
-    "elapsed_ms": 35.7
+    "elapsed_ms": 33.3
   },
   "biz_usn_20m": {
     "mode": "USN",
@@ -1348,7 +1348,7 @@
     "split_k2_cliff_net_saving_rub": 750000.05,
     "split_k2_seamless_net_saving_rub": -249999.95,
     "split_k2_full_biz_net_saving_rub": 750000,
-    "elapsed_ms": 37.9
+    "elapsed_ms": 40.4
   },
   "biz_npd": {
     "mode": "NPD",
@@ -1360,7 +1360,7 @@
     "npd_tax_rub": 114000,
     "ndfl_tax_rub": 59800,
     "total_tax_rub": 173800,
-    "elapsed_ms": 35.4
+    "elapsed_ms": 50.2
   },
   "orv_draft": {
     "corpus_name": "nkrf_usn_nds_draft.rflaw",
@@ -1390,7 +1390,7 @@
       "LEX_SPECIALIS(ФОИВ-Ограничение-ЭЦП>ФОИВ-Регламент-ПриемДекл)"
     ],
     "orv_text": "ЗАКЛЮЧЕНИЕ ОРВ ЯДРА LEAN 4 (nkrf_usn_nds_draft.rflaw на дату 2026-02-15): ОТКЛОНИТЬ И НАПРАВИТЬ НА ДОРАБОТКУ\nПроверено норм: 11 | Сломанных бланкетов: 1 (НК-ст427-БланкетОКВЭД->ФОИВ-ПереченьОКВЭД-Задержка) | Мёртвых норм: 1 (Проект-Мертвая-Норма).\nНепротиворечивость CompleteProver: НЕТ — НК-164-п8-ставка5-2026:Проект-ФЗ-Общепит-НДС0:RATE_COLLISION.\nАвтосинтезатор BillRepair: предложено 5 минимальных поправок (REMOVE_DEAD(Проект-Мертвая-Норма); ALIGN_ENTRY(НК-ст427-БланкетОКВЭД,2026-03-02); LEX_SPECIALIS(Проект-ФЗ-Общепит-НДС0>НК-164-п8-ставка5-2026); LEX_SPECIALIS(Проект-ФЗ-Общепит-НДС0>НК-164-п8-ставка7-2026); LEX_SPECIALIS(ФОИВ-Ограничение-ЭЦП>ФОИВ-Регламент-ПриемДекл)).",
-    "elapsed_ms": 46.1
+    "elapsed_ms": 51.2
   },
   "orv_diff": {
     "corpus_name": "nkrf_usn_nds_draft.rflaw",
@@ -1584,34 +1584,78 @@
   },
   "semantic_diff_hike": {
     "valid": true,
+    "forever": false,
     "old_corpus": "nkrf_base_2026.rflaw",
     "new_corpus": "nkrf_hike_draft_2026.rflaw",
     "date": "2026-02-15",
     "non_worsening": false,
     "non_worsening_status": "WORSENING",
+    "worsening_date": "2026-02-15",
     "worsening_witness": {
       "bools": "режимУСН=1;подакциз=0;выбранПонижНДС=1",
       "ints": "доходТекГод=1500000001;доходПредГод=1499999999"
     },
     "equivalent": false,
     "equiv_status": "DIVERGES",
+    "diverges_date": "2026-02-15",
     "diverges_witness": {
       "bools": "режимУСН=1;подакциз=0;выбранПонижНДС=0",
       "ints": "доходТекГод=1500000001;доходПредГод=1499999999"
     },
-    "elapsed_ms": 38.5
+    "elapsed_ms": 35.8
   },
   "semantic_diff_same": {
     "valid": true,
+    "forever": false,
     "old_corpus": "nkrf_base_2026.rflaw",
     "new_corpus": "nkrf_base_2026.rflaw",
     "date": "2026-02-15",
     "non_worsening": true,
     "non_worsening_status": "NON_WORSENING",
+    "worsening_date": null,
     "worsening_witness": null,
     "equivalent": true,
     "equiv_status": "EQUIVALENT",
+    "diverges_date": null,
     "diverges_witness": null,
-    "elapsed_ms": 37.7
+    "elapsed_ms": 37.8
+  },
+  "temporal_diff_bomb": {
+    "valid": true,
+    "forever": true,
+    "old_corpus": "nkrf_base_2026.rflaw",
+    "new_corpus": "nkrf_timebomb_2027.rflaw",
+    "date": "2026-02-15",
+    "non_worsening": false,
+    "non_worsening_status": "WORSENING_AT",
+    "worsening_date": "2027-01-01",
+    "worsening_witness": {
+      "bools": "подакциз=0;выбранПонижНДС=1;режимУСН=1",
+      "ints": "доходТекГод=1500000001;доходПредГод=1499999999"
+    },
+    "equivalent": false,
+    "equiv_status": "DIVERGES_AT",
+    "diverges_date": "2027-01-01",
+    "diverges_witness": {
+      "bools": "подакциз=0;выбранПонижНДС=0;режимУСН=1",
+      "ints": "доходТекГод=1500000001;доходПредГод=1499999999"
+    },
+    "elapsed_ms": 43.4
+  },
+  "temporal_diff_same": {
+    "valid": true,
+    "forever": true,
+    "old_corpus": "nkrf_base_2026.rflaw",
+    "new_corpus": "nkrf_base_2026.rflaw",
+    "date": "2026-02-15",
+    "non_worsening": true,
+    "non_worsening_status": "NON_WORSENING_FOREVER",
+    "worsening_date": null,
+    "worsening_witness": null,
+    "equivalent": true,
+    "equiv_status": "EQUIV_FOREVER",
+    "diverges_date": null,
+    "diverges_witness": null,
+    "elapsed_ms": 43.5
   }
 }
