@@ -16,21 +16,22 @@ import RFLaw.Mechanism.JointTaxBenefit
 namespace RFLaw.Social
 open RFLaw.Mechanism
 
-/-- Имущественный и судебный профиль заявителя на жилищную субсидию (ч. 1–5 ст. 159 ЖК РФ). -/
+/-- Имущественный и судебный профиль заявителя на жилищную субсидию (ч. 1–5 ст. 159 ЖК РФ,
+    п. 27 ПП РФ № 761 — ограничение фактическими расходами на оплату ЖКУ). -/
 structure PropertyProfile761 where
   areaPerPersonTenthsM2        : Nat
   normAreaTenthsM2             : Nat
   hasConfirmedCourtUtilityDebt3Y : Bool
   isResidentOwnerOrTenant      : Bool
+  actualJkuKop                 : Option Nat := none
   deriving Repr, DecidableEq
 
-/-- Базовая допустимость по ч. 1, 5 ст. 159 ЖК РФ (наличие основания пользования/собственности,
-    соблюдение регионального стандарта нормативной площади и отсутствие подтверждённой
-    вступившим в силу судебным актом задолженности по ЖКУ за последние 3 года). -/
+/-- Базовая допустимость по ч. 1, 5 ст. 159 ЖК РФ (наличие основания пользования/собственности
+    и отсутствие подтверждённой вступившим в силу судебным актом задолженности по ЖКУ за 3 года;
+    превышение нормативной площади участвует в расчёте стандарта, но не служит общим отказом). -/
 def exactHousing761Eligible (prop : PropertyProfile761) : Bool :=
-  prop.isResidentOwnerOrTenant &&
   !prop.hasConfirmedCourtUtilityDebt3Y &&
-  decide (prop.areaPerPersonTenthsM2 ≤ prop.normAreaTenthsM2)
+  prop.isResidentOwnerOrTenant
 
 /-- Точный числитель собственного платежа семьи (масштаб `10000 * pmFamKop`) по п. 23 ПП № 761:
     при `incKop ≤ pmFamKop` применяется квадратичный коэффициент `K = incKop / pmFamKop`,
@@ -48,11 +49,16 @@ def exactOwnShare761Kop (mddBps pmFamKop incKop : Nat) : Nat :=
   else
     exactOwnShareBigNum mddBps pmFamKop incKop / (10000 * pmFamKop)
 
-/-- Точный размер ежемесячной субсидии на ЖКУ (коп./мес) с учётом К=Y/ПМ и ч. 5 ст. 159 ЖК РФ. -/
+/-- Точный размер ежемесячной субсидии на ЖКУ (коп./мес) с учётом К=Y/ПМ, ч. 5 ст. 159 ЖК РФ
+    и ограничения фактическими расходами на ЖКУ (п. 27 ПП РФ № 761). -/
 def exactHousing761Kop
     (jkuNormKop mddBps pmFamKop incKop : Nat) (prop : PropertyProfile761) : Nat :=
   if !exactHousing761Eligible prop then 0
-  else jkuNormKop - exactOwnShare761Kop mddBps pmFamKop incKop
+  else
+    let raw := jkuNormKop - exactOwnShare761Kop mddBps pmFamKop incKop
+    match prop.actualJkuKop with
+    | none => raw
+    | some act => min raw act
 
 /-- Совокупный чистый доход семьи при маржинальном налоге `bs`, портфеле пособий `rs`
     и точной квадратичной жилищной субсидии ПП № 761 под единым знаменателем `10000 * pmFamKop`. -/
@@ -231,10 +237,10 @@ private theorem sumTaperBps_append_single (rs : List SeamlessBenefitSpec) (s : S
   | nil => simp [sumTaperBps]
   | cons r tl ih => simp [sumTaperBps, ih, Nat.add_assoc]
 
-/-- Теорема 6 (главная теорема композиционной стабильности с точным ПП РФ № 761):
-    при точном квадратичном расчёте K = Y / ПМ гарантированная монотонность всей
-    системы налогов и пособий достигается тогда и только тогда, когда в сумму
-    маржинальных ставок заложен двойной предел `2 * mddBps` (`+ 2 * 22% = +44%`). -/
+/-- Теорема 6 (достаточное условие композиционной стабильности с точным ПП РФ № 761):
+    если сумма ставок налогов, снижения пособий и двойного предела `2 * mddBps` не превышает
+    100% (`≤ 10000`), то совокупный чистый доход не убывает (достаточность; обратное в общем
+    случае не обязательно при нулевом стандарте ЖКУ). -/
 theorem jointExact761_monotone_sharp_bound
     (bs : List (Nat × Nat)) (rs : List SeamlessBenefitSpec)
     (jkuNormKop mddBps pmFamKop : Nat)
@@ -318,5 +324,13 @@ theorem housing761_court_debt_cliff
   refine ⟨?_, by decide⟩
   unfold exactHousing761Kop exactHousing761Eligible
   simp
+
+/-- Теорема 8 (ч. 1 ст. 159 ЖК РФ и п. 27 ПП РФ № 761): превышение норматива площади на 0.1 м²
+    само по себе не обнуляет субсидию (`177 078` коп. сохраняется), а фактические расходы
+    ограничивают итоговый размер субсидии сверху. -/
+theorem housing761_area_exceed_not_disqualifying :
+    exactHousing761Kop 1_800_000 2200 7_575_600 7_475_600 { standardProp761 with areaPerPersonTenthsM2 := 181 } = 177_078 ∧
+    exactHousing761Kop 1_800_000 2200 7_575_600 7_475_600 { standardProp761 with actualJkuKop := some 100_000 } = 100_000 := by
+  decide
 
 end RFLaw.Social

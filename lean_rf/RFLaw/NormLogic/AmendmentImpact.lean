@@ -34,33 +34,49 @@ open RFLaw.VerifiedBills
 def effectPresent (e : DeonticEffect) (wins : List LegalNorm) : Bool :=
   wins.any (fun n => n.effect == e)
 
-/-- Критерий ухудшения правового положения гражданина (ст. 55 Конституции РФ, п. 2 ст. 5 НК РФ):
-    1) выросла налоговая ставка (`r1 < r2`) по тому же объекту;
-    2) исчезло гарантированное право гражданина (`citizenRight`);
-    3) появился новый запрет (`forbidden`), которого не было в прежней редакции. -/
-def worsensOutcome (winsBefore winsAfter : List LegalNorm) : Bool :=
-  let taxHike := winsBefore.any (fun nb =>
-    match nb.effect with
-    | .taxRate obj r1 =>
-        winsAfter.any (fun na =>
-          match na.effect with
-          | .taxRate obj2 r2 => obj == obj2 && r1 < r2
-          | _ => false)
-    | _ => false)
-  let lostRight := winsBefore.any (fun nb =>
-    match nb.effect with
-    | .citizenRight _ _ => !(effectPresent nb.effect winsAfter)
-    | _ => false)
-  let newBan := winsAfter.any (fun na =>
-    match na.effect with
-    | .forbidden _ _ => !(effectPresent na.effect winsBefore)
-    | _ => false)
-  taxHike || lostRight || newBan
-
 /-- Две редакции закона порождают эквивалентный набор правовых последствий. -/
 def sameOutcomes (wins1 wins2 : List LegalNorm) : Bool :=
   wins1.all (fun n => effectPresent n.effect wins2) &&
   wins2.all (fun n => effectPresent n.effect wins1)
+
+/-- Критерий ухудшения правового положения гражданина (ст. 55 Конституции РФ, п. 2 ст. 5 НК РФ):
+    1) выросла налоговая ставка (`r1 < r2`) по тому же объекту;
+    2) появился новый положительный налог по объекту, где ранее ставки не было;
+    3) исчезло гарантированное право гражданина (`citizenRight`);
+    4) появился новый запрет (`forbidden`) или новая обязанность (`obligatory`).
+    Самосравнение (`sameOutcomes = true`) рефлексивно возвращает `false`. -/
+def worsensOutcome (winsBefore winsAfter : List LegalNorm) : Bool :=
+  if sameOutcomes winsBefore winsAfter then false
+  else
+    let taxHike := winsBefore.any (fun nb =>
+      match nb.effect with
+      | .taxRate obj r1 =>
+          winsAfter.any (fun na =>
+            match na.effect with
+            | .taxRate obj2 r2 => obj == obj2 && r1 < r2
+            | _ => false)
+      | _ => false)
+    let newTax := winsAfter.any (fun na =>
+      match na.effect with
+      | .taxRate obj r2 =>
+          r2 > 0 && !(winsBefore.any (fun nb =>
+            match nb.effect with
+            | .taxRate obj2 _ => obj == obj2
+            | _ => false))
+      | _ => false)
+    let lostRight := winsBefore.any (fun nb =>
+      match nb.effect with
+      | .citizenRight _ _ => !(effectPresent nb.effect winsAfter)
+      | _ => false)
+    let newBan := winsAfter.any (fun na =>
+      match na.effect with
+      | .forbidden _ _ => !(effectPresent na.effect winsBefore)
+      | _ => false)
+    let newOblig := winsAfter.any (fun na =>
+      match na.effect with
+      | .obligatory _ _ _ => !(effectPresent na.effect winsBefore)
+      | _ => false)
+    taxHike || newTax || lostRight || newBan || newOblig
 
 def NonWorseningOn (oldCorpus newCorpus : List LegalNorm) (d : ValidDate) : Prop :=
   ∀ env : FactEnv, worsensOutcome (winningNorms oldCorpus d env) (winningNorms newCorpus d env) = false
@@ -508,9 +524,25 @@ def nkrfHikeDraft2026 : List LegalNorm :=
       branch := .nkRF, normClass := .substantiveCalc, definitionScope := "гл.21_НК_РФ",
       premise := .and (.bVar "режимУСН") (.and (.bVar "выбранПонижНДС")
         (.and (.or (.intCmp "доходПредГод" .gt 1_500_000_000) (.intCmp "доходТекГод" .gt 1_500_000_000))
-              (.and (.intCmp "доходПредГод" .le 2_725_000_000) (.intCmp "доходТекГод" .le 2_725_000_000)))),
+              (.and (.intCmp "доходПредГод" .le 27_250_000_000) (.intCmp "доходТекГод" .le 27_250_000_000)))),
       exceptions := [.bVar "подакциз"],
       effect := .taxRate "УСН_НДС" 500 } ]
+
+/-- Рефлексивность отсутствия ухудшения: самосравнение любого набора норм никогда не
+    сигнализирует об ухудшении. -/
+theorem worsensOutcome_self (wins : List LegalNorm) :
+    worsensOutcome wins wins = false := by
+  have hSame : sameOutcomes wins wins = true := by
+    unfold sameOutcomes
+    have hAll : wins.all (fun n => effectPresent n.effect wins) = true := by
+      rw [List.all_eq_true]
+      intro x hx
+      unfold effectPresent
+      exact List.any_eq_true.mpr ⟨x, hx, beq_self_eq_true x.effect⟩
+    simp [hAll]
+  unfold worsensOutcome
+  rw [hSame]
+  rfl
 
 /-- Теорема 6 (конструктивное опровержение допустимости ухудшения, ст. 5 НК РФ):
     для поправки о снижении порога НДС 20M → 15M предъявляется конкретный

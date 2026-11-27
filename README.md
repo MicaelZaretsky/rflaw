@@ -1,11 +1,11 @@
-# RFLaw (`v2.0.0`) — Доказательное право, механизм-дизайн, битемпоральный дифф и «Правовой Щит Гражданина» на Lean 4
+# RFLaw (`v2.0.1`) — Доказательное право, механизм-дизайн, битемпоральный дифф и «Правовой Щит Гражданина» на Lean 4
 
 > **Live Interactive Demo (GitHub Pages):** https://micaelzaretsky.github.io/rflaw/
 >
 > **Research Paper & Reproducibility:** [`paper/rflaw_v2_arxiv.tex`](paper/rflaw_v2_arxiv.tex), [`paper/references.bib`](paper/references.bib), [`paper/reproduce_all.py`](paper/reproduce_all.py)
 >
-> **English Summary:** **RFLaw v2.0** is an open-source, machine-verified legal & fiscal engineering framework for Russian law built in **Lean 4.24.0 (`stdlib`-only, no `Mathlib`)** with a zero-CDN interactive web studio (`RFLaw Studio v2.0`). It proves **126 universal theorems** across **20 modules** (`0 sorryAx`, `0 Lean.ofReduceBool`, **27/27** real source mutations killed, **89/89** Russian federal subjects benchmarked under both PP~RF~No.~2330 and exact quadratic PP~RF~No.~761 $K = Y/\mathrm{PM}$, **16/16** multi-branch `SOZD-16` legislative corpora / **40 norms**, and **11/11** golden tax oracle checks). Version `2.0.0` adds (1) exact quadratic PP~761 housing subsidy proving naive 50\% child-benefit tapers fail in **84/89 regions**; (2) cross-branch blanket dependency contagion & cycles (`Blanket/CrossGraph.lean`); and (3) a **forever bitemporal semantic diff** ($\forall d \ge d_0,\;\forall \mathrm{env}$) built via $\mathrm{snapDate} \times \mathrm{snapEnvFor}$ that catches delayed ``legislative time-bombs'' such as `nkrf_timebomb_2027.rflaw` at examination time.
-> See [`examples/api_quickstart.py`](examples/api_quickstart.py), [`CONTRIBUTING.md`](CONTRIBUTING.md), and the 4 v2.0 monographs ([Essay 1](17_Эссе_1_Точная_Модель_ПП761_Квадратичный_Коэффициент_K_и_Имущественный_Ценз.md), [Essay 2](18_Эссе_2_Реальные_Законопроекты_СОЗД_Омнибусы_и_Перекрестные_Бланкеты.md), [Essay 3](19_Эссе_3_Вечный_Битемпоральный_Семантический_Дифф_Квантификация_По_Времени.md), [Essay 4](20_Эссе_4_Научная_Парадигма_Доказательного_Права_Критика_Рецензента_2_и_Будущее_RFLaw.md)).
+> **English Summary:** **RFLaw v2.0.1** is an open-source, machine-verified legal & fiscal engineering framework for Russian law built in **Lean 4.24.0 (`stdlib`-only, no `Mathlib`)** with a zero-CDN interactive web studio (`RFLaw Studio v2.0.1`). It proves **132 universal theorems** across **20 modules** (`0 sorryAx`, `0 Lean.ofReduceBool`, **27/27** real source mutations killed, **52,000/52,000** differential fiscal oracle checks with `0` mismatches, **89/89** Russian federal subjects benchmarked under both PP~RF~No.~2330 and exact quadratic PP~RF~No.~761 $K = Y/\mathrm{PM}$, **16/16** multi-branch `SOZD-16` legislative corpora / **40 norms**, and **11/11** golden tax oracle checks). Version `2.0.1` hardens every module against independent audit findings: strict duplicate-ID & priority-cycle rejection, complete-fact `ExplicitEnv` proof certificates (`CERT_INCOMPLETE_FACTS`), corrected 2026 NK~RF limits (`272.5M` / `490.5M` RUB), exact `>` step equality and optional 8-MROT/closed-account rules in PP~2330, honest `raw 0/89` vs active-subsidy stress-test `84/89` reporting for PP~761, `5-FZ` (`pub + 11`) & `247-FZ` calendar window checks, reflexive `worsensOutcome`, and semantic tautology checking in `auditPP96v2`.
+> See [`examples/api_quickstart.py`](examples/api_quickstart.py), [`CONTRIBUTING.md`](CONTRIBUTING.md), [`CHANGELOG.md`](CHANGELOG.md), and the 4 v2.0 monographs ([Essay 1](17_Эссе_1_Точная_Модель_ПП761_Квадратичный_Коэффициент_K_и_Имущественный_Ценз.md), [Essay 2](18_Эссе_2_Реальные_Законопроекты_СОЗД_Омнибусы_и_Перекрестные_Бланкеты.md), [Essay 3](19_Эссе_3_Вечный_Битемпоральный_Семантический_Дифф_Квантификация_По_Времени.md), [Essay 4](20_Эссе_4_Научная_Парадигма_Доказательного_Права_Критика_Рецензента_2_и_Будущее_RFLaw.md)).
 
 ---
 
@@ -17,15 +17,15 @@
 - лишний **`1 ₽` выручки** сверх `20 млн ₽` по 425-ФЗ включает 5% НДС на весь оборот (`1 000 000 ₽`, [TaxTrilemma.lean](lean_rf/RFLaw/Mechanism/TaxTrilemma.lean)), создавая колоссальный стимул к дроблению бизнеса;
 - ведомства применяют приказы ФОИВ без регистрации Минюста или задним числом (`Temporal.lean`), а законопроекты принимаются с внутренними коллизиями.
 
-**RFLaw v2.0.0** превращает проверку этих свойств из спора мнений в **машинную теорему Lean 4** и живой веб-инструмент для граждан, юристов, предпринимателей и разработчиков законодательства.
+**RFLaw v2.0.1** превращает проверку этих свойств из спора мнений в **машинную теорему Lean 4** и живой веб-инструмент для граждан, юристов, предпринимателей и разработчиков законодательства.
 
-| Метрика доверия (`v2.0.0`) | Значение | Где проверить |
+| Метрика доверия (`v2.0.1`) | Значение | Где проверить |
 | --- | --- | --- |
-| **Доказанные теоремы Lean 4.24.0** | **`126` универсальных теорем** (`20` модулей, `0 sorryAx`, `0 ofReduceBool`) | [`lean_rf/RFLaw/Audit.lean`](lean_rf/RFLaw/Audit.lean), [`axioms_v20_audit.log`](tools_and_data/results/axioms_v20_audit.log) |
+| **Доказанные теоремы Lean 4.24.0** | **`132` универсальных теорем** (`20` модулей, `0 sorryAx`, `0 ofReduceBool`) | [`lean_rf/RFLaw/Audit.lean`](lean_rf/RFLaw/Audit.lean), [`axioms_v20_audit.log`](tools_and_data/results/axioms_v20_audit.log) |
 | **Мутационное тестирование исходников** | **`27 / 27` убито (`100.0%`)** | [`tools_and_data/mutation_test.py`](tools_and_data/mutation_test.py), [`v20_mutation_report.json`](tools_and_data/results/v20_mutation_report.json) |
-| **Точная ПП № 761 (89 субъектов РФ)** | **`84 / 89` ломаются при 50% taper → `89 / 89` монотонны по точной границе** (`EMTR` `19.9%–43.9%`) | [`tools_and_data/benchmark_pp761_exact_89.py`](tools_and_data/benchmark_pp761_exact_89.py), [`v11_pp761_89_report.json`](tools_and_data/results/v11_pp761_89_report.json) |
+| **Точная ПП № 761 (89 субъектов РФ)** | **стресс-тест активной субсидии `84 / 89` (базовая таблица `0 / 89`) → `89 / 89` монотонны по достаточной границе (`→`)** | [`tools_and_data/benchmark_pp761_exact_89.py`](tools_and_data/benchmark_pp761_exact_89.py), [`v11_pp761_89_report.json`](tools_and_data/results/v11_pp761_89_report.json) |
 | **Бенчмарк СОЗД-16 и CrossGraph** | **`16 / 16` корпусов** (`40` норм, `12` чистых, `3` коллизии, каскад `3 → 5`) | [`tools_and_data/sozd_benchmark.py`](tools_and_data/sozd_benchmark.py), [`v12_sozd_benchmark.json`](tools_and_data/results/v12_sozd_benchmark.json) |
-| **Эталонные расчёты ФНС / налогов** | **`11 / 11` пройдено** + 52 000 дифф-проверок | [`tools_and_data/golden_fns_verify.py`](tools_and_data/golden_fns_verify.py), [`v2_golden_fns.json`](tools_and_data/results/v2_golden_fns.json) |
+| **Эталонные расчёты ФНС / налогов** | **`11 / 11` ФНС + `52 000 / 52 000` дифф-проверок** (`0` ошибок, `BIZ_V2`/`NPD_V2`/`NDFL`) | [`tools_and_data/golden_fns_verify.py`](tools_and_data/golden_fns_verify.py), [`tools_and_data/nkrf_oracle.py`](tools_and_data/nkrf_oracle.py), [`exp2_diff_results.json`](tools_and_data/results/exp2_diff_results.json) |
 | **Статья arXiv + Веб-студия + Pages** | LaTeX + `reproduce_all.py`, `Zero-CDN` UI, интерактивный GitHub Pages | [`paper/rflaw_v2_arxiv.tex`](paper/rflaw_v2_arxiv.tex), [`docs/index.html`](docs/index.html) |
 | **Лицензия** | `MIT` | [`LICENSE`](LICENSE) |
 
@@ -53,7 +53,7 @@ python tools_and_data/citizen_shield_app.py --port 8765
 ```
 Откройте в браузере `127.0.0.1:8765`.
 - По умолчанию открывается **простой режим** для человека (обзор обрывов, симулятор семьи и вкладов ПП № 2330, проверка отказа/штрафа с готовым письмом, радар УСН/НПД, кабинет ОРВ).
-- Неброская кнопка **`Режим Pro`** внизу левого меню включает полный каталог **105 теорем**, шпаргалку синтаксиса Lean 4, аудит аксиом, песочницу ставок, редактор `.rflaw` и отчёт **21 мутационной атаки**.
+- Неброская кнопка **`Режим Pro`** внизу левого меню включает полный каталог **132 теорем**, шпаргалку синтаксиса Lean 4, аудит аксиом, песочницу ставок, редактор `.rflaw` и отчёт **27 мутационных атак**.
 - Без запуска сервера можно сразу открыть интерактивный статический снимок для GitHub Pages: [`docs/index.html`](docs/index.html) (или [`tools_and_data/results/citizen_shield_demo.html`](tools_and_data/results/citizen_shield_demo.html)).
 
 ---
@@ -64,7 +64,7 @@ python tools_and_data/citizen_shield_app.py --port 8765
    - Нативный бинарник принимает табулированные команды (`SOCIAL_CHECK`, `JOINT_CHECK`, `HOUSING761_EXACT`, `CHECK_CROSS_GRAPH`, `SEMANTIC_DIFF`, `TEMPORAL_SEMANTIC_DIFF`, `SEAMLESS_VS_CLIFF`, `CHECK_ENTRY`, `PRODUCE_CERT`, `PROVE_CONSISTENT`, `SYNTH_REPAIR`, `BIZ_V2`, `NPD_V2`) через `stdin`.
    - Готовый рабочий пример на чистом Python без сторонних библиотек: [`examples/api_quickstart.py`](examples/api_quickstart.py).
 2. **Как локальный HTTP JSON API**
-   - `GET /api/math` — полный индекс 126 теорем Lean 4 и мутационного аудита (27/27).
+   - `GET /api/math` — полный индекс 132 теорем Lean 4 и мутационного аудита (27/27).
    - `POST /api/social`, `/api/shield`, `/api/biz`, `/api/orv`, `/api/orv_diff`, `/api/orv_custom`, `/api/semantic_diff`, `/api/temporal_semantic_diff` — вычисления, вечный битемпоральный дифф и сертификаты из скомпилированного ядра Lean.
 3. **Как библиотеку Lean 4 (`import RFLaw`)**
    - Модули `HousingSubsidy761`, `CrossGraph`, `TemporalAmendmentImpact`, `JointTaxBenefit`, `AmendmentImpact`, `TaxTrilemma`, `UniversalBenefit`, `Certificate`, `CompleteProver`, `BillRepair`, `Temporal`, `Bitemporal`, `Hierarchy` подключаются напрямую в смежных проектах формального права и механизм-дизайна.
@@ -75,7 +75,9 @@ python tools_and_data/citizen_shield_app.py --port 8765
 
 ## Границы формализации (честно о пределах)
 
-В духе школы `LegalLean` система **запрещает** алгоритмам подменять живого судью там, где норма содержит оценочное понятие (*«открытая текстура» Харта*: `ст. 333 ГК РФ`, `ст. 54.1 НК РФ`, `п. 2 ст. 39 СК РФ`, `ст. 2.9 КоАП РФ`). При столкновении с конструктором `.hart` ядро останавливается и выводит эскалацию человеку (`CERT_HART_ESCALATION`). Конструктивное доказательство невозможности для `п. 2 ст. 39 СК РФ` зафиксировано в [`FamilySec39.lean`](lean_rf/RFLaw/Semantic/FamilySec39.lean).
+- В духе школы `LegalLean` система **запрещает** алгоритмам подменять живого судью там, где норма содержит оценочное понятие (*«открытая текстура» Харта*: `ст. 333 ГК РФ`, `ст. 54.1 НК РФ`, `п. 2 ст. 39 СК РФ`, `ст. 2.9 КоАП РФ`). При столкновении с конструктором `.hart` ядро останавливается и выводит эскалацию человеку (`CERT_HART_ESCALATION`). При неполноте фактов в сертификате ядро также отказывает в выдаче `CERT_VERIFIED` (`CERT_INCOMPLETE_FACTS` на базе `ExplicitEnv`). Конструктивное доказательство невозможности для `п. 2 ст. 39 СК РФ` зафиксировано в [`FamilySec39.lean`](lean_rf/RFLaw/Semantic/FamilySec39.lean).
+- **Разделение двух налоговых моделей:** `cliffVatKop` (`TaxTrilemma.lean`) моделирует годовой/прошлогодний порог ставки для анализа трилеммы дробления, тогда как `calcBusinessMonthly` (`NKRF/USN_NDS.lean`) моделирует помесячное возникновение НДС со следующего месяца (п. 5 ст. 145, п. 8 ст. 164 НК РФ).
+- **Уточнение меток и границ:** `FamilyIncomeMonotone` означает **неубывание** (`f x ≤ f y`); `jointExact761_monotone_sharp_bound` формулирует **достаточное условие** (`→`); `BillRepair` выполняет ограниченный жадный first-fit ремонт; в бенчмарке ПП № 761 по 89 субъектам `84/89` относится к **стресс-тесту активной субсидии** у порога ПМ (при `0/89` по голой базовой таблице `housing_norm_4` в точке `Y = ПМ/2`).
 
 ---
 

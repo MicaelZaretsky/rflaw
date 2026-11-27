@@ -171,3 +171,11 @@ import RFLaw
 #print axioms RFLaw.NormLogic.proveForeverNonWorsening_witness_refutes
 #print axioms RFLaw.NormLogic.proveForeverEquiv_sound
 #print axioms RFLaw.NormLogic.timeBomb_amendment_caught_forever
+
+-- 21. Исправления по итогам независимого аудита (5-ФЗ, 247-ФЗ, циклы, сертификаты, 81-ФЗ, ПП 761)
+#print axioms RFLaw.Core.Temporal.mandatory247_effectiveIsWindow
+#print axioms RFLaw.NormLogic.priorityCycle_refutes_consistency
+#print axioms RFLaw.NormLogic.worsensOutcome_self
+#print axioms RFLaw.ProofCarrying.verifyCert_no_conflicting_winner
+#print axioms RFLaw.Social.universalBenefit_equality_steps
+#print axioms RFLaw.Social.housing761_area_exceed_not_disqualifying

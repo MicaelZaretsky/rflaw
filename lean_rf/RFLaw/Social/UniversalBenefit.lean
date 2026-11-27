@@ -26,6 +26,9 @@ structure FamilyProfile where
   mrotKop                   : Nat
   minMrotMult               : Nat
   hasValidZeroIncomeReason  : Bool
+  adultIncomesAnnualKop     : Option (List Nat) := none
+  adultValidZeroReasons     : Option (List Bool) := none
+  depositClosed6MonthsAgo   : Bool := false
   deriving Repr, DecidableEq
 
 inductive BenefitDenialReason where
@@ -53,22 +56,32 @@ def calcCurrentUniversalBenefit (p : FamilyProfile) : CurrentBenefitResult :=
   else if p.monthlyIncomeKop > pmFamilyKop then
     { eligible := false, ratePct := 0, monthlyBenefitKop := 0, annualBenefitKop := 0,
       denial := .incomeAbovePM, monthlyMarginToPmCliffKop := 0 }
-  else if p.annualDepositInterestKop > p.pmPerCapitaKop then
+  else if !p.depositClosed6MonthsAgo && p.annualDepositInterestKop > p.pmPerCapitaKop then
     { eligible := false, ratePct := 0, monthlyBenefitKop := 0, annualBenefitKop := 0,
       denial := .depositAbovePM, monthlyMarginToPmCliffKop := pmFamilyKop - p.monthlyIncomeKop }
-  else if !p.hasValidZeroIncomeReason && p.monthlyIncomeKop * 12 < p.adults * p.minMrotMult * p.mrotKop then
-    { eligible := false, ratePct := 0, monthlyBenefitKop := 0, annualBenefitKop := 0,
-      denial := .belowMinMrotRule, monthlyMarginToPmCliffKop := pmFamilyKop - p.monthlyIncomeKop }
   else
-    let b50 := (p.children * p.pmChildKop * 5000) / 10000
-    let b75 := (p.children * p.pmChildKop * 7500) / 10000
-    let b100 := p.children * p.pmChildKop
-    let (pct, mon) :=
-      if p.monthlyIncomeKop + b50 >= pmFamilyKop then (50, b50)
-      else if p.monthlyIncomeKop + b75 >= pmFamilyKop then (75, b75)
-      else (100, b100)
-    { eligible := true, ratePct := pct, monthlyBenefitKop := mon, annualBenefitKop := mon * 12,
-      denial := .none, monthlyMarginToPmCliffKop := pmFamilyKop - p.monthlyIncomeKop }
+    let failsMrot :=
+      match p.adultIncomesAnnualKop with
+      | none => !p.hasValidZeroIncomeReason && p.monthlyIncomeKop * 12 < p.adults * p.minMrotMult * p.mrotKop
+      | some incs =>
+          let reasons := p.adultValidZeroReasons.getD []
+          (List.range incs.length).any fun i =>
+            let incI := incs.getD i 0
+            let rsnI := reasons.getD i false
+            !rsnI && incI < p.minMrotMult * p.mrotKop
+    if failsMrot then
+      { eligible := false, ratePct := 0, monthlyBenefitKop := 0, annualBenefitKop := 0,
+        denial := .belowMinMrotRule, monthlyMarginToPmCliffKop := pmFamilyKop - p.monthlyIncomeKop }
+    else
+      let b50 := (p.children * p.pmChildKop * 5000) / 10000
+      let b75 := (p.children * p.pmChildKop * 7500) / 10000
+      let b100 := p.children * p.pmChildKop
+      let (pct, mon) :=
+        if p.monthlyIncomeKop + b50 > pmFamilyKop then (50, b50)
+        else if p.monthlyIncomeKop + b75 > pmFamilyKop then (75, b75)
+        else (100, b100)
+      { eligible := true, ratePct := pct, monthlyBenefitKop := mon, annualBenefitKop := mon * 12,
+        denial := .none, monthlyMarginToPmCliffKop := pmFamilyKop - p.monthlyIncomeKop }
 
 def totalCurrentMonthlyKop (p : FamilyProfile) : Nat :=
   p.monthlyIncomeKop + (calcCurrentUniversalBenefit p).monthlyBenefitKop
@@ -122,8 +135,7 @@ theorem universalBenefit_violates_familyMonotone :
   omega
 
 /-- Теорема 4 (главная теорема реформы): при любой ставке постепенного снижения
-    `taperBps ≤ 10000` (≤ 100%) каждый лишний заработанный рубль строго увеличивает
-    или сохраняет итоговый доход семьи. -/
+    `taperBps ≤ 10000` (≤ 100%) итоговый доход семьи не убывает (`f x ≤ f y` при `x ≤ y`). -/
 theorem seamlessBenefit_familyMonotone (base th taperBps : Nat) (hTaper : taperBps ≤ 10000) :
     FamilyIncomeMonotone (totalSeamlessMonthlyKop base th taperBps) := by
   intro x y hxy
@@ -157,5 +169,14 @@ theorem seamlessBenefit_preserves_poorest (base th taperBps inc : Nat) (hLe : in
 theorem seamlessBenefit_default2026_monotone (base th : Nat) :
     FamilyIncomeMonotone (totalSeamlessMonthlyKop base th defaultSeamlessTaperBps) :=
   seamlessBenefit_familyMonotone base th defaultSeamlessTaperBps (by decide)
+
+/-- Теорема 7 (равенство на ступенях по ст. 10 81-ФЗ):
+    точное равенство `доход + 50% == ПМ` и `доход + 75% == ПМ` допускает переход
+    на повышенную ступень (75% и 100% соответственно), а закрытый счёт не лишает права. -/
+theorem universalBenefit_equality_steps :
+    (calcCurrentUniversalBenefit (cashierFamily2026 5_738_500 0)).ratePct = 75 ∧
+    (calcCurrentUniversalBenefit (cashierFamily2026 4_819_950 0)).ratePct = 100 ∧
+    (calcCurrentUniversalBenefit { cashierFamily2026 7_575_600 5_000_000 with depositClosed6MonthsAgo := true }).eligible = true := by
+  decide
 
 end RFLaw.Social

@@ -528,6 +528,24 @@ def handle_shield(payload: dict) -> dict:
             "motivation": f"Машина доказательно остановилась перед оценочным понятием Харта [{p_cols[2]}] в норме {p_cols[1]}.",
             "sha256_short": sha,
         }
+    elif p_cols[0] == "CERT_INCOMPLETE_FACTS":
+        cert_info = {
+            "status": "CERT_INCOMPLETE_FACTS",
+            "winner_id": p_cols[1],
+            "proof_steps": 0,
+            "effect": "НЕПОЛНЫЕ ФАКТЫ (ОТКАЗ В СЕРТИФИКАТЕ)",
+            "motivation": f"Недостаточно явно заданных фактов для нормы {p_cols[1]}: {p_cols[2] if len(p_cols) > 2 else 'уточните факты'}.",
+            "sha256_short": sha,
+        }
+    elif p_cols[0] == "CERT_CONFLICT":
+        cert_info = {
+            "status": "CERT_CONFLICT",
+            "winner_id": p_cols[1] if len(p_cols) > 1 else "CONFLICT",
+            "proof_steps": 0,
+            "effect": "ОТКАЗ СЕРТИФИКАЦИИ: КОЛЛИЗИЯ / ЦИКЛ",
+            "motivation": f"Выявлена неразрешённая коллизия или цикл приоритетов в корпусе норм ({p_cols[1] if len(p_cols) > 1 else ''}).",
+            "sha256_short": sha,
+        }
     else:
         raise RuntimeError(f"Unexpected PRODUCE_CERT line: {outs[1]}")
 
@@ -1028,7 +1046,7 @@ def run_smoke_test() -> None:
                 assert "http://" not in body and "https://" not in body, f"External link found in {route}"
                 if route == "/api/math":
                     mcat = json.loads(body)
-                    exp_thms = 126 if (RES_DIR / "axioms_v20_audit.log").exists() else (105 if (RES_DIR / "axioms_v10_audit.log").exists() else 91)
+                    exp_thms = 132 if (RES_DIR / "axioms_v20_audit.log").exists() else (105 if (RES_DIR / "axioms_v10_audit.log").exists() else 91)
                     exp_muts = 27 if (RES_DIR / "v20_mutation_report.json").exists() else (21 if (RES_DIR / "v10_mutation_report.json").exists() else 17)
                     assert mcat["total_theorems"] == exp_thms, f"Expected {exp_thms} theorems, got {mcat['total_theorems']}"
                     assert mcat["sorry_count"] == 0 and mcat["reduce_bool_count"] == 0
@@ -1133,7 +1151,7 @@ def run_smoke_test() -> None:
             assert custom_orv["valid"] is True and custom_orv["norms_count"] >= 1
 
         snapshot = {
-            "version": "RFLaw v2.0.0",
+            "version": "RFLaw v2.0.1",
             "social": soc_ok,
             "social_trap": soc_trap,
             "social_deposit_trap": soc_dep,

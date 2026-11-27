@@ -124,3 +124,9 @@
 'RFLaw.NormLogic.proveForeverNonWorsening_witness_refutes' depends on axioms: [propext, Quot.sound]
 'RFLaw.NormLogic.proveForeverEquiv_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'RFLaw.NormLogic.timeBomb_amendment_caught_forever' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RFLaw.Core.Temporal.mandatory247_effectiveIsWindow' depends on axioms: [propext, Quot.sound]
+'RFLaw.NormLogic.priorityCycle_refutes_consistency' depends on axioms: [propext, Quot.sound]
+'RFLaw.NormLogic.worsensOutcome_self' depends on axioms: [propext, Quot.sound]
+'RFLaw.ProofCarrying.verifyCert_no_conflicting_winner' depends on axioms: [propext, Quot.sound]
+'RFLaw.Social.universalBenefit_equality_steps' does not depend on any axioms
+'RFLaw.Social.housing761_area_exceed_not_disqualifying' does not depend on any axioms

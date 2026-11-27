@@ -1,7 +1,7 @@
 {
-  "version": "2.0.0",
+  "version": "2.0.1",
   "latex": {
-    "tex_bytes": 23271,
+    "tex_bytes": 24667,
     "bib_entries": 12,
     "cited_keys": [
       "alchourron1971normative",
@@ -20,7 +20,7 @@
     "environments_balanced": true
   },
   "axioms": {
-    "theorems": 126,
+    "theorems": 132,
     "sorryAx": 0,
     "ofReduceBool": 0
   },
@@ -31,6 +31,7 @@
   },
   "pp761_89": {
     "total": 89,
+    "raw_baseline_broken": 0,
     "naive50_broken": 84,
     "sharp_monotone": 89,
     "emtr_min_pct": 19.9,
@@ -78,6 +79,12 @@
         "sharp": 0
       }
     }
+  },
+  "exp2_oracle": {
+    "total_profiles": 52000,
+    "unknown_cmd_count": 0,
+    "mismatch_count": 0,
+    "ndfl_zero_month_carry_cases": 368
   },
   "sozd_16": {
     "corpora": 16,

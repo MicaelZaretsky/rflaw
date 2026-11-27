@@ -477,19 +477,19 @@ def nkrfTimeBomb2027 : List LegalNorm :=
       branch := .nkRF, normClass := .substantiveCalc, definitionScope := "гл.21_НК_РФ",
       premise := .and (.bVar "режимУСН") (.and (.bVar "выбранПонижНДС")
         (.and (.or (.intCmp "доходПредГод" .gt 2_000_000_000) (.intCmp "доходТекГод" .gt 2_000_000_000))
-              (.and (.intCmp "доходПредГод" .le 2_725_000_000) (.intCmp "доходТекГод" .le 2_725_000_000)))),
+              (.and (.intCmp "доходПредГод" .le 27_250_000_000) (.intCmp "доходТекГод" .le 27_250_000_000)))),
       exceptions := [.bVar "подакциз"],
       effect := .taxRate "УСН_НДС" 500 },
     { normId := "НК-164-п8-ставка7-2026", actMeta := act2026Perm, scope := .federalArt71,
       branch := .nkRF, normClass := .substantiveCalc, definitionScope := "гл.21_НК_РФ",
       premise := .and (.bVar "режимУСН") (.and (.bVar "выбранПонижНДС")
-        (.and (.or (.intCmp "доходПредГод" .gt 2_725_000_000) (.intCmp "доходТекГод" .gt 2_725_000_000))
-              (.intCmp "доходТекГод" .le 4_905_000_000))),
+        (.and (.or (.intCmp "доходПредГод" .gt 27_250_000_000) (.intCmp "доходТекГод" .gt 27_250_000_000))
+              (.intCmp "доходТекГод" .le 49_050_000_000))),
       exceptions := [.bVar "подакциз"],
       effect := .taxRate "УСН_НДС" 700 },
     { normId := "НК-346.13-лимит-УСН", actMeta := act2026Year, scope := .federalArt71,
       branch := .nkRF, normClass := .substantiveCalc, definitionScope := "гл.26.2_НК_РФ",
-      premise := .and (.bVar "режимУСН") (.intCmp "доходТекГод" .gt 4_905_000_000),
+      premise := .and (.bVar "режимУСН") (.intCmp "доходТекГод" .gt 49_050_000_000),
       effect := .forbidden "НалогоплательщикУСН" "ПрименятьУСН" },
     { normId := "НК-145-бомба-освоб-15M", actMeta := actBomb, scope := .federalArt71,
       branch := .nkRF, normClass := .substantiveCalc, definitionScope := "гл.21_НК_РФ",
@@ -501,7 +501,7 @@ def nkrfTimeBomb2027 : List LegalNorm :=
       branch := .nkRF, normClass := .substantiveCalc, definitionScope := "гл.21_НК_РФ",
       premise := .and (.bVar "режимУСН") (.and (.bVar "выбранПонижНДС")
         (.and (.or (.intCmp "доходПредГод" .gt 1_500_000_000) (.intCmp "доходТекГод" .gt 1_500_000_000))
-              (.and (.intCmp "доходПредГод" .le 2_725_000_000) (.intCmp "доходТекГод" .le 2_725_000_000)))),
+              (.and (.intCmp "доходПредГод" .le 27_250_000_000) (.intCmp "доходТекГод" .le 27_250_000_000)))),
       exceptions := [.bVar "подакциз"],
       effect := .taxRate "УСН_НДС" 500 } ]
 

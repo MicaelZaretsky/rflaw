@@ -32,7 +32,7 @@
       "consistent": true,
       "conflict_pair": null,
       "repair_steps": 0,
-      "elapsed_ms": 38.03
+      "elapsed_ms": 40.85
     },
     {
       "file": "02_nk_425fz_usn_2026.rflaw",
@@ -42,7 +42,7 @@
       "consistent": true,
       "conflict_pair": null,
       "repair_steps": 0,
-      "elapsed_ms": 37.41
+      "elapsed_ms": 38.57
     },
     {
       "file": "03_nk_ndfl_5tier_2025.rflaw",
@@ -52,7 +52,7 @@
       "consistent": true,
       "conflict_pair": null,
       "repair_steps": 0,
-      "elapsed_ms": 35.81
+      "elapsed_ms": 37.17
     },
     {
       "file": "04_nk_it_privileges_conflict.rflaw",
@@ -62,7 +62,7 @@
       "consistent": false,
       "conflict_pair": "НК284-общая25:Проект-ИТ-льгота5:RATE_COLLISION",
       "repair_steps": -1,
-      "elapsed_ms": 36.44
+      "elapsed_ms": 41.23
     },
     {
       "file": "05_nk_obshchepit_draft_collision.rflaw",
@@ -72,7 +72,7 @@
       "consistent": false,
       "conflict_pair": "НК-УСН-НДС5-общ:Проект-Общепит-0:RATE_COLLISION",
       "repair_steps": 1,
-      "elapsed_ms": 36.44
+      "elapsed_ms": 37.15
     },
     {
       "file": "06_nk_hike_15m_worsening.rflaw",
@@ -82,7 +82,7 @@
       "consistent": true,
       "conflict_pair": null,
       "repair_steps": 0,
-      "elapsed_ms": 35.26
+      "elapsed_ms": 35.87
     },
     {
       "file": "07_nk_foiv_unregistered_order.rflaw",
@@ -92,7 +92,7 @@
       "consistent": true,
       "conflict_pair": null,
       "repair_steps": -1,
-      "elapsed_ms": 33.96
+      "elapsed_ms": 37.72
     },
     {
       "file": "08_jk_pp761_housing_subsidy.rflaw",
@@ -102,7 +102,7 @@
       "consistent": true,
       "conflict_pair": null,
       "repair_steps": 0,
-      "elapsed_ms": 35.16
+      "elapsed_ms": 40.23
     },
     {
       "file": "09_gk_art333_consumer_moratorium.rflaw",
@@ -112,7 +112,7 @@
       "consistent": true,
       "conflict_pair": null,
       "repair_steps": 0,
-      "elapsed_ms": 36.16
+      "elapsed_ms": 37.42
     },
     {
       "file": "10_sk_art39_alimony_hart.rflaw",
@@ -122,7 +122,7 @@
       "consistent": true,
       "conflict_pair": null,
       "repair_steps": 0,
-      "elapsed_ms": 35.26
+      "elapsed_ms": 34.91
     },
     {
       "file": "11_koap_art29_regional_fine.rflaw",
@@ -132,7 +132,7 @@
       "consistent": true,
       "conflict_pair": null,
       "repair_steps": 0,
-      "elapsed_ms": 34.69
+      "elapsed_ms": 38.59
     },
     {
       "file": "12_tk_mrot_regional_coeff.rflaw",
@@ -142,7 +142,7 @@
       "consistent": true,
       "conflict_pair": null,
       "repair_steps": 0,
-      "elapsed_ms": 36.26
+      "elapsed_ms": 36.16
     },
     {
       "file": "13_fz44_gov_blanket_cascade.rflaw",
@@ -152,7 +152,7 @@
       "consistent": true,
       "conflict_pair": null,
       "repair_steps": 0,
-      "elapsed_ms": 38.66
+      "elapsed_ms": 38.88
     },
     {
       "file": "14_fz247_mandatory_req_window.rflaw",
@@ -162,7 +162,7 @@
       "consistent": true,
       "conflict_pair": null,
       "repair_steps": 0,
-      "elapsed_ms": 39.52
+      "elapsed_ms": 34.29
     },
     {
       "file": "15_uk_art10_retro_mitigation.rflaw",
@@ -172,7 +172,7 @@
       "consistent": true,
       "conflict_pair": null,
       "repair_steps": 0,
-      "elapsed_ms": 67.24
+      "elapsed_ms": 36.66
     },
     {
       "file": "16_omnibus_cross_branch_2026.rflaw",
@@ -182,7 +182,7 @@
       "consistent": false,
       "conflict_pair": "Омнибус-НК-НДС5:Омнибус-Общепит-0:RATE_COLLISION",
       "repair_steps": -1,
-      "elapsed_ms": 39.25
+      "elapsed_ms": 33.92
     }
   ]
 }

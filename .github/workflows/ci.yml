@@ -28,7 +28,7 @@ jobs:
           lake build
           lake env lean RFLaw/Tests.lean
           lake env lean RFLaw/Audit.lean | tee ../axioms_ci.log
-          test "$(grep -cE "depends on axioms:|does not depend on any axioms" ../axioms_ci.log)" -eq 126
+          test "$(grep -cE "depends on axioms:|does not depend on any axioms" ../axioms_ci.log)" -eq 132
           ! grep -qE "sorryAx|Lean\.ofReduceBool" ../axioms_ci.log
 
       - name: Set up Python and Node
@@ -36,9 +36,10 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Check UI syntax, Golden FNS, 89 Regions, Exact PP761, SOZD-16, Smoke Test, Examples & Project Audit
+      - name: Check UI syntax, Golden FNS, 52k Oracle, 89 Regions, Exact PP761, SOZD-16, Smoke Test, Examples & Project Audit
         run: |
           node --check tools_and_data/ui/app.js
+          python tools_and_data/nkrf_oracle.py
           python tools_and_data/golden_fns_verify.py
           python tools_and_data/benchmark_89_regions.py
           python tools_and_data/benchmark_pp761_exact_89.py

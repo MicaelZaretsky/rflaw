@@ -31,14 +31,14 @@
 \title{\textbf{RFLaw v2.0: Proof-Carrying Statutory Verification, Mechanism Design, and Forever Bitemporal Amendment Diff in Lean 4}}
 \author{Micael Zaretsky \\
   \small Independent Computational Law Research (\texttt{github.com/MicaelZaretsky/rflaw})}
-\date{Version 2.0.0}
+\date{Version 2.0.1}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Real-world statutory law combines bitemporal enactment rules, nested cross-branch blanket delegations, and nonlinear socioeconomic eligibility formulas whose interactions routinely evade human drafters. We present \textbf{RFLaw v2.0}, a self-contained, zero-dependency formal verification and computational mechanism-design platform built entirely in \textbf{Lean~4.24.0} (\texttt{stdlib}-only, zero \texttt{sorryAx}, zero \texttt{Lean.ofReduceBool}). Across 20 kernel-audited modules comprising \textbf{126 machine-checked theorems} and validated against \textbf{27 semantic code mutations (27/27 killed, 100.0\%)}, RFLaw introduces three main advances over prior rule-as-code systems:
-(1) an exact quadratic formalization of Russian housing subsidy law (Government Decree PP~RF~No.~761 and Art.~159(5) Housing Code) evaluated over all \textbf{89 federal regions}, proving that the statutory below-poverty factor $K = Y/\mathrm{PM}$ doubles effective marginal contribution rates to \textbf{19.9\%--43.9\%} near the subsistence threshold and breaks naive 50\% linear child-benefit taper reforms in \textbf{84 of 89 regions};
+Real-world statutory law combines bitemporal enactment rules, nested cross-branch blanket delegations, and nonlinear socioeconomic eligibility formulas whose interactions routinely evade human drafters. We present \textbf{RFLaw v2.0}, a self-contained, zero-dependency formal verification and computational mechanism-design platform built entirely in \textbf{Lean~4.24.0} (\texttt{stdlib}-only, zero \texttt{sorryAx}, zero \texttt{Lean.ofReduceBool}). Across 20 kernel-audited modules comprising \textbf{132 machine-checked theorems}, \textbf{52,000 differential fiscal oracle checks (0 mismatches)}, and \textbf{27 semantic code mutations (27/27 killed, 100.0\%)}, RFLaw introduces three main advances over prior rule-as-code systems:
+(1) an exact quadratic formalization of Russian housing subsidy law (Government Decree PP~RF~No.~761 and Art.~159(5) Housing Code) evaluated over all \textbf{89 federal regions}, proving that the statutory below-poverty factor $K = Y/\mathrm{PM}$ doubles effective marginal contribution rates to \textbf{19.9\%--43.9\%} near the subsistence threshold and breaks naive 50\% linear child-benefit taper reforms in \textbf{84 of 89 regions} under an active-subsidy stress test (\textbf{0/89} in the raw normative baseline table where $S = 0$ at $Y = \mathrm{PM}/2$);
 (2) a cross-branch blanket dependency engine (\texttt{Blanket/CrossGraph.lean}) with transitive contagion closure and cycle detection validated across \textbf{16 realistic legislative corpora (\texttt{SOZD-16}, 40 norms)}; and
 (3) a \textbf{forever bitemporal semantic diff} (\texttt{NormLogic/TemporalAmendmentImpact.lean}) built as a finite product abstraction $\mathrm{snapDate} \times \mathrm{snapEnvFor}$ that reduces doubly universal quantification over all future calendar dates and taxpayer profiles ($\forall d \ge d_0,\;\forall \mathrm{env}$) to a sound and complete finite check, exposing delayed ``legislative time-bombs'' invisible to point-in-time inspection.
 \end{abstract}
@@ -56,10 +56,10 @@ Prior computational law frameworks either focus on single-case execution without
 
 \paragraph{Contributions.} Specifically, this paper documents RFLaw~v2.0 and makes four verifiable contributions:
 \begin{itemize}
-  \item \textbf{Exact PP~RF~No.~761 Housing Subsidy Model (Section~\ref{sec:pp761}):} Seven Lean~4 theorems (\texttt{Social/HousingSubsidy761.lean}) formalize the statutory piecewise-quadratic own-share ratio, including the below-poverty multiplier $K = Y/\mathrm{PM}$, property-norm ceiling, and 3-year court-confirmed utility-debt cliff (Art.~159(5) ЖК~РФ~\cite{rf_housing_code}). An 89-region empirical sweep shows why naive 50\% child-benefit tapers fail joint monotonicity in 84/89 regions.
+  \item \textbf{Exact PP~RF~No.~761 Housing Subsidy Model (Section~\ref{sec:pp761}):} Eight Lean~4 theorems (\texttt{Social/HousingSubsidy761.lean}) formalize the statutory piecewise-quadratic own-share ratio, including the below-poverty multiplier $K = Y/\mathrm{PM}$, actual-expense cap (para.~27), and 3-year court-confirmed utility-debt cliff (Art.~159(5) ЖК~РФ~\cite{rf_housing_code}). An 89-region active-subsidy stress test shows why naive 50\% child-benefit tapers fail joint non-decreasing monotonicity in 84/89 regions (while the raw recorded baseline yields 0/89 at $Y = \mathrm{PM}/2$).
   \item \textbf{Cross-Branch Blanket Graph & \texttt{SOZD-16} Benchmark (Section~\ref{sec:crossgraph}):} Seven Lean~4 theorems (\texttt{Blanket/CrossGraph.lean}) prove reachability closure, self-loop cycle detection, backward cascade soundness, and dangling-edge preservation under omnibus bill splits across 16 multi-branch corpora (\texttt{40 norms}).
   \item \textbf{Forever Bitemporal Semantic Diff (Section~\ref{sec:temporal}):} Seven Lean~4 theorems (\texttt{NormLogic/TemporalAmendmentImpact.lean}) prove that a finite date projection \texttt{snapDate} over $\mathrm{criticalDates}(\mathrm{old},\mathrm{new},d_0)$ preserves exact winning-norm lists on all $d \ge d_0$, lifting finite environment abstraction \texttt{snapEnvFor} to universal quantification $\forall d \ge d_0,\;\forall \mathrm{env}$.
-  \item \textbf{End-to-End Auditability (Section~\ref{sec:eval}):} All 126 theorems pass \texttt{\#print axioms} with zero \texttt{sorryAx} and zero \texttt{Lean.ofReduceBool}, achieve \textbf{27/27 (100.0\%)} mutation-kill coverage, and reproduce identically via \texttt{paper/reproduce\_all.py}.
+  \item \textbf{End-to-End Auditability (Section~\ref{sec:eval}):} All 132 theorems pass \texttt{\#print axioms} with zero \texttt{sorryAx} and zero \texttt{Lean.ofReduceBool}, pass \textbf{52,000/52,000} differential fiscal oracle checks, achieve \textbf{27/27 (100.0\%)} mutation-kill coverage, and reproduce identically via \texttt{paper/reproduce\_all.py}.
 \end{itemize}
 
 \section{System Architecture and Trusted Kernel}
@@ -83,11 +83,12 @@ Table~\ref{tab:summary} summarizes the quantitative verification footprint of RF
     \toprule
     \textbf{Artifact / Gate} & \textbf{Metric} & \textbf{Observed Value} \\
     \midrule
-    Lean 4.24.0 library & Audited theorems (\texttt{Audit.lean}) & 126 \\
+    Lean 4.24.0 library & Audited theorems (\texttt{Audit.lean}) & 132 \\
     Kernel axiom hygiene & \texttt{sorryAx} / \texttt{Lean.ofReduceBool} & 0 / 0 \\
+    Differential fiscal oracle & \texttt{BIZ\_V2} + \texttt{NPD\_V2} + \texttt{NDFL} + \texttt{HYST} & 52,000 / 52,000 (0 err) \\
     Mutation suite (\texttt{M01--M27}) & Semantic mutants killed & 27 / 27 (100.0\%) \\
     PP~RF~No.~2330 sweep & Regions audited & 89 / 89 \\
-    Exact PP~RF~No.~761 sweep & Regions with broken 50\% taper & 84 / 89 \\
+    Exact PP~RF~No.~761 sweep & Stress-test broken / Raw JSON broken & 84 / 89 (raw: 0 / 89) \\
     SOZD-16 benchmark & Corpora / Total norms & 16 / 40 \\
     \bottomrule
   \end{tabular}
@@ -121,13 +122,14 @@ In \texttt{lean\_rf/RFLaw/Social/HousingSubsidy761.lean}, all formulas are prove
   \item \texttt{exactOwnShare761\_inc\_bound}: strict universal Lipschitz-style increment bound $\Delta\mathrm{OwnShare} \le 2\cdot\mathrm{MDD}\cdot\Delta Y + \text{rounding}$ for any $0 \le Y_1 \le Y_2 \le \mathrm{PM}_{\mathrm{fam}}$, proving no hidden slope exceeds $2\,\mathrm{MDD}$.
   \item \texttt{housing761\_quadratic\_marginal\_double\_witness}: constructive kopek witness proving marginal subsidy drop strictly exceeds $1.9\times$ linear $\mathrm{MDD}$.
   \item \texttt{exact761\_breaks\_naive\_50\_taper\_reform}: counterexample showing that a seemingly safe 50\% child-benefit taper (which respects monotonicity under the linear PP~761 approximation when $\mathrm{MDD}=22\%$) violates joint net-income monotonicity under exact $K = Y/\mathrm{PM}$ because $50\% + 2\times 22\% = 94\%$ combines with 13\% personal income tax ($\mathrm{NDFL}$) to yield $107\% > 100\%$ EMTR!
-  \item \texttt{jointExact761\_monotone\_sharp\_bound}: sharp algebraic repair condition $r_{\mathrm{NDFL}} + r_{\mathrm{taper}} + 2\,\mathrm{MDD} \le 100\%$ restoring global joint net-income monotonicity across NDFL, PP~2330, and exact quadratic PP~761.
+  \item \texttt{jointExact761\_monotone\_sharp\_bound}: sufficient algebraic condition $r_{\mathrm{NDFL}} + r_{\mathrm{taper}} + 2\,\mathrm{MDD} \le 100\%$ ($\rightarrow$, non-decreasing monotonicity \texttt{FamilyIncomeMonotone}) across NDFL, PP~2330, and exact quadratic PP~761.
   \item \texttt{housing761\_court\_debt\_cliff}: arbitrary-sized cliff drop caused by Art.~159(5) court-confirmed debt status.
+  \item \texttt{housing761\_area\_exceed\_not\_disqualifying}: exceeding regional area norms does not itself zero eligibility (Art.~159 Housing Code), whereas para.~27 caps the subsidy at actual paid utility bills.
 \end{itemize}
 
 \subsection{89-Region Empirical Benchmark}
 
-Evaluating exact PP~RF~No.~761 parameters across all 89 Russian federal regions (\texttt{tools\_and\_data/benchmark\_pp761\_exact\_89.py}) yields the federal-district breakdown in Table~\ref{tab:pp761}. Under exact quadratic $K = Y/\mathrm{PM}$, effective marginal withdrawal rates near $\mathrm{PM}$ range from **19.9\%** (Moscow, $\mathrm{MDD}=10\%$) to **43.9\%** (all standard $\mathrm{MDD}=22\%$ regions). Only 5 of 89 regions survive a naive 50\% child-benefit taper without violating joint net-income monotonicity (Moscow at 10\%, Saint Petersburg at 14\%, and Sakha, Sakhalin, and Yamalo-Nenets Autonomous Okrug at 15\%); all remaining **84 of 89 regions** fail. Meanwhile, the sharp theorem-guided bound guarantees monotonicity in **89/89 regions**.
+Evaluating exact PP~RF~No.~761 parameters across all 89 Russian federal regions (\texttt{tools\_and\_data/benchmark\_pp761\_exact\_89.py}) yields the federal-district breakdown in Table~\ref{tab:pp761}. Note carefully the methodological distinction: in the raw JSON baseline table (\texttt{housing\_norm\_4} evaluated without uplift at $Y = \mathrm{PM}/2$), subsidy amounts clip to zero prior to the test point (\textbf{0/89} broken); when we apply an active-subsidy stress test setting $\mathrm{RSS} = \max(\mathrm{housing\_norm\_4},\; \mathrm{MDD}\cdot\mathrm{PM} + 2500\text{ RUB})$ to keep households inside the withdrawal band near $\mathrm{PM}$ (evaluating mechanism fragility, not empirical household prevalence), effective marginal withdrawal rates range from **19.9\%** (Moscow, $\mathrm{MDD}=10\%$) to **43.9\%** ($\mathrm{MDD}=22\%$), and **84 of 89 regions** fail under a naive 50\% taper while the sufficient theorem-guided bound guarantees non-decreasing net income in **89/89 regions**.
 
 \begin{table}[t]
   \centering
@@ -226,14 +228,14 @@ Point-in-time \texttt{SEMANTIC\_DIFF} declares the bill completely harmless on \
 \subsection{Threats to Validity & Honest Limitations}
 
 \begin{enumerate}
-  \item \textbf{Threshold Exogeneity:} \texttt{TemporalAmendmentImpact.lean} assumes statutory thresholds are explicit constants within discrete norm periods (\texttt{effectiveFrom}/\texttt{repealedAt}). Automatic annual indexing by future CPI deflators or dynamic central-bank policy rates creates countably many critical thresholds unless treated parametrically.
-  \item \textbf{Forward Horizon:} \texttt{ForeverNonWorsening} quantifies over $d \ge d_0$. Detecting retroactive worsenings prior to $d_0$ requires shifting the start anchor backward (e.g., to \texttt{YYYY-01-01} of the current tax period).
-  \item \textbf{Trusted Computing Base (TCB):} Machine proofs certify the parsed AST (\texttt{List LegalNorm}) and executable checker; natural-language-to-\texttt{.rflaw} translation remains an explicit human/NLP audit boundary, partially mitigated via the \texttt{SOZD-16} benchmark and \textbf{27/27} mutation killing (\texttt{M22--M27} covering quadratic $K$, debt cliff, cross-graph reachability/cycles, future dates, and \texttt{repealedAt}).
+  \item \textbf{Threshold Exogeneity & Two-Tier Fiscal Models:} \texttt{TemporalAmendmentImpact.lean} assumes statutory thresholds are explicit constants within discrete norm periods (\texttt{effectiveFrom}/\texttt{repealedAt}). In the fiscal stack, \texttt{cliffVatKop} (\texttt{TaxTrilemma.lean}) models statutory annual/prior-year rate cliffs whereas \texttt{calcBusinessMonthly} (\texttt{NKRF/USN\_NDS.lean}) implements exact calendar next-month VAT transition (Art.~145 para.~5, Art.~164 para.~8~NK~RF).
+  \item \textbf{Forward Horizon & Repair Optimality:} \texttt{ForeverNonWorsening} quantifies over $d \ge d_0$. Detecting retroactive worsenings prior to $d_0$ requires shifting the start anchor backward. Moreover, \texttt{BillRepair} performs bounded first-fit conflict remediation (preferring priority/temporal repairs) rather than global minimum-cardinality synthesis over all possible statutory edits.
+  \item \textbf{Strict Certificate Inputs & TCB:} Proof-carrying certificate generation (\texttt{Certificate.lean}) rejects missing facts (\texttt{CERT\_INCOMPLETE\_FACTS} via \texttt{ExplicitEnv}), duplicate norm IDs, conflicting equal-priority winners, and priority cycles rather than silently defaulting omitted variables to zero/false. Natural-language-to-\texttt{.rflaw} translation remains an explicit human audit boundary, mitigated via \texttt{SOZD-16}, 52,000 differential oracle checks, and \textbf{27/27} mutation killing.
 \end{enumerate}
 
 \section{Conclusion}
 
-RFLaw~v2.0 demonstrates that formal verification in Lean~4 can move beyond toy examples into full national statutory mechanism design, cross-branch dependency analysis, and infinite-horizon amendment verification. All code, 126 zero-\texttt{sorryAx} theorems, 27 mutation checks, 89-region datasets, SOZD-16 corpora, and reproduction scripts are publicly released under open source.
+RFLaw~v2.0 demonstrates that formal verification in Lean~4 can move beyond toy examples into full national statutory mechanism design, cross-branch dependency analysis, and infinite-horizon amendment verification. All code, 132 zero-\texttt{sorryAx} theorems, 27 mutation checks, 52,000 differential checks, 89-region datasets, SOZD-16 corpora, and reproduction scripts are publicly released under open source.
 
 \bibliographystyle{plain}
 \bibliography{references}

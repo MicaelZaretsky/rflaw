@@ -256,4 +256,119 @@ private def ksProFuturoBa : BitemporalAct :=
   | .equivForever => false
   | .divergesAt dt _ => dt.toYMD = 20270101
 
+-- 13. Регрессионные проверки всех замечаний независимого аудита (5 очередных групп)
+-- 13.1. Даты 5-ФЗ (ст. 6: +11 дней) и 247-ФЗ (обязательные окна 1 марта / 1 сентября)
+#guard effectiveFrom?
+  { actId := "ФЗ-обычный", kind := .fzOrCode, regime := .generalFz5,
+    adoptedDate := ValidDate.mk! 2025 1 1, publishedDate := some (ValidDate.mk! 2025 1 1) } =
+  some (ValidDate.mk! 2025 1 12)
+#guard
+  let act247 : ActMetadata :=
+    { actId := "ФЗ-247", kind := .fzOrCode, regime := .mandatoryReq247,
+      adoptedDate := ValidDate.mk! 2025 1 1, publishedDate := some (ValidDate.mk! 2025 1 1),
+      declaredEffective := some (ValidDate.mk! 2025 10 15) }
+  violatesEntryFloor act247 && (effectiveFrom? act247 = some (ValidDate.mk! 2026 3 1))
+
+-- 13.2. Семантический PP № 96 (tt ∨ Q и P ∨ ¬P), уникальность ID в DSL, циклы и равноприоритетные сертификаты
+#guard PP96Factor.competenceByVprave ∈ auditPP96v2
+  { normId := "Орг-ТТ", actMeta := testAct "ФЗ" .fzOrCode, scope := .federalArt71,
+    branch := .fzGeneral, normClass := .procedural, definitionScope := "проверка",
+    premise := .or .tt (.bVar "Q"), effect := .officialPower "Орган" "Действие" (some 7) }
+#guard PP96Factor.competenceByVprave ∈ auditPP96v2
+  { normId := "Орг-Тавт", actMeta := testAct "ФЗ" .fzOrCode, scope := .federalArt71,
+    branch := .fzGeneral, normClass := .procedural, definitionScope := "проверка",
+    premise := .or (.bVar "P") (.not (.bVar "P")), effect := .officialPower "Орган" "Действие" (some 7) }
+
+private def mkUncondRate (id : String) (r : Nat) (spec : List String := []) : LegalNorm :=
+  { normId := id, actMeta := testAct "НК" .fzOrCode, scope := .federalArt71,
+    specialOverIds := spec, branch := .nkRF, normClass := .substantiveCalc,
+    definitionScope := "НДС", premise := .tt, effect := .taxRate "X" r }
+
+#guard
+  let nA := mkUncondRate "A" 500
+  let nB := mkUncondRate "B" 700
+  let d := ValidDate.mk! 2026 2 15
+  let r1 := match produceDecision [nA, nB] d [] [] with | .unresolvedConflict _ => true | _ => false
+  let r2 := match produceDecision [nB, nA] d [] [] with | .unresolvedConflict _ => true | _ => false
+  let dupC := match proveCorpusConsistent [mkUncondRate "A" 500, mkUncondRate "A" 700] d with
+    | .conflict _ _ => true | .consistent => false
+  r1 && r2 && dupC
+
+#guard (parseCorpusDsl (sampleCardText ++ "\n---\n" ++ sampleCardText)).isOk = false
+
+#guard
+  let nA := mkUncondRate "A" 500 ["B"]
+  let nB := mkUncondRate "B" 700 ["C"]
+  let nC := mkUncondRate "C" 900 ["A"]
+  let d := ValidDate.mk! 2026 2 15
+  let cycConf := match proveCorpusConsistent [nA, nB, nC] d with
+    | .conflict _ c => c.kind == .priorityCycle
+    | .consistent => false
+  let cycCert := match produceDecision [nA, nB, nC] d [] [] with
+    | .unresolvedConflict _ => true | _ => false
+  cycConf && cycCert
+
+#guard
+  let nExc : LegalNorm :=
+    { normId := "СтавкаИскл", actMeta := testAct "НК" .fzOrCode, scope := .federalArt71,
+      branch := .nkRF, normClass := .substantiveCalc, definitionScope := "НДС",
+      premise := .tt, exceptions := [.bVar "естьОсвобождение"], effect := .taxRate "X" 500 }
+  let d := ValidDate.mk! 2026 2 15
+  let rMiss := match produceDecision [nExc] d [] [] with | .incompleteFacts _ _ => true | _ => false
+  let nH1 := mkUncondRate "A" 500
+  let nH2 := { mkUncondRate "B" 700 with premise := .hart "критерий" "закон" }
+  let rHart := match produceDecision [nH1, nH2] d [] [] with | .hartEscalation _ _ => true | _ => false
+  rMiss && rHart
+
+-- 13.3. Налоговый дифф: самосравнение неоднозначного корпуса, новая обязанность и новый налог
+#guard
+  let nA := mkUncondRate "A" 500
+  let nB := mkUncondRate "B" 700
+  let nObl : LegalNorm :=
+    { normId := "Отчет", actMeta := testAct "ФЗ" .fzOrCode, scope := .federalArt71,
+      branch := .nkRF, normClass := .procedural, definitionScope := "отчетность",
+      premise := .tt, effect := .obligatory "Плательщик" "ПодатьОтчет" (some 1) }
+  let d := ValidDate.mk! 2026 2 15
+  let selfOk := match proveNonWorsening [nA, nB] [nA, nB] d with | .nonWorsening => true | _ => false
+  let obligBad := match proveNonWorsening [] [nObl] d with | .worsening _ => true | _ => false
+  let taxBad := match proveNonWorsening [] [nA] d with | .worsening _ => true | _ => false
+  selfOk && obligBad && taxBad
+
+-- 13.4. Пороги НК РФ 2026 (20 / 272.5 / 490.5 млн ₽ ± 1 коп., 30М и 100М, календарь НДС)
+#guard
+  let d := ValidDate.mk! 2026 2 15
+  let winRate (rev : Int) : Option Nat :=
+    let env := FactEnv.ofLists [("режимУСН", true), ("выбранПонижНДС", true), ("подакциз", false)]
+      [("доходПредГод", rev), ("доходТекГод", rev)]
+    (winningNorms nkrfBase2026 d env).findSome? (fun n =>
+      match n.effect with | .taxRate _ r => some r | _ => none)
+  let noBan100M :=
+    let env := FactEnv.ofLists [("режимУСН", true), ("выбранПонижНДС", true), ("подакциз", false)]
+      [("доходПредГод", 10_000_000_000), ("доходТекГод", 10_000_000_000)]
+    !(winningNorms nkrfBase2026 d env).any (fun n => match n.effect with | .forbidden _ _ => true | _ => false)
+  winRate 2_000_000_000 = some 0 &&
+  winRate 2_000_000_001 = some 500 &&
+  winRate 3_000_000_000 = some 500 &&
+  winRate 10_000_000_000 = some 500 &&
+  winRate 27_250_000_000 = some 500 &&
+  winRate 27_250_000_001 = some 700 &&
+  winRate 49_050_000_000 = some 700 &&
+  winRate 49_050_000_001 = none &&
+  noBan100M
+
+#guard
+  let msDec : List MonthlyBizInput :=
+    (List.range 11).map (fun _ => { grossRevenueKop := 0 }) ++ [{ grossRevenueKop := 2_000_000_100 }]
+  let rDec := calcBusinessMonthly { year := .y2026, usnObj := .income6, vatChoice := .reduced5_7, prevYearIncomeKop := 0, months := msDec }
+  let msNovDec : List MonthlyBizInput :=
+    (List.range 10).map (fun _ => { grossRevenueKop := 0 }) ++
+    [{ grossRevenueKop := 2_000_000_100 }, { grossRevenueKop := 10_500_000 }]
+  let rNovDec := calcBusinessMonthly { year := .y2026, usnObj := .income6, vatChoice := .reduced5_7, prevYearIncomeKop := 0, priceMode := .vatIncluded, months := msNovDec }
+  rDec.vatPayableRub = 0 && rNovDec.vatPayableRub = 5_000
+
+-- 13.5. ПП № 2330 (равенство ступеней, индивидуальные доходы 8 МРОТ, закрытый вклад) и ПП № 761 (площадь + факт. расходы)
+#guard (calcCurrentUniversalBenefit { cashierFamily2026 4_000_000 0 with adultIncomesAnnualKop := some [24_000_000, 24_000_000] }).eligible = true
+#guard (calcCurrentUniversalBenefit { cashierFamily2026 4_000_000 0 with adultIncomesAnnualKop := some [48_000_000, 0] }).denial = .belowMinMrotRule
+#guard exactHousing761Kop 1_800_000 2200 7_575_600 7_475_600 { standardProp761 with areaPerPersonTenthsM2 := 181 } = 177_078
+
 end RFLaw.Tests

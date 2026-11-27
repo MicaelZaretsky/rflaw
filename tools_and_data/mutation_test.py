@@ -150,7 +150,7 @@ MUTATIONS = [
     {
         "id": "M17_Social_ignore_deposit_cliff",
         "file": "RFLaw/Social/UniversalBenefit.lean",
-        "target": "else if p.annualDepositInterestKop > p.pmPerCapitaKop then",
+        "target": "else if !p.depositClosed6MonthsAgo && p.annualDepositInterestKop > p.pmPerCapitaKop then",
         "replacement": "else if false then",
         "desc": "Игнорирование обрыва по процентам вклада (> 1 ПМ) в правилах единого пособия (ПП № 2330)",
     },

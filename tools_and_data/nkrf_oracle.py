@@ -41,23 +41,28 @@ def oracle_ndfl(sal_m: int, b6: int, div: int, kids: int, single: bool):
     if single:
         m_ded *= 2
 
+    # Matches Lean NKRF/NDFL.lean annualChildDedByMonths: accumulates monthly right while cum <= 450,000 RUB,
+    # assuming ongoing employment within the tax period; clamped by total annual salary at the end.
     cum = 0
-    ded = 0
+    entitled = 0
+    had_zero_pay_carry = False
     for m in range(1, 13):
         pay = sal_m + (b6 if m == 6 else 0)
         cum += pay
         if cum <= 45_000_000:
-            ded += min(m_ded, pay)
+            if pay < m_ded and m_ded > 0:
+                had_zero_pay_carry = True
+            entitled += m_ded
 
     yr_sal = 12 * sal_m + b6
-    eff_ded = min(yr_sal, ded)
+    eff_ded = min(yr_sal, entitled)
     base_sal = yr_sal - eff_ded
     t_sal = (prog_tax_mil(base_sal, [(240_000_000, 1300), (500_000_000, 1500), (2_000_000_000, 1800), (5_000_000_000, 2000)], 2200) + 500_000) // 1_000_000
     t_div = (prog_tax_mil(div, [(240_000_000, 1300)], 1500) + 500_000) // 1_000_000
     tot_tax = t_sal + t_div
     tot_inc = yr_sal + div
     net = tot_inc - min(tot_inc, tot_tax * 100)
-    return (yr_sal, eff_ded, t_sal, t_div, tot_tax, net)
+    return (yr_sal, eff_ded, t_sal, t_div, tot_tax, net), had_zero_pay_carry
 
 
 CFG = {
@@ -66,74 +71,172 @@ CFG = {
 }
 
 
-def oracle_biz(yr: int, obj: int, vat_choice: int, prev: int, cur: int, exp: int, os: int, in_vat: int, emp: int, wage: int, msp: bool, prio: bool, share: int):
+def _general_month_mil(wage: int, cum_before: int, epvb: int) -> int:
+    rem = epvb - min(cum_before, epvb)
+    in_epvb = min(wage, rem)
+    over = wage - in_epvb
+    return in_epvb * 3000 + over * 1510
+
+
+def _msp_month_mil(wage: int, cum_before: int, epvb: int, mrot15: int) -> int:
+    rem = epvb - min(cum_before, epvb)
+    in_epvb = min(wage, rem)
+    under_mrot = min(wage, mrot15)
+    over_mrot = wage - under_mrot
+    under_in = min(under_mrot, in_epvb)
+    under_over = under_mrot - under_in
+    return under_in * 3000 + under_over * 1510 + over_mrot * 1500
+
+
+def oracle_biz_v2(yr: int, obj: int, vat_choice: int, prev: int, cur: int, exp: int, os: int, in_vat: int, emp: int, wage: int, msp: bool, prio: bool, share: int):
     c = CFG[yr]
-    keep_usn = (cur <= c["usn_inc"]) and (os <= c["usn_os"])
+    g1, g_rem = cur // 12, cur % 12
+    e1, e_rem = exp // 12, exp % 12
+    v1, v_rem = in_vat // 12, in_vat % 12
+    months = [
+        (g1 + g_rem if i == 11 else g1, e1 + e_rem if i == 11 else e1, v1 + v_rem if i == 11 else v1, os)
+        for i in range(12)
+    ]
 
     if emp == 0 or wage == 0:
-        ins_rub = 0
+        ins_emp = 0
     else:
         msp_ok = msp and ((not c["prio_only"]) or (prio and share >= 7000))
-        if msp_ok:
-            below = 12 * min(wage, c["mrot15"])
-            above = 12 * (wage - min(wage, c["mrot15"]))
-            one_mil = below * 3000 + above * 1500
-        else:
-            w_yr = 12 * wage
-            up = min(w_yr, c["epvb"])
-            ov = w_yr - up
-            one_mil = up * 3000 + ov * 1510
-        ins_rub = (emp * one_mil + 500_000) // 1_000_000
+        cum_w = 0
+        ins_emp = 0
+        for _ in range(12):
+            one_mil = _msp_month_mil(wage, cum_w, c["epvb"], c["mrot15"]) if msp_ok else _general_month_mil(wage, cum_w, c["epvb"])
+            ins_emp += (emp * one_mil + 5000) // 10_000
+            cum_w += wage
 
-    if keep_usn:
-        exempt = (prev <= c["vat_ex"]) and (cur <= c["vat_ex"])
-        if exempt:
-            vat_bp, with_ded = 0, False
+    total_ins = ins_emp
+    payroll_m = emp * wage
+    ins_approx = ins_emp // 12
+    ins_rem = ins_emp % 12
+
+    still_usn = True
+    loss_m = 0
+    vat_active = prev > c["vat_ex"]
+    vat7_active = prev > c["vat5"]
+    cum_usn = 0
+    usn_net = 0
+    usn_exp = 0
+    osno_net = 0
+    osno_exp = 0
+    vat_pay_kop = 0
+    tot_gross = 0
+    tot_nonwage = 0
+    tot_payroll = 0
+    last_vat_bps = 0
+
+    for idx, (g_m, e_m, v_m, o_m) in enumerate(months):
+        mno = idx + 1
+        ins_this = ins_approx + ins_rem if mno == 12 else ins_approx
+        exp_base = e_m + payroll_m + ins_this
+        if not still_usn:
+            v_pre = c["vat_gen"]
+        elif not vat_active:
+            v_pre = 0
         elif vat_choice == 22:
-            vat_bp, with_ded = c["vat_gen"], True
+            v_pre = c["vat_gen"]
         else:
-            vat_bp = 700 if (prev > c["vat5"] or cur > c["vat5"]) else 500
-            with_ded = False
+            v_pre = 700 if vat7_active else 500
 
-        out_vat_mil = cur * vat_bp
-        vat_mil = max(0, out_vat_mil - in_vat * 10_000) if with_ded else out_vat_mil
-        vat_rub = (vat_mil + 500_000) // 1_000_000
+        net_pre = g_m
+        lost_now = still_usn and ((cum_usn + net_pre > c["usn_inc"]) or (o_m > c["usn_os"]))
+        if still_usn and not lost_now:
+            with_ded = vat_active and (vat_choice == 22)
+            net_rev = g_m
+            out_vat = (net_rev * v_pre + 5000) // 10_000
+            ded_vat = v_m if with_ded else 0
+            pay_vat = max(0, out_vat - ded_vat)
+            next_cum = cum_usn + net_rev
+            vat_active = vat_active or (next_cum > c["vat_ex"])
+            vat7_active = vat7_active or (next_cum > c["vat5"])
+            cum_usn = next_cum
+            usn_net += net_rev
+            usn_exp += exp_base
+            vat_pay_kop += pay_vat
+            tot_gross += g_m
+            tot_nonwage += e_m
+            tot_payroll += payroll_m
+            last_vat_bps = v_pre
+        else:
+            v_osno = c["vat_gen"]
+            net_rev = g_m
+            out_vat = (net_rev * v_osno + 5000) // 10_000
+            pay_vat = max(0, out_vat - v_m)
+            still_usn = False
+            if loss_m == 0:
+                loss_m = mno
+            osno_net += net_rev
+            osno_exp += exp_base
+            vat_pay_kop += pay_vat
+            tot_gross += g_m
+            tot_nonwage += e_m
+            tot_payroll += payroll_m
+            last_vat_bps = v_osno
 
+    if usn_net == 0:
+        usn_rub, min_trig = 0, False
+    elif obj == 6:
+        raw_u = st52_round_bp(usn_net, 600)
+        ins_rub_ded = (total_ins + 50) // 100
+        if emp > 0:
+            usn_rub = raw_u - min(ins_rub_ded, raw_u // 2)
+        else:
+            usn_rub = raw_u - min(ins_rub_ded, raw_u)
         min_trig = False
-        if obj == 6:
-            direct_rub = (cur * 600 + 500_000) // 1_000_000
-        else:
-            base = max(0, cur - exp)
-            reg_mil = base * 1500
-            min_mil = cur * 100
-            if min_mil > reg_mil:
-                min_trig = True
-                direct_rub = (min_mil + 500_000) // 1_000_000
-            else:
-                direct_rub = (reg_mil + 500_000) // 1_000_000
     else:
-        vat_bp = c["vat_gen"]
-        out_vat_mil = cur * vat_bp
-        vat_mil = max(0, out_vat_mil - in_vat * 10_000)
-        vat_rub = (vat_mil + 500_000) // 1_000_000
-        min_trig = False
-        base = max(0, cur - exp)
-        direct_rub = (base * 2500 + 500_000) // 1_000_000
+        base_u = max(0, usn_net - usn_exp)
+        if usn_net * 100 > base_u * 1500:
+            usn_rub, min_trig = st52_round_bp(usn_net, 100), True
+        else:
+            usn_rub, min_trig = st52_round_bp(base_u, 1500), False
 
-    tot_rub = direct_rub + vat_rub + ins_rub
-    net_kop = cur - exp - tot_rub * 100
-    return (1 if keep_usn else 0, vat_bp, direct_rub, 1 if min_trig else 0, vat_rub, ins_rub, tot_rub, net_kop)
+    profit_base = max(0, osno_net - osno_exp)
+    profit_rub = st52_round_bp(profit_base, 2500)
+    vat_rub = (vat_pay_kop + 50) // 100
+    ins_rub = (total_ins + 50) // 100
+    tot_burden = usn_rub + profit_rub + vat_rub + ins_rub
+    net_kop = tot_gross - tot_nonwage - tot_payroll - (usn_rub + profit_rub) * 100 - vat_pay_kop - total_ins
+    return (
+        1 if still_usn else 0,
+        loss_m,
+        last_vat_bps,
+        usn_net,
+        osno_net,
+        usn_rub,
+        profit_rub,
+        1 if min_trig else 0,
+        vat_pay_kop,
+        vat_rub,
+        total_ins,
+        ins_rub,
+        tot_burden,
+        net_kop,
+    )
 
 
-def oracle_npd(ph: int, co: int):
-    tot = ph + co
-    if tot <= 240_000_000:
-        t = (ph * 400 + co * 600 + 500_000) // 1_000_000
-        return (0, t)
-    d_ph = 0 if tot == 0 else (ph * 240_000_000) // tot
-    d_co = 240_000_000 - d_ph
-    t = (d_ph * 400 + d_co * 600 + (tot - 240_000_000) * 1300 + 500_000) // 1_000_000
-    return (1, t)
+def oracle_npd_v2(ph: int, co: int):
+    cum = 0
+    ph_npd = 0
+    co_npd = 0
+    exc = 0
+    lost = False
+    for kind, amt in (("F", ph), ("L", co)):
+        if lost or (cum + amt > 240_000_000):
+            lost = True
+            exc += amt
+        else:
+            if kind == "F":
+                ph_npd += amt
+            else:
+                co_npd += amt
+        cum += amt
+    npd_rub = (ph_npd * 400 + co_npd * 600 + 500_000) // 1_000_000
+    ndfl_rub = st52_round_bp(exc, 1300)
+    return (1 if lost else 0, ph_npd + co_npd, exc, npd_rub, ndfl_rub, npd_rub + ndfl_rub)
 
 
 def oracle_hyst(act: bool, q: int, req: bool, rel: bool):
@@ -153,6 +256,7 @@ def build_profiles():
     rng = random.Random(20261125)
     cmds = []
     expected = []
+    ndfl_zero_carry = 0
 
     # 1. 20,000 NDFL boundary + stratified profiles
     ndfl_edges = [0, 100, 149, 150, 200, 300, 400, 45_000_000 - 100, 45_000_000, 45_000_000 + 100,
@@ -169,9 +273,12 @@ def build_profiles():
         kids = rng.choice([0, 1, 2, 3, 4])
         single = rng.choice([0, 1])
         cmds.append(f"NDFL\t{sal_m}\t{b6}\t{div}\t{kids}\t{single}")
-        expected.append(("NDFL",) + oracle_ndfl(sal_m, b6, div, kids, bool(single)))
+        ndfl_res, carry = oracle_ndfl(sal_m, b6, div, kids, bool(single))
+        if carry:
+            ndfl_zero_carry += 1
+        expected.append(("NDFL",) + ndfl_res)
 
-    # 2. 25,000 Business profiles (2025/2026 USN + VAT + Ch.34 Insurance)
+    # 2. 25,000 Business profiles (2025/2026 monthly USN + VAT + Ch.34 Insurance via BIZ_V2)
     biz_caps = [0, 1_000_000_000, 1_999_999_900, 2_000_000_000, 2_000_000_100,
                 5_999_999_900, 6_000_000_000, 6_000_000_100,
                 25_000_000_000, 25_000_000_100, 27_250_000_000, 27_250_000_100,
@@ -198,10 +305,10 @@ def build_profiles():
         emp = rng.choice([0, 1, 5, 20, 100]) if i < 7000 else rng.randint(0, 80)
         msp = rng.choice([0, 1])
         prio = rng.choice([0, 1])
-        cmds.append(f"BIZ\t{yr}\t{obj}\t{vc}\t{prev}\t{cur}\t{exp}\t{os}\t{in_vat}\t{emp}\t{wage}\t{msp}\t{prio}\t{share}")
-        expected.append(("BIZ",) + oracle_biz(yr, obj, vc, prev, cur, exp, os, in_vat, emp, wage, bool(msp), bool(prio), share))
+        cmds.append(f"BIZ_V2\t{yr}\t{obj}\t{vc}\tEXC\t{prev}\tUNIFORM:{cur}:{exp}:{in_vat}:{os}\t{emp}\t{wage}\t0\t{msp}\t{prio}\t{share}")
+        expected.append(("BIZ_V2",) + oracle_biz_v2(yr, obj, vc, prev, cur, exp, os, in_vat, emp, wage, bool(msp), bool(prio), share))
 
-    # 3. 5,000 NPD profiles
+    # 3. 5,000 chronological NPD profiles via NPD_V2
     for i in range(5_000):
         if i < 1500:
             ph = rng.choice([0, 149, 150, 120_000_000, 240_000_000 - 100, 240_000_000, 240_000_100])
@@ -209,8 +316,8 @@ def build_profiles():
         else:
             ph = rng.randint(0, 300_000_000)
             co = rng.randint(0, 300_000_000)
-        cmds.append(f"NPD\t{ph}\t{co}")
-        expected.append(("NPD",) + oracle_npd(ph, co))
+        cmds.append(f"NPD_V2\tF:{ph};L:{co}")
+        expected.append(("NPD_V2",) + oracle_npd_v2(ph, co))
 
     # 4. 2,000 Hysteresis checks
     for i in range(2_000):
@@ -221,7 +328,7 @@ def build_profiles():
         cmds.append(f"HYST\t{act}\t{q}\t{req}\t{rel}")
         expected.append(("HYST",) + oracle_hyst(bool(act), q, bool(req), bool(rel)))
 
-    return cmds, expected
+    return cmds, expected, ndfl_zero_carry
 
 
 def compute_reform_grid():
@@ -238,17 +345,17 @@ def compute_reform_grid():
     ]
     rows = []
     for label, obj, vc, rev, exp, invat, emp, wage, msp, prio, share in cases:
-        r25 = oracle_biz(2025, obj, vc, rev, rev, exp, 0, invat, emp, wage, bool(msp), bool(prio), share)
-        r26 = oracle_biz(2026, obj, vc, rev, rev, exp, 0, invat, emp, wage, bool(msp), bool(prio), share)
+        r25 = oracle_biz_v2(2025, obj, vc, rev, rev, exp, 0, invat, emp, wage, bool(msp), bool(prio), share)
+        r26 = oracle_biz_v2(2026, obj, vc, rev, rev, exp, 0, invat, emp, wage, bool(msp), bool(prio), share)
         rows.append({
             "case": label,
             "revenue_rub": rev // 100,
-            "tax_2025_rub": r25[6],
-            "tax_2026_rub": r26[6],
-            "delta_rub": r26[6] - r25[6],
-            "delta_pct": round(100.0 * (r26[6] - r25[6]) / max(1, r25[6]), 2),
-            "vat_2025_bp": r25[1],
-            "vat_2026_bp": r26[1],
+            "tax_2025_rub": r25[12],
+            "tax_2026_rub": r26[12],
+            "delta_rub": r26[12] - r25[12],
+            "delta_pct": round(100.0 * (r26[12] - r25[12]) / max(1, r25[12]), 2),
+            "vat_2025_bp": r25[2],
+            "vat_2026_bp": r26[2],
             "usn_2025": bool(r25[0]),
             "usn_2026": bool(r26[0]),
         })
@@ -261,7 +368,7 @@ def main():
         sys.exit(1)
 
     t0 = time.perf_counter()
-    cmds, expected = build_profiles()
+    cmds, expected, ndfl_zero_carry = build_profiles()
     t_gen = time.perf_counter() - t0
 
     payload = "\n".join(cmds) + "\n"
@@ -279,26 +386,35 @@ def main():
     lines = [ln for ln in proc.stdout.splitlines() if ln.strip()]
     assert len(lines) == len(expected), f"Line count mismatch: got {len(lines)} expected {len(expected)}"
 
-    counts_by_kind = {"NDFL": 0, "BIZ": 0, "NPD": 0, "HYST": 0}
+    counts_by_kind = {"NDFL": 0, "BIZ_V2": 0, "NPD_V2": 0, "HYST": 0}
     mismatches = []
+    unknown_cmds = 0
     for idx, (ln, exp) in enumerate(zip(lines, expected)):
         parts = ln.split("\t")
         kind = parts[0]
+        if kind == "ERR":
+            unknown_cmds += 1
+            if len(mismatches) < 20:
+                mismatches.append({"idx": idx, "cmd": cmds[idx], "lean": ln, "oracle": exp})
+            continue
         parsed = (kind,) + tuple(int(x) for x in parts[1:])
         counts_by_kind[kind] = counts_by_kind.get(kind, 0) + 1
         if parsed != exp and len(mismatches) < 20:
             mismatches.append({"idx": idx, "cmd": cmds[idx], "lean": parsed, "oracle": exp})
 
     total_checked = len(lines)
-    mismatch_count = sum(
+    mismatch_count = unknown_cmds + sum(
         1 for ln, exp in zip(lines, expected)
-        if ((ln.split("\t")[0],) + tuple(int(x) for x in ln.split("\t")[1:])) != exp
+        if not ln.startswith("ERR") and ((ln.split("\t")[0],) + tuple(int(x) for x in ln.split("\t")[1:])) != exp
     )
 
     grid = compute_reform_grid()
     res = {
         "total_profiles": total_checked,
         "counts_by_kind": counts_by_kind,
+        "unknown_cmd_count": unknown_cmds,
+        "ndfl_zero_month_carry_cases": ndfl_zero_carry,
+        "ndfl_legal_assumption": "annualChildDedByMonths assumes uninterrupted employment in months with 0 salary until cumulative salary reaches 450,000 RUB",
         "mismatch_count": mismatch_count,
         "match_rate_pct": round(100.0 * (total_checked - mismatch_count) / total_checked, 4),
         "mismatches_sample": mismatches,
@@ -308,7 +424,7 @@ def main():
     }
     out_file = RES_DIR / "exp2_diff_results.json"
     out_file.write_text(json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"EXP2 DIFF TEST: {total_checked} profiles | mismatches={mismatch_count} | rf_cli={t_lean:.3f}s ({res['throughput_profiles_per_sec']} prof/s)")
+    print(f"EXP2 DIFF TEST: {total_checked} profiles | unknown={unknown_cmds} | mismatches={mismatch_count} | ndfl_carry={ndfl_zero_carry} | rf_cli={t_lean:.3f}s ({res['throughput_profiles_per_sec']} prof/s)")
     if mismatches:
         print("FIRST MISMATCH:", mismatches[0])
         sys.exit(2)

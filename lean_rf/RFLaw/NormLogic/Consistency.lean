@@ -21,6 +21,7 @@ inductive ConflictKind where
   | rateCollision
   | validityCollision
   | rightVsProhibition
+  | priorityCycle
   deriving Repr, DecidableEq
 
 def effectsConflict (e1 e2 : DeonticEffect) : Option ConflictKind :=
@@ -103,18 +104,32 @@ def conflictDetail : ConflictKind → String
   | .rateCollision      => "Коллизия налоговых ставок по одному объекту"
   | .validityCollision  => "Противоречие о действительности/ничтожности/оспоримости сделки"
   | .rightVsProhibition => "Право гражданина заблокировано одновременным запретом"
+  | .priorityCycle      => "Цикл попарных приоритетов (все сработавшие нормы преодолели друг друга)"
 
 def checkPairConflict (n1 n2 : LegalNorm) : Option VerifiedConflict :=
-  if n1.normId < n2.normId then
+  if decide (n1.normId < n2.normId) || (n1.normId == n2.normId) then
     match effectsConflict n1.effect n2.effect with
     | some k => some ⟨n1.normId, n2.normId, k, conflictDetail k⟩
     | none   => none
   else none
 
-def findConflictsAt (corpus : List LegalNorm) (d : ValidDate) (env : FactEnv) :
+def findPairConflictsAt (corpus : List LegalNorm) (d : ValidDate) (env : FactEnv) :
     List VerifiedConflict :=
   let wins := winningNorms corpus d env
   wins.flatMap (fun n1 => wins.filterMap (fun n2 => checkPairConflict n1 n2))
+
+def findPriorityCycleAt (corpus : List LegalNorm) (d : ValidDate) (env : FactEnv) :
+    List VerifiedConflict :=
+  let trig := triggeredNorms corpus d env
+  let wins := winningNorms corpus d env
+  match trig, wins with
+  | n1 :: _, [] =>
+      [⟨n1.normId, n1.normId, .priorityCycle, conflictDetail .priorityCycle⟩]
+  | _, _ => []
+
+def findConflictsAt (corpus : List LegalNorm) (d : ValidDate) (env : FactEnv) :
+    List VerifiedConflict :=
+  findPairConflictsAt corpus d env ++ findPriorityCycleAt corpus d env
 
 def CorpusConsistentOn (corpus : List LegalNorm) (d : ValidDate) : Prop :=
   ∀ env : FactEnv, findConflictsAt corpus d env = []
@@ -130,11 +145,27 @@ theorem conflictWitness_refutes_consistency
   rw [hFind] at hEmpty
   contradiction
 
-/-- Каждый найденный конфликт соответствует реальной активной неразрешённой паре норм корпуса. -/
+/-- Цикл приоритетов (все сработавшие нормы преодолели друг друга) опровергает непротиворечивость. -/
+theorem priorityCycle_refutes_consistency
+    (corpus : List LegalNorm) (d : ValidDate) (env : FactEnv)
+    (hTrig : (triggeredNorms corpus d env).isEmpty = false)
+    (hWins : winningNorms corpus d env = []) :
+    ¬ CorpusConsistentOn corpus d := by
+  intro hCons
+  have hEmpty := hCons env
+  unfold findConflictsAt findPriorityCycleAt at hEmpty
+  cases hT : triggeredNorms corpus d env with
+  | nil => simp [hT] at hTrig
+  | cons n1 _ =>
+      simp only [hT, hWins, List.append_eq_nil_iff] at hEmpty
+      exact List.noConfusion hEmpty.2
+
+/-- Каждый найденный парный конфликт соответствует реальной активной неразрешённой паре норм корпуса. -/
 theorem conflictWitness_has_active_pair
     (corpus : List LegalNorm) (d : ValidDate) (env : FactEnv)
     (c : VerifiedConflict)
-    (hMem : c ∈ findConflictsAt corpus d env) :
+    (hMem : c ∈ findConflictsAt corpus d env)
+    (hNotCycle : c.kind ≠ .priorityCycle) :
     ∃ n1 n2,
       n1 ∈ corpus ∧ n2 ∈ corpus ∧
       n1.normId = c.norm1Id ∧ n2.normId = c.norm2Id ∧
@@ -146,8 +177,17 @@ theorem conflictWitness_has_active_pair
       isDefeatedBy d n2 n1 = false ∧
       effectsConflict n1.effect n2.effect = some c.kind := by
   unfold findConflictsAt at hMem
-  rw [List.mem_flatMap] at hMem
-  rcases hMem with ⟨n1, hn1Win, hc⟩
+  rw [List.mem_append] at hMem
+  have hPairMem : c ∈ findPairConflictsAt corpus d env := by
+    rcases hMem with hP | hC
+    · exact hP
+    · unfold findPriorityCycleAt at hC
+      cases hT : triggeredNorms corpus d env <;> cases hW : winningNorms corpus d env <;> simp [hT, hW] at hC
+      subst hC
+      exact False.elim (hNotCycle rfl)
+  unfold findPairConflictsAt at hPairMem
+  rw [List.mem_flatMap] at hPairMem
+  rcases hPairMem with ⟨n1, hn1Win, hc⟩
   rw [List.mem_filterMap] at hc
   rcases hc with ⟨n2, hn2Win, hCheck⟩
   unfold winningNorms at hn1Win hn2Win
@@ -254,6 +294,50 @@ inductive PP96Factor where
   | linguisticVagueness
   deriving Repr, DecidableEq
 
+private def reduceConstBool : Formula → Option Bool
+  | .tt => some true
+  | .ff => some false
+  | .not a => (reduceConstBool a).map (!·)
+  | .and a b =>
+      match reduceConstBool a, reduceConstBool b with
+      | some false, _ | _, some false => some false
+      | some true, some true => some true
+      | _, _ => none
+  | .or a b =>
+      match reduceConstBool a, reduceConstBool b with
+      | some true, _ | _, some true => some true
+      | some false, some false => some false
+      | _, _ => none
+  | _ => none
+
+private def formulaHasInt : Formula → Bool
+  | .tt | .ff | .bVar _ | .hart _ _ => false
+  | .intCmp _ _ _ => true
+  | .not a => formulaHasInt a
+  | .and a b | .or a b => formulaHasInt a || formulaHasInt b
+
+private def formulaBVarsAux : Formula → List String
+  | .bVar n => [n]
+  | .not a => formulaBVarsAux a
+  | .and a b | .or a b => formulaBVarsAux a ++ formulaBVarsAux b
+  | _ => []
+
+private def allBoolsHold (f : Formula) (bs : List (String × Bool)) : List String → Bool
+  | [] => evalFormula (FactEnv.ofLists bs []) f == .isTrue
+  | v :: rest => allBoolsHold f ((v, false) :: bs) rest && allBoolsHold f ((v, true) :: bs) rest
+
+/-- Семантическая проверка тождественной истинности предпосылки (ловит `.tt`, `tt ∨ Q`,
+    `¬ff`, а также булевы тавтологии вроде `P ∨ ¬P`). -/
+def isFormulaAlwaysTrue (f : Formula) : Bool :=
+  match reduceConstBool f with
+  | some true => true
+  | some false => false
+  | none =>
+      if !formulaHasInt f && !formulaHasHart f then
+        let vs := (formulaBVarsAux f).foldl (fun acc x => if x ∈ acc then acc else acc ++ [x]) []
+        vs.length ≤ 5 && allBoolsHold f [] vs
+      else false
+
 /-- Точный антикоррупционный линтер v2: делит нормы на процедурные и материально-расчётные. -/
 def auditPP96v2 (n : LegalNorm) : List PP96Factor :=
   let hasMissingTerm : Bool :=
@@ -267,7 +351,7 @@ def auditPP96v2 (n : LegalNorm) : List PP96Factor :=
   let fVprave : List PP96Factor :=
     match n.effect with
     | .officialPower _ _ _ =>
-        if n.premise == .tt || formulaHasHart n.premise then [.competenceByVprave] else []
+        if isFormulaAlwaysTrue n.premise || formulaHasHart n.premise then [.competenceByVprave] else []
     | _ => []
   let fBlanket : List PP96Factor :=
     if n.openFoivRef then [.openFoivBlanket] else []

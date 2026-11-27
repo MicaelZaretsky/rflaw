@@ -9,6 +9,7 @@
 -/
 
 import RFLaw.NormLogic.BillRepair
+import RFLaw.NKRF.USN_NDS
 
 namespace RFLaw.VerifiedBills
 open RFLaw.Core.Date
@@ -16,6 +17,7 @@ open RFLaw.Core.Temporal
 open RFLaw.Core.Hierarchy
 open RFLaw.Blanket.Amendments
 open RFLaw.NormLogic
+open RFLaw.NKRF
 
 private def act425 (reg : EntryRegime := .taxWorseningArt5 .quarter) : ActMetadata :=
   { actId := "425-ФЗ", kind := .fzOrCode, regime := reg,
@@ -32,29 +34,32 @@ private def actDraft26 : ActMetadata :=
     eoOrder := 17 }
 
 def nkrfBase2026 : List LegalNorm :=
+  let capEx : Int := cfg2026.vatExemptCapKop
+  let cap5 : Int := cfg2026.vat5ThresholdKop
+  let capUsn : Int := cfg2026.usnIncomeCapKop
   [ { normId := "НК-145-освоб-2026", actMeta := act425, scope := .federalArt71,
       branch := .nkRF, normClass := .substantiveCalc, definitionScope := "гл.21_НК_РФ",
       premise := .and (.bVar "режимУСН")
-        (.and (.intCmp "доходПредГод" .le 2_000_000_000) (.intCmp "доходТекГод" .le 2_000_000_000)),
+        (.and (.intCmp "доходПредГод" .le capEx) (.intCmp "доходТекГод" .le capEx)),
       exceptions := [.bVar "подакциз"],
       effect := .taxRate "УСН_НДС" 0 },
     { normId := "НК-164-п8-ставка5-2026", actMeta := act425, scope := .federalArt71,
       branch := .nkRF, normClass := .substantiveCalc, definitionScope := "гл.21_НК_РФ",
       premise := .and (.bVar "режимУСН") (.and (.bVar "выбранПонижНДС")
-        (.and (.or (.intCmp "доходПредГод" .gt 2_000_000_000) (.intCmp "доходТекГод" .gt 2_000_000_000))
-              (.and (.intCmp "доходПредГод" .le 2_725_000_000) (.intCmp "доходТекГод" .le 2_725_000_000)))),
+        (.and (.or (.intCmp "доходПредГод" .gt capEx) (.intCmp "доходТекГод" .gt capEx))
+              (.and (.intCmp "доходПредГод" .le cap5) (.intCmp "доходТекГод" .le cap5)))),
       exceptions := [.bVar "подакциз"],
       effect := .taxRate "УСН_НДС" 500 },
     { normId := "НК-164-п8-ставка7-2026", actMeta := act425, scope := .federalArt71,
       branch := .nkRF, normClass := .substantiveCalc, definitionScope := "гл.21_НК_РФ",
       premise := .and (.bVar "режимУСН") (.and (.bVar "выбранПонижНДС")
-        (.and (.or (.intCmp "доходПредГод" .gt 2_725_000_000) (.intCmp "доходТекГод" .gt 2_725_000_000))
-              (.intCmp "доходТекГод" .le 4_905_000_000))),
+        (.and (.or (.intCmp "доходПредГод" .gt cap5) (.intCmp "доходТекГод" .gt cap5))
+              (.intCmp "доходТекГод" .le capUsn))),
       exceptions := [.bVar "подакциз"],
       effect := .taxRate "УСН_НДС" 700 },
     { normId := "НК-346.13-лимит-УСН", actMeta := act425 (.taxWorseningArt5 .year), scope := .federalArt71,
       branch := .nkRF, normClass := .substantiveCalc, definitionScope := "гл.26.2_НК_РФ",
-      premise := .and (.bVar "режимУСН") (.intCmp "доходТекГод" .gt 4_905_000_000),
+      premise := .and (.bVar "режимУСН") (.intCmp "доходТекГод" .gt capUsn),
       effect := .forbidden "НалогоплательщикУСН" "ПрименятьУСН" } ]
 
 def deadSubsidyNorm : LegalNorm :=
@@ -73,7 +78,8 @@ def nkrfDraftOps : List BillOp :=
       normId := "Проект-ФЗ-Общепит-НДС0", actMeta := actDraft26, scope := .federalArt71,
       branch := .nkRF, normClass := .substantiveCalc, definitionScope := "гл.21_НК_РФ",
       premise := .and (.bVar "режимУСН") (.and (.bVar "отрасльОбщепит")
-        (.and (.intCmp "доходПредГод" .gt 2_000_000_000) (.intCmp "доходПредГод" .le 2_725_000_000))),
+        (.and (.intCmp "доходПредГод" .gt (cfg2026.vatExemptCapKop : Int))
+              (.intCmp "доходПредГод" .le (cfg2026.vat5ThresholdKop : Int)))),
       effect := .taxRate "УСН_НДС" 0 },
     .addNorm {
       normId := "ФОИВ-Регламент-ПриемДекл",

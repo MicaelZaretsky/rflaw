@@ -32,6 +32,7 @@ private def conflictKindCode : ConflictKind → String
   | .rateCollision      => "RATE_COLLISION"
   | .validityCollision  => "VALIDITY_COLLISION"
   | .rightVsProhibition => "RIGHT_VS_PROHIBITION"
+  | .priorityCycle      => "PRIORITY_CYCLE"
 
 private def pp96Code : PP96Factor → String
   | .wideDiscretionNoTerm => "PP96_NO_TERM"
@@ -300,6 +301,8 @@ private def processLineIO (line : String) : IO String := do
             s!"CERT_VERIFIED\t{cert.winnerId}\t{certProofSteps cert}\t{printEffect cert.declaredEffect}\t{renderRussianMotivation corpus cert}"
         | .hartEscalation nids cs =>
             s!"CERT_HART_ESCALATION\t{String.intercalate "," nids}\t{String.intercalate ";" cs}"
+        | .incompleteFacts nids miss =>
+            s!"CERT_INCOMPLETE_FACTS\t{String.intercalate "," nids}\t{String.intercalate ";" miss}"
         | .noApplicableNorm rsn =>
             s!"CERT_NONE\t{rsn}"
         | .unresolvedConflict nids =>
@@ -328,6 +331,7 @@ private def processLineIO (line : String) : IO String := do
                 let tamOk := verifyCert corpus tc
                 s!"TAMPER_TEST\t{b01 origOk}\t{b01 tamOk}\t{cert.winnerId}\t{cert.date}\t{tc.date}"
         | .hartEscalation nids _ => s!"ERR\tCERT_NOT_PRODUCED\tHART:{String.intercalate "," nids}"
+        | .incompleteFacts nids miss => s!"ERR\tCERT_NOT_PRODUCED\tMISSING:{String.intercalate "," nids}:{String.intercalate ";" miss}"
         | .noApplicableNorm rsn => s!"ERR\tCERT_NOT_PRODUCED\t{rsn}"
         | .unresolvedConflict nids => s!"ERR\tCERT_NOT_PRODUCED\tCONFLICT:{String.intercalate "," nids}")
   | ["SEAMLESS_VS_CLIFF", revKopS] =>

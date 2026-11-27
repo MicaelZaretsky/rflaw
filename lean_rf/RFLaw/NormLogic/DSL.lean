@@ -478,9 +478,19 @@ def splitCards (src : String) : List String :=
           loop (ln :: cur) acc rest
   loop [] [] lines
 
+private def checkUniqueNormIds (seen : List String) : List LegalNorm → Except String Unit
+  | [] => .ok ()
+  | n :: rest =>
+      if n.normId ∈ seen then
+        .error s!"Дублирующийся идентификатор нормы в корпусе: {n.normId}"
+      else
+        checkUniqueNormIds (n.normId :: seen) rest
+
 def parseCorpusDsl (src : String) : Except String (List LegalNorm) := do
   let cards := splitCards src
-  cards.mapM parseNormCard
+  let norms ← cards.mapM parseNormCard
+  checkUniqueNormIds [] norms
+  .ok norms
 
 private def printOptDate : Option ValidDate → String
   | none => "НЕТ"

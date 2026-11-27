@@ -1041,7 +1041,7 @@ private theorem searchPair_some_sound
 
 def checkPairWithDefeaters (eff : List LegalNorm) (d : ValidDate) (n1 n2 : LegalNorm) :
     Option (PartialEnv × VerifiedConflict) :=
-  if n1.normId < n2.normId then
+  if decide (n1.normId < n2.normId) || (n1.normId == n2.normId) then
     match effectsConflict n1.effect n2.effect with
     | none => none
     | some k =>
@@ -1057,6 +1057,49 @@ def checkPairWithDefeaters (eff : List LegalNorm) (d : ValidDate) (n1 n2 : Legal
           | some wit => some (wit, ⟨n1.normId, n2.normId, k, conflictDetail k⟩)
   else none
 
+/-- Один шаг отслаивания норм, побеждаемых хотя бы одним текущим кандидатом (sink elimination). -/
+def defeatStep (d : ValidDate) (xs : List LegalNorm) : List LegalNorm :=
+  xs.filter (fun n => xs.any (fun o => isDefeatedBy d n o))
+
+/-- Итеративное ядро потенциальных циклов приоритетов: если после `|xs|` шагов пусто,
+    циклов среди `xs` не существует ни при какой среде фактов. -/
+def defeatCore (d : ValidDate) : Nat → List LegalNorm → List LegalNorm
+  | 0, xs => xs
+  | k + 1, xs => defeatCore d k (defeatStep d xs)
+
+def searchCycleInts (eff : List LegalNorm) (d : ValidDate) (pe : PartialEnv) :
+    List (String × List Int) → Option PartialEnv
+  | [] =>
+      let env := pe.toFactEnv
+      if !(triggeredNorms eff d env).isEmpty && (winningNorms eff d env).isEmpty then
+        some pe
+      else none
+  | (v, reps) :: rest =>
+      tryInts v pe (fun pe' => searchCycleInts eff d pe' rest) reps
+
+def searchCycle (eff : List LegalNorm) (d : ValidDate) (pe : PartialEnv) :
+    List String → List (String × List Int) → Option PartialEnv
+  | [], ivs => searchCycleInts eff d pe ivs
+  | b :: bsRest, ivs =>
+      match searchCycle eff d { pe with bVals := (b, false) :: pe.bVals } bsRest ivs with
+      | some wit => some wit
+      | none => searchCycle eff d { pe with bVals := (b, true) :: pe.bVals } bsRest ivs
+
+def checkCycleDefeat (eff : List LegalNorm) (d : ValidDate) :
+    Option (PartialEnv × VerifiedConflict) :=
+  let core := defeatCore d eff.length eff
+  if core.isEmpty then none
+  else
+    let bVars := dedupStr (eff.flatMap normBoolVars)
+    let iVars := (dedupStr (eff.flatMap normIntVars)).map (fun v => (v, cellReps (normsThresh eff v)))
+    match searchCycle eff d {} bVars iVars with
+    | none => none
+    | some wit =>
+        let nid := match (triggeredNorms eff d wit.toFactEnv).head? with
+          | some n => n.normId
+          | none => ""
+        some (wit, ⟨nid, nid, .priorityCycle, conflictDetail .priorityCycle⟩)
+
 inductive CompleteAuditResult where
   | consistent
   | conflict (witness : PartialEnv) (conflict : VerifiedConflict)
@@ -1065,8 +1108,11 @@ inductive CompleteAuditResult where
 def proveCorpusConsistent (corpus : List LegalNorm) (d : ValidDate) : CompleteAuditResult :=
   let eff := corpus.filter (fun n => isActEffectiveOn n.actMeta d)
   match eff.findSome? (fun n1 => eff.findSome? (fun n2 => checkPairWithDefeaters eff d n1 n2)) with
-  | none => .consistent
   | some (wit, c) => .conflict wit c
+  | none =>
+      match checkCycleDefeat eff d with
+      | some (wit, c) => .conflict wit c
+      | none => .consistent
 
 def isCorpusConsistentDec (corpus : List LegalNorm) (d : ValidDate) : Bool :=
   match proveCorpusConsistent corpus d with
@@ -1158,6 +1204,334 @@ theorem isNormDeadDec_sound (n : LegalNorm) (d : ValidDate)
     have hEval := evalNorm_inactive_notEffective n d env0 hOff
     simp [isTriggered, hEval]
 
+private theorem triggeredNorms_eff_eq (corpus : List LegalNorm) (d : ValidDate) (env : FactEnv) :
+    triggeredNorms (corpus.filter (fun n => isActEffectiveOn n.actMeta d)) d env =
+    triggeredNorms corpus d env := by
+  induction corpus with
+  | nil => rfl
+  | cons n tl ih =>
+      unfold triggeredNorms at ih ⊢
+      by_cases hEff : isActEffectiveOn n.actMeta d = true
+      · simp only [List.filter_cons, hEff, ↓reduceIte]
+        by_cases hTrig : isTriggered n d env = true
+        · simp only [hTrig, ↓reduceIte, ih]
+        · have hTf : isTriggered n d env = false := Bool.eq_false_iff.mpr hTrig
+          simp only [hTf, Bool.false_eq_true, ↓reduceIte, ih]
+      · have hOff : isActEffectiveOn n.actMeta d = false := Bool.eq_false_iff.mpr hEff
+        have hEv := evalNorm_inactive_notEffective n d env hOff
+        have hTf : isTriggered n d env = false := by simp [isTriggered, hEv]
+        simp only [List.filter_cons, hOff, hTf, Bool.false_eq_true, ↓reduceIte, ih]
+
+private theorem winningNorms_eff_eq (corpus : List LegalNorm) (d : ValidDate) (env : FactEnv) :
+    winningNorms (corpus.filter (fun n => isActEffectiveOn n.actMeta d)) d env =
+    winningNorms corpus d env := by
+  unfold winningNorms
+  rw [triggeredNorms_eff_eq]
+
+private theorem defeatStep_mono (d : ValidDate) {xs ys : List LegalNorm}
+    (hSub : ∀ a ∈ xs, a ∈ ys) :
+    ∀ a ∈ defeatStep d xs, a ∈ defeatStep d ys := by
+  intro a ha
+  unfold defeatStep at ha ⊢
+  rw [List.mem_filter] at ha ⊢
+  rcases ha with ⟨haX, hAny⟩
+  refine ⟨hSub a haX, ?_⟩
+  rw [List.any_eq_true] at hAny ⊢
+  rcases hAny with ⟨o, hoX, hDef⟩
+  exact ⟨o, hSub o hoX, hDef⟩
+
+private theorem mem_defeatCore_of_wins_nil_aux
+    (eff : List LegalNorm) (d : ValidDate) (env : FactEnv)
+    (hWinsNil : winningNorms eff d env = []) :
+    ∀ k xs, (∀ t ∈ triggeredNorms eff d env, t ∈ xs) →
+      ∀ x ∈ triggeredNorms eff d env, x ∈ defeatCore d k xs := by
+  intro k
+  induction k with
+  | zero =>
+      intro xs hSub x hx
+      exact hSub x hx
+  | succ k ih =>
+      intro xs hSub x hx
+      unfold defeatCore
+      apply ih (defeatStep d xs)
+      · intro t ht
+        unfold defeatStep
+        refine List.mem_filter.mpr ⟨hSub t ht, ?_⟩
+        by_cases hAny : (triggeredNorms eff d env).any (fun o => isDefeatedBy d t o) = true
+        · rw [List.any_eq_true] at hAny ⊢
+          rcases hAny with ⟨o, hoTrig, hoDef⟩
+          exact ⟨o, hSub o hoTrig, hoDef⟩
+        · have hFalse : (triggeredNorms eff d env).any (fun o => isDefeatedBy d t o) = false :=
+            Bool.eq_false_iff.mpr hAny
+          have hInWins : t ∈ winningNorms eff d env := by
+            unfold winningNorms
+            exact List.mem_filter.mpr ⟨ht, by simp [hFalse]⟩
+          rw [hWinsNil] at hInWins
+          contradiction
+      · exact hx
+
+private theorem mem_defeatCore_of_wins_nil
+    (eff : List LegalNorm) (d : ValidDate) (env : FactEnv)
+    (hWinsNil : winningNorms eff d env = []) :
+    ∀ k, ∀ x ∈ triggeredNorms eff d env, x ∈ defeatCore d k eff := by
+  intro k x hx
+  exact mem_defeatCore_of_wins_nil_aux eff d env hWinsNil k eff
+    (fun t ht => by unfold triggeredNorms at ht; exact (List.mem_filter.mp ht).1) x hx
+
+private theorem evalDisj_agree_cov (es : List Formula) (env1 env2 : FactEnv)
+    (hB : ∀ e ∈ es, ∀ b ∈ formulaBoolVars e, env1.bools b = env2.bools b)
+    (hI : ∀ e ∈ es, ∀ v ∈ formulaIntVars e, env1.ints v = env2.ints v) :
+    evalDisj env1 es = evalDisj env2 es := by
+  induction es with
+  | nil => rfl
+  | cons hd tl ih =>
+      have hHd := evalFormula_agree_on_vars hd env1 env2
+        (hB hd List.mem_cons_self) (hI hd List.mem_cons_self)
+      have hTl := ih
+        (fun e he => hB e (List.mem_cons_of_mem hd he))
+        (fun e he => hI e (List.mem_cons_of_mem hd he))
+      simp only [evalDisj, hHd, hTl]
+
+private theorem evalNorm_partial_extends_agree (pe : PartialEnv) (env : FactEnv) (hExt : pe.Extends env)
+    (n : LegalNorm) (d : ValidDate)
+    (hB : ∀ b ∈ normBoolVars n, (pe.lookupBool b).isSome = true)
+    (hI : ∀ v ∈ normIntVars n, (pe.lookupInt v).isSome = true) :
+    evalNorm n d pe.toFactEnv = evalNorm n d env := by
+  have hBEnv : ∀ b ∈ normBoolVars n, pe.toFactEnv.bools b = env.bools b := by
+    intro b hb
+    have hS := hB b hb
+    rw [Option.isSome_iff_exists] at hS
+    rcases hS with ⟨bv, hbv⟩
+    have he := hExt.1 b bv hbv
+    simp [PartialEnv.toFactEnv, hbv, he]
+  have hIEnv : ∀ v ∈ normIntVars n, pe.toFactEnv.ints v = env.ints v := by
+    intro v hv
+    have hS := hI v hv
+    rw [Option.isSome_iff_exists] at hS
+    rcases hS with ⟨iv, hiv⟩
+    have he := hExt.2 v iv hiv
+    simp [PartialEnv.toFactEnv, hiv, he]
+  unfold evalNorm
+  have hP := evalFormula_agree_on_vars n.premise pe.toFactEnv env
+    (fun b hb => hBEnv b (List.mem_append.mpr (Or.inl hb)))
+    (fun v hv => hIEnv v (List.mem_append.mpr (Or.inl hv)))
+  have hE := evalDisj_agree_cov n.exceptions pe.toFactEnv env
+    (fun e he b hb => hBEnv b (List.mem_append.mpr (Or.inr (List.mem_flatMap.mpr ⟨e, he, hb⟩))))
+    (fun e he v hv => hIEnv v (List.mem_append.mpr (Or.inr (List.mem_flatMap.mpr ⟨e, he, hv⟩))))
+  simp only [hP, hE]
+
+private theorem searchCycleInts_none_sound
+    (eff : List LegalNorm) (d : ValidDate) (pe : PartialEnv)
+    (ivs : List (String × List Int))
+    (hNone : searchCycleInts eff d pe ivs = none)
+    (env : FactEnv) (hExt : pe.Extends env)
+    (hBCov : ∀ m ∈ eff, ∀ b ∈ normBoolVars m, (pe.lookupBool b).isSome = true)
+    (hICov : ∀ m ∈ eff, ∀ v ∈ normIntVars m,
+        (∃ reps, (v, reps) ∈ ivs) ∨ (pe.lookupInt v).isSome = true)
+    (hDom : ∀ v reps, (v, reps) ∈ ivs → env.ints v ∈ reps) :
+    (triggeredNorms eff d env).isEmpty || !(winningNorms eff d env).isEmpty = true := by
+  induction ivs generalizing pe with
+  | nil =>
+      unfold searchCycleInts at hNone
+      have hTrig : triggeredNorms eff d pe.toFactEnv = triggeredNorms eff d env := by
+        unfold triggeredNorms
+        refine List.filter_congr (fun m hm => ?_)
+        have hAgree := evalNorm_partial_extends_agree pe env hExt m d (hBCov m hm) (fun v hv => by
+          rcases hICov m hm v hv with ⟨_, hAbs⟩ | hSome
+          · contradiction
+          · exact hSome)
+        simp [isTriggered, hAgree]
+      have hWin : winningNorms eff d pe.toFactEnv = winningNorms eff d env := by
+        unfold winningNorms
+        rw [hTrig]
+      by_cases hC : (!(triggeredNorms eff d pe.toFactEnv).isEmpty && (winningNorms eff d pe.toFactEnv).isEmpty) = true
+      · simp [hC] at hNone
+      · simp only [Bool.and_eq_true, Bool.not_eq_true'] at hC
+        by_cases hE : (triggeredNorms eff d env).isEmpty = true
+        · simp [hE]
+        · have hEf : (triggeredNorms eff d pe.toFactEnv).isEmpty = false := by
+            rw [hTrig]; exact Bool.eq_false_iff.mpr hE
+          by_cases hW : (winningNorms eff d env).isEmpty = true
+          · rw [← hWin] at hW
+            exfalso; exact hC ⟨by simp [hEf], hW⟩
+          · have hWf : (winningNorms eff d env).isEmpty = false := Bool.eq_false_iff.mpr hW
+            simp [hWf]
+  | cons hd tl ih =>
+      rcases hd with ⟨v, reps⟩
+      unfold searchCycleInts at hNone
+      have hValIn : env.ints v ∈ reps := hDom v reps List.mem_cons_self
+      have hStepNone := tryInts_none v pe (fun pe' => searchCycleInts eff d pe' tl) reps hNone (env.ints v) hValIn
+      let pe' : PartialEnv := { pe with iVals := (v, env.ints v) :: pe.iVals }
+      have hExt' : pe'.Extends env := extends_consInt pe env v (env.ints v) hExt rfl
+      have hICov' : ∀ m ∈ eff, ∀ w ∈ normIntVars m,
+          (∃ rs, (w, rs) ∈ tl) ∨ (pe'.lookupInt w).isSome = true := by
+        intro m hm w hw
+        rcases hICov m hm w hw with ⟨rs, hrs⟩ | hSome
+        · rw [List.mem_cons] at hrs
+          rcases hrs with hEqPair | hInTl
+          · have hWv : w = v := (Prod.ext_iff.mp hEqPair).1
+            subst hWv
+            exact Or.inr (by simp [pe', lookupInt_cons_self])
+          · exact Or.inl ⟨rs, hInTl⟩
+        · exact Or.inr (lookupInt_cons_isSome pe v w (env.ints v) hSome)
+      exact ih pe' hStepNone hExt' hBCov hICov' (fun w rs hrs => hDom w rs (List.mem_cons_of_mem (v, reps) hrs))
+
+private theorem searchCycle_none_sound
+    (eff : List LegalNorm) (d : ValidDate) (pe : PartialEnv)
+    (bs : List String) (ivs : List (String × List Int))
+    (hNone : searchCycle eff d pe bs ivs = none)
+    (env : FactEnv) (hExt : pe.Extends env)
+    (hBCov : ∀ m ∈ eff, ∀ b ∈ normBoolVars m, b ∈ bs ∨ (pe.lookupBool b).isSome = true)
+    (hICov : ∀ m ∈ eff, ∀ v ∈ normIntVars m,
+        (∃ reps, (v, reps) ∈ ivs) ∨ (pe.lookupInt v).isSome = true)
+    (hDom : ∀ v reps, (v, reps) ∈ ivs → env.ints v ∈ reps) :
+    (triggeredNorms eff d env).isEmpty || !(winningNorms eff d env).isEmpty = true := by
+  induction bs generalizing pe with
+  | nil =>
+      unfold searchCycle at hNone
+      have hBExact : ∀ m ∈ eff, ∀ b ∈ normBoolVars m, (pe.lookupBool b).isSome = true := by
+        intro m hm b hb
+        rcases hBCov m hm b hb with hAbsurd | hSome
+        · contradiction
+        · exact hSome
+      exact searchCycleInts_none_sound eff d pe ivs hNone env hExt hBExact hICov hDom
+  | cons b bsRest ih =>
+      unfold searchCycle at hNone
+      cases hF : searchCycle eff d { pe with bVals := (b, false) :: pe.bVals } bsRest ivs with
+      | some _ => simp [hF] at hNone
+      | none =>
+          simp only [hF] at hNone
+          cases hEnvB : env.bools b with
+          | false =>
+              let pe' : PartialEnv := { pe with bVals := (b, false) :: pe.bVals }
+              have hExt' : pe'.Extends env := extends_consBool pe env b false hExt hEnvB
+              have hBCov' : ∀ m ∈ eff, ∀ b' ∈ normBoolVars m,
+                  b' ∈ bsRest ∨ (pe'.lookupBool b').isSome = true := by
+                intro m hm b' hb'
+                rcases hBCov m hm b' hb' with hInBs | hSome
+                · rw [List.mem_cons] at hInBs
+                  rcases hInBs with rfl | hInRest
+                  · exact Or.inr (by simp [pe', lookupBool_cons_self])
+                  · exact Or.inl hInRest
+                · exact Or.inr (lookupBool_cons_isSome pe b b' false hSome)
+              exact ih pe' hF hExt' hBCov' hICov
+          | true =>
+              let pe' : PartialEnv := { pe with bVals := (b, true) :: pe.bVals }
+              have hExt' : pe'.Extends env := extends_consBool pe env b true hExt hEnvB
+              have hBCov' : ∀ m ∈ eff, ∀ b' ∈ normBoolVars m,
+                  b' ∈ bsRest ∨ (pe'.lookupBool b').isSome = true := by
+                intro m hm b' hb'
+                rcases hBCov m hm b' hb' with hInBs | hSome
+                · rw [List.mem_cons] at hInBs
+                  rcases hInBs with rfl | hInRest
+                  · exact Or.inr (by simp [pe', lookupBool_cons_self])
+                  · exact Or.inl hInRest
+                · exact Or.inr (lookupBool_cons_isSome pe b b' true hSome)
+              exact ih pe' hNone hExt' hBCov' hICov
+
+private theorem searchCycleInts_some_sound
+    (eff : List LegalNorm) (d : ValidDate) (pe wit : PartialEnv)
+    (ivs : List (String × List Int))
+    (hSome : searchCycleInts eff d pe ivs = some wit) :
+    (triggeredNorms eff d wit.toFactEnv).isEmpty = false ∧
+    (winningNorms eff d wit.toFactEnv).isEmpty = true := by
+  induction ivs generalizing pe with
+  | nil =>
+      unfold searchCycleInts at hSome
+      by_cases hC : (!(triggeredNorms eff d pe.toFactEnv).isEmpty && (winningNorms eff d pe.toFactEnv).isEmpty) = true
+      · simp only [hC, ↓reduceIte, Option.some.injEq] at hSome
+        subst hSome
+        simp only [Bool.and_eq_true, Bool.not_eq_true'] at hC
+        exact hC
+      · simp [hC] at hSome
+  | cons hd tl ih =>
+      rcases hd with ⟨v, reps⟩
+      unfold searchCycleInts at hSome
+      rcases tryInts_some v pe (fun pe' => searchCycleInts eff d pe' tl) reps wit hSome with ⟨r, _, hNext⟩
+      exact ih { pe with iVals := (v, r) :: pe.iVals } hNext
+
+private theorem searchCycle_some_sound
+    (eff : List LegalNorm) (d : ValidDate) (pe wit : PartialEnv)
+    (bs : List String) (ivs : List (String × List Int))
+    (hSome : searchCycle eff d pe bs ivs = some wit) :
+    (triggeredNorms eff d wit.toFactEnv).isEmpty = false ∧
+    (winningNorms eff d wit.toFactEnv).isEmpty = true := by
+  induction bs generalizing pe with
+  | nil => exact searchCycleInts_some_sound eff d pe wit ivs hSome
+  | cons b bsRest ih =>
+      unfold searchCycle at hSome
+      cases hF : searchCycle eff d { pe with bVals := (b, false) :: pe.bVals } bsRest ivs with
+      | some w =>
+          simp only [hF, Option.some.injEq] at hSome
+          subst hSome
+          exact ih _ hF
+      | none =>
+          simp only [hF] at hSome
+          exact ih _ hSome
+
+private theorem checkCycleDefeat_none_sound (corpus : List LegalNorm) (d : ValidDate)
+    (hNone : checkCycleDefeat (corpus.filter (fun n => isActEffectiveOn n.actMeta d)) d = none)
+    (env0 : FactEnv) :
+    findPriorityCycleAt corpus d env0 = [] := by
+  let eff := corpus.filter (fun n => isActEffectiveOn n.actMeta d)
+  have hOkEff : (triggeredNorms eff d env0).isEmpty || !(winningNorms eff d env0).isEmpty = true := by
+    unfold checkCycleDefeat at hNone
+    dsimp only at hNone
+    by_cases hCore : (defeatCore d eff.length eff).isEmpty = true
+    · by_cases hE : (triggeredNorms eff d env0).isEmpty = true
+      · simp [hE]
+      · by_cases hW : (winningNorms eff d env0).isEmpty = true
+        · exfalso
+          cases hT : triggeredNorms eff d env0 with
+          | nil => simp [hT] at hE
+          | cons n _ =>
+              have hInCore := mem_defeatCore_of_wins_nil eff d env0 (List.isEmpty_iff.mp hW) eff.length n (by simp [hT])
+              have hEmptyCore : defeatCore d eff.length eff = [] := List.isEmpty_iff.mp hCore
+              rw [hEmptyCore] at hInCore
+              contradiction
+        · have hWf : (winningNorms eff d env0).isEmpty = false := Bool.eq_false_iff.mpr hW
+          simp [hWf]
+    · have hCoreF : (defeatCore d eff.length eff).isEmpty = false := Bool.eq_false_iff.mpr hCore
+      rw [hCoreF] at hNone
+      simp only [Bool.false_eq_true, ↓reduceIte] at hNone
+      let bVars := dedupStr (eff.flatMap normBoolVars)
+      let iVars := (dedupStr (eff.flatMap normIntVars)).map (fun v => (v, cellReps (normsThresh eff v)))
+      have hNone' : (match searchCycle eff d {} bVars iVars with
+        | none => none
+        | some wit =>
+            let nid := match (triggeredNorms eff d wit.toFactEnv).head? with
+              | some n => n.normId | none => ""
+            some (wit, (⟨nid, nid, .priorityCycle, conflictDetail .priorityCycle⟩ : VerifiedConflict))) = none := hNone
+      cases hSC : searchCycle eff d {} bVars iVars with
+      | some p => rw [hSC] at hNone'; contradiction
+      | none =>
+          let env := snapEnvFor eff env0
+          have hSnap := searchCycle_none_sound eff d {} bVars iVars hSC env (extends_empty env)
+            (fun m hm b hb => Or.inl ((mem_dedupStr b _).mpr (List.mem_flatMap.mpr ⟨m, hm, hb⟩)))
+            (fun m hm v hv => Or.inl ⟨cellReps (normsThresh eff v),
+              List.mem_map.mpr ⟨v, (mem_dedupStr v _).mpr (List.mem_flatMap.mpr ⟨m, hm, hv⟩), rfl⟩⟩)
+            (fun v reps hMem => by
+              rcases List.mem_map.mp hMem with ⟨v', _, hEq⟩
+              injection hEq with hV hR; subst hV; subst hR
+              exact snapInt_mem_cellReps (normsThresh eff v') (env0.ints v') (isStrictlySorted_sortUnique _))
+          have hTrigEq : triggeredNorms eff d env = triggeredNorms eff d env0 := by
+            unfold triggeredNorms
+            refine List.filter_congr (fun m hm => ?_)
+            dsimp only [isTriggered]
+            rw [show env = snapEnvFor eff env0 from rfl, evalNorm_snapEnvFor eff m hm d env0]
+          have hWinEq : winningNorms eff d env = winningNorms eff d env0 := by
+            unfold winningNorms; rw [hTrigEq]
+          simpa [hTrigEq, hWinEq] using hSnap
+  have hOk : (triggeredNorms corpus d env0).isEmpty || !(winningNorms corpus d env0).isEmpty = true := by
+    simpa [eff, triggeredNorms_eff_eq, winningNorms_eff_eq] using hOkEff
+  unfold findPriorityCycleAt
+  cases hT : triggeredNorms corpus d env0 with
+  | nil => rfl
+  | cons _ _ =>
+      cases hW : winningNorms corpus d env0 with
+      | nil => simp [hT, hW] at hOk
+      | cons _ _ => rfl
+
 theorem proveCorpusConsistent_sound (corpus : List LegalNorm) (d : ValidDate)
     (hCons : isCorpusConsistentDec corpus d = true) :
     CorpusConsistentOn corpus d := by
@@ -1168,116 +1542,122 @@ theorem proveCorpusConsistent_sound (corpus : List LegalNorm) (d : ValidDate)
   cases hFind : eff.findSome? (fun n1 => eff.findSome? (fun n2 => checkPairWithDefeaters eff d n1 n2)) with
   | some res => simp [eff, hFind] at hCons
   | none =>
-      cases hConf : findConflictsAt corpus d env0 with
-      | nil => rfl
-      | cons c cs =>
-          have hMemC : c ∈ findConflictsAt corpus d env0 := by simp [hConf]
-          unfold findConflictsAt at hMemC
-          rw [List.mem_flatMap] at hMemC
-          rcases hMemC with ⟨n1, hn1Win, hc2⟩
-          rw [List.mem_filterMap] at hc2
-          rcases hc2 with ⟨n2, hn2Win, hCheck⟩
-          unfold winningNorms at hn1Win hn2Win
-          rw [List.mem_filter] at hn1Win hn2Win
-          rcases hn1Win with ⟨hn1Trig, hn1NotDef⟩
-          rcases hn2Win with ⟨hn2Trig, hn2NotDef⟩
-          have hn1Trig' := hn1Trig
-          have hn2Trig' := hn2Trig
-          unfold triggeredNorms at hn1Trig hn2Trig
-          rw [List.mem_filter] at hn1Trig hn2Trig
-          rcases hn1Trig with ⟨hn1Corp, hTrig1⟩
-          rcases hn2Trig with ⟨hn2Corp, hTrig2⟩
-          have hEff1 : isActEffectiveOn n1.actMeta d = true := isTriggered_implies_effective n1 d env0 hTrig1
-          have hEff2 : isActEffectiveOn n2.actMeta d = true := isTriggered_implies_effective n2 d env0 hTrig2
-          have hn1Eff : n1 ∈ eff := List.mem_filter.mpr ⟨hn1Corp, hEff1⟩
-          have hn2Eff : n2 ∈ eff := List.mem_filter.mpr ⟨hn2Corp, hEff2⟩
-          unfold checkPairConflict at hCheck
-          by_cases hOrd : n1.normId < n2.normId
-          · simp only [hOrd, ↓reduceIte] at hCheck
-            cases hEffConf : effectsConflict n1.effect n2.effect with
-            | none => simp [hEffConf] at hCheck
-            | some k =>
-                have hNotDef12 : isDefeatedBy d n1 n2 = false := by
-                  cases hB : isDefeatedBy d n1 n2
-                  · rfl
-                  · have hAny : (triggeredNorms corpus d env0).any (fun other => isDefeatedBy d n1 other) = true :=
-                      List.any_eq_true.mpr ⟨n2, hn2Trig', hB⟩
-                    simp [hAny] at hn1NotDef
-                have hNotDef21 : isDefeatedBy d n2 n1 = false := by
-                  cases hB : isDefeatedBy d n2 n1
-                  · rfl
-                  · have hAny : (triggeredNorms corpus d env0).any (fun other => isDefeatedBy d n2 other) = true :=
-                      List.any_eq_true.mpr ⟨n1, hn1Trig', hB⟩
-                    simp [hAny] at hn2NotDef
-                have hRowNone := findSome_none_of_mem eff _ hFind n1 hn1Eff
-                have hPairNone := findSome_none_of_mem eff _ hRowNone n2 hn2Eff
-                unfold checkPairWithDefeaters at hPairNone
-                simp only [hOrd, ↓reduceIte, hEffConf, hNotDef12, hNotDef21, Bool.or_self, Bool.false_eq_true] at hPairNone
-                let defeaters := eff.filter (fun m => isDefeatedBy d n1 m || isDefeatedBy d n2 m)
-                let rel := n1 :: n2 :: defeaters
-                let bVars := dedupStr (rel.flatMap normBoolVars)
-                let iVars := (dedupStr (rel.flatMap normIntVars)).map (fun v => (v, cellReps (normsThresh rel v)))
-                have hPairNone' :
-                    (match searchPair d n1 n2 defeaters {} bVars iVars with
-                     | none => none
-                     | some wit => some (wit, VerifiedConflict.mk n1.normId n2.normId k (conflictDetail k))) = none :=
-                  hPairNone
-                cases hSP : searchPair d n1 n2 defeaters {} bVars iVars with
-                | some wit => simp [hSP] at hPairNone'
-                | none =>
-                    let env := snapEnvFor rel env0
-                    have hn1Rel : n1 ∈ rel := List.mem_cons_self
-                    have hn2Rel : n2 ∈ rel := List.mem_cons_of_mem n1 List.mem_cons_self
-                    have hDefRel : ∀ m ∈ defeaters, m ∈ rel :=
-                      fun m hm => List.mem_cons_of_mem n1 (List.mem_cons_of_mem n2 hm)
-                    have hBCov : ∀ m ∈ rel, ∀ b ∈ normBoolVars m,
-                        b ∈ bVars ∨ (({} : PartialEnv).lookupBool b).isSome = true := by
-                      intro m hm b hb
-                      exact Or.inl ((mem_dedupStr b _).mpr (List.mem_flatMap.mpr ⟨m, hm, hb⟩))
-                    have hICov : ∀ m ∈ rel, ∀ v ∈ normIntVars m,
-                        (∃ reps, (v, reps) ∈ iVars) ∨ (({} : PartialEnv).lookupInt v).isSome = true := by
-                      intro m hm v hv
-                      refine Or.inl ⟨cellReps (normsThresh rel v),
-                        List.mem_map.mpr ⟨v, (mem_dedupStr v _).mpr (List.mem_flatMap.mpr ⟨m, hm, hv⟩), rfl⟩⟩
-                    have hDom : ∀ v reps, (v, reps) ∈ iVars → env.ints v ∈ reps := by
-                      intro v reps hMem
-                      rcases List.mem_map.mp hMem with ⟨v', _, hEq⟩
-                      injection hEq with hVeq hReq
-                      subst hVeq; subst hReq
-                      exact snapInt_mem_cellReps (normsThresh rel v') (env0.ints v') (isStrictlySorted_sortUnique _)
-                    have hFalse := searchPair_none_sound d n1 n2 defeaters rel hn1Rel hn2Rel hDefRel
-                      {} bVars iVars hSP env (extends_empty env) hBCov hICov hDom
-                    have hT1 : isTriggered n1 d env = true := by
-                      have hS := evalNorm_snapEnvFor rel n1 hn1Rel d env0
-                      simpa [isTriggered, env, hS] using hTrig1
-                    have hT2 : isTriggered n2 d env = true := by
-                      have hS := evalNorm_snapEnvFor rel n2 hn2Rel d env0
-                      simpa [isTriggered, env, hS] using hTrig2
-                    have hNoDef : defeaters.any (fun m => isTriggered m d env) = false := by
-                      cases hAny : defeaters.any (fun m => isTriggered m d env) with
-                      | false => rfl
-                      | true =>
-                          rw [List.any_eq_true] at hAny
-                          rcases hAny with ⟨m, hmDef, hmTrig⟩
-                          have hmRel := hDefRel m hmDef
-                          have hS := evalNorm_snapEnvFor rel m hmRel d env0
-                          have hmTrig0 : isTriggered m d env0 = true := by
-                            simpa [isTriggered, env, hS] using hmTrig
-                          rw [List.mem_filter] at hmDef
-                          rcases hmDef with ⟨hmEff, hmIsDef⟩
-                          have hmCorp : m ∈ corpus := (List.mem_filter.mp hmEff).1
-                          have hmInT : m ∈ triggeredNorms corpus d env0 :=
-                            List.mem_filter.mpr ⟨hmCorp, hmTrig0⟩
-                          rw [Bool.or_eq_true] at hmIsDef
-                          rcases hmIsDef with hD1 | hD2
-                          · have hAny1 : (triggeredNorms corpus d env0).any (fun other => isDefeatedBy d n1 other) = true :=
-                              List.any_eq_true.mpr ⟨m, hmInT, hD1⟩
-                            simp [hAny1] at hn1NotDef
-                          · have hAny2 : (triggeredNorms corpus d env0).any (fun other => isDefeatedBy d n2 other) = true :=
-                              List.any_eq_true.mpr ⟨m, hmInT, hD2⟩
-                            simp [hAny2] at hn2NotDef
-                    simp [hT1, hT2, hNoDef] at hFalse
-          · simp [hOrd] at hCheck
+      cases hCyc : checkCycleDefeat eff d with
+      | some res => simp [eff, hFind, hCyc] at hCons
+      | none =>
+          have hCycEmpty : findPriorityCycleAt corpus d env0 = [] := checkCycleDefeat_none_sound corpus d hCyc env0
+          unfold findConflictsAt
+          rw [hCycEmpty, List.append_nil]
+          cases hConf : findPairConflictsAt corpus d env0 with
+          | nil => rfl
+          | cons c cs =>
+              have hMemC : c ∈ findPairConflictsAt corpus d env0 := by simp [hConf]
+              unfold findPairConflictsAt at hMemC
+              rw [List.mem_flatMap] at hMemC
+              rcases hMemC with ⟨n1, hn1Win, hc2⟩
+              rw [List.mem_filterMap] at hc2
+              rcases hc2 with ⟨n2, hn2Win, hCheck⟩
+              unfold winningNorms at hn1Win hn2Win
+              rw [List.mem_filter] at hn1Win hn2Win
+              rcases hn1Win with ⟨hn1Trig, hn1NotDef⟩
+              rcases hn2Win with ⟨hn2Trig, hn2NotDef⟩
+              have hn1Trig' := hn1Trig
+              have hn2Trig' := hn2Trig
+              unfold triggeredNorms at hn1Trig hn2Trig
+              rw [List.mem_filter] at hn1Trig hn2Trig
+              rcases hn1Trig with ⟨hn1Corp, hTrig1⟩
+              rcases hn2Trig with ⟨hn2Corp, hTrig2⟩
+              have hEff1 : isActEffectiveOn n1.actMeta d = true := isTriggered_implies_effective n1 d env0 hTrig1
+              have hEff2 : isActEffectiveOn n2.actMeta d = true := isTriggered_implies_effective n2 d env0 hTrig2
+              have hn1Eff : n1 ∈ eff := List.mem_filter.mpr ⟨hn1Corp, hEff1⟩
+              have hn2Eff : n2 ∈ eff := List.mem_filter.mpr ⟨hn2Corp, hEff2⟩
+              unfold checkPairConflict at hCheck
+              by_cases hOrd : (decide (n1.normId < n2.normId) || (n1.normId == n2.normId)) = true
+              · simp only [hOrd, ↓reduceIte] at hCheck
+                cases hEffConf : effectsConflict n1.effect n2.effect with
+                | none => simp [hEffConf] at hCheck
+                | some k =>
+                    have hNotDef12 : isDefeatedBy d n1 n2 = false := by
+                      cases hB : isDefeatedBy d n1 n2
+                      · rfl
+                      · have hAny : (triggeredNorms corpus d env0).any (fun other => isDefeatedBy d n1 other) = true :=
+                          List.any_eq_true.mpr ⟨n2, hn2Trig', hB⟩
+                        simp [hAny] at hn1NotDef
+                    have hNotDef21 : isDefeatedBy d n2 n1 = false := by
+                      cases hB : isDefeatedBy d n2 n1
+                      · rfl
+                      · have hAny : (triggeredNorms corpus d env0).any (fun other => isDefeatedBy d n2 other) = true :=
+                          List.any_eq_true.mpr ⟨n1, hn1Trig', hB⟩
+                        simp [hAny] at hn2NotDef
+                    have hRowNone := findSome_none_of_mem eff _ hFind n1 hn1Eff
+                    have hPairNone := findSome_none_of_mem eff _ hRowNone n2 hn2Eff
+                    unfold checkPairWithDefeaters at hPairNone
+                    simp only [hOrd, ↓reduceIte, hEffConf, hNotDef12, hNotDef21, Bool.or_self, Bool.false_eq_true] at hPairNone
+                    let defeaters := eff.filter (fun m => isDefeatedBy d n1 m || isDefeatedBy d n2 m)
+                    let rel := n1 :: n2 :: defeaters
+                    let bVars := dedupStr (rel.flatMap normBoolVars)
+                    let iVars := (dedupStr (rel.flatMap normIntVars)).map (fun v => (v, cellReps (normsThresh rel v)))
+                    have hPairNone' :
+                        (match searchPair d n1 n2 defeaters {} bVars iVars with
+                         | none => none
+                         | some wit => some (wit, VerifiedConflict.mk n1.normId n2.normId k (conflictDetail k))) = none :=
+                      hPairNone
+                    cases hSP : searchPair d n1 n2 defeaters {} bVars iVars with
+                    | some wit => simp [hSP] at hPairNone'
+                    | none =>
+                        let env := snapEnvFor rel env0
+                        have hn1Rel : n1 ∈ rel := List.mem_cons_self
+                        have hn2Rel : n2 ∈ rel := List.mem_cons_of_mem n1 List.mem_cons_self
+                        have hDefRel : ∀ m ∈ defeaters, m ∈ rel :=
+                          fun m hm => List.mem_cons_of_mem n1 (List.mem_cons_of_mem n2 hm)
+                        have hBCov : ∀ m ∈ rel, ∀ b ∈ normBoolVars m,
+                            b ∈ bVars ∨ (({} : PartialEnv).lookupBool b).isSome = true := by
+                          intro m hm b hb
+                          exact Or.inl ((mem_dedupStr b _).mpr (List.mem_flatMap.mpr ⟨m, hm, hb⟩))
+                        have hICov : ∀ m ∈ rel, ∀ v ∈ normIntVars m,
+                            (∃ reps, (v, reps) ∈ iVars) ∨ (({} : PartialEnv).lookupInt v).isSome = true := by
+                          intro m hm v hv
+                          refine Or.inl ⟨cellReps (normsThresh rel v),
+                            List.mem_map.mpr ⟨v, (mem_dedupStr v _).mpr (List.mem_flatMap.mpr ⟨m, hm, hv⟩), rfl⟩⟩
+                        have hDom : ∀ v reps, (v, reps) ∈ iVars → env.ints v ∈ reps := by
+                          intro v reps hMem
+                          rcases List.mem_map.mp hMem with ⟨v', _, hEq⟩
+                          injection hEq with hVeq hReq
+                          subst hVeq; subst hReq
+                          exact snapInt_mem_cellReps (normsThresh rel v') (env0.ints v') (isStrictlySorted_sortUnique _)
+                        have hFalse := searchPair_none_sound d n1 n2 defeaters rel hn1Rel hn2Rel hDefRel
+                          {} bVars iVars hSP env (extends_empty env) hBCov hICov hDom
+                        have hT1 : isTriggered n1 d env = true := by
+                          have hS := evalNorm_snapEnvFor rel n1 hn1Rel d env0
+                          simpa [isTriggered, env, hS] using hTrig1
+                        have hT2 : isTriggered n2 d env = true := by
+                          have hS := evalNorm_snapEnvFor rel n2 hn2Rel d env0
+                          simpa [isTriggered, env, hS] using hTrig2
+                        have hNoDef : defeaters.any (fun m => isTriggered m d env) = false := by
+                          cases hAny : defeaters.any (fun m => isTriggered m d env) with
+                          | false => rfl
+                          | true =>
+                              rw [List.any_eq_true] at hAny
+                              rcases hAny with ⟨m, hmDef, hmTrig⟩
+                              have hmRel := hDefRel m hmDef
+                              have hS := evalNorm_snapEnvFor rel m hmRel d env0
+                              have hmTrig0 : isTriggered m d env0 = true := by
+                                simpa [isTriggered, env, hS] using hmTrig
+                              rw [List.mem_filter] at hmDef
+                              rcases hmDef with ⟨hmEff, hmIsDef⟩
+                              have hmCorp : m ∈ corpus := (List.mem_filter.mp hmEff).1
+                              have hmInT : m ∈ triggeredNorms corpus d env0 :=
+                                List.mem_filter.mpr ⟨hmCorp, hmTrig0⟩
+                              rw [Bool.or_eq_true] at hmIsDef
+                              rcases hmIsDef with hD1 | hD2
+                              · have hAny1 : (triggeredNorms corpus d env0).any (fun other => isDefeatedBy d n1 other) = true :=
+                                  List.any_eq_true.mpr ⟨m, hmInT, hD1⟩
+                                simp [hAny1] at hn1NotDef
+                              · have hAny2 : (triggeredNorms corpus d env0).any (fun other => isDefeatedBy d n2 other) = true :=
+                                  List.any_eq_true.mpr ⟨m, hmInT, hD2⟩
+                                simp [hAny2] at hn2NotDef
+                        simp [hT1, hT2, hNoDef] at hFalse
+              · simp [hOrd] at hCheck
 
 theorem proveCorpusConsistent_witness_refutes
     (corpus : List LegalNorm) (d : ValidDate) (wit : PartialEnv) (c : VerifiedConflict)
@@ -1287,7 +1667,44 @@ theorem proveCorpusConsistent_witness_refutes
   dsimp only at hConf
   let eff := corpus.filter (fun n => isActEffectiveOn n.actMeta d)
   cases hFind : eff.findSome? (fun n1 => eff.findSome? (fun n2 => checkPairWithDefeaters eff d n1 n2)) with
-  | none => simp [eff, hFind] at hConf
+  | none =>
+      rw [hFind] at hConf
+      dsimp only at hConf
+      cases hCyc : checkCycleDefeat eff d with
+      | none => rw [hCyc] at hConf; contradiction
+      | some res =>
+          rw [hCyc] at hConf
+          rcases res with ⟨w', c'⟩
+          injection hConf with hw hc
+          subst w'; subst c'
+          unfold checkCycleDefeat at hCyc
+          dsimp only at hCyc
+          by_cases hCore : (defeatCore d eff.length eff).isEmpty = true
+          · rw [hCore] at hCyc; simp at hCyc
+          · have hCoreF : (defeatCore d eff.length eff).isEmpty = false := Bool.eq_false_iff.mpr hCore
+            rw [hCoreF] at hCyc
+            simp only [Bool.false_eq_true, ↓reduceIte] at hCyc
+            let bVars := dedupStr (eff.flatMap normBoolVars)
+            let iVars := (dedupStr (eff.flatMap normIntVars)).map (fun v => (v, cellReps (normsThresh eff v)))
+            have hCyc' : (match searchCycle eff d {} bVars iVars with
+              | none => none
+              | some wit =>
+                  let nid := match (triggeredNorms eff d wit.toFactEnv).head? with
+                    | some n => n.normId | none => ""
+                  some (wit, (⟨nid, nid, .priorityCycle, conflictDetail .priorityCycle⟩ : VerifiedConflict))) = some (wit, c) := hCyc
+            cases hSC : searchCycle eff d {} bVars iVars with
+            | none => rw [hSC] at hCyc'; contradiction
+            | some w2 =>
+                rw [hSC] at hCyc'
+                simp only [Option.some.injEq, Prod.mk.injEq] at hCyc'
+                have hW2 : w2 = wit := hCyc'.1
+                subst hW2
+                have ⟨hTrigEff, hWinsEff⟩ := searchCycle_some_sound eff d {} w2 bVars iVars hSC
+                have hTrigCorp : (triggeredNorms corpus d w2.toFactEnv).isEmpty = false := by
+                  simpa [eff, triggeredNorms_eff_eq] using hTrigEff
+                have hWinsCorp : winningNorms corpus d w2.toFactEnv = [] := by
+                  simpa [eff, winningNorms_eff_eq] using List.isEmpty_iff.mp hWinsEff
+                exact priorityCycle_refutes_consistency corpus d w2.toFactEnv hTrigCorp hWinsCorp
   | some res =>
       simp only [eff, hFind] at hConf
       rcases res with ⟨w', c'⟩
@@ -1297,7 +1714,7 @@ theorem proveCorpusConsistent_witness_refutes
       rcases findSome_some_exists eff _ (wit, c) hFind with ⟨n1, hn1Eff, hRow⟩
       rcases findSome_some_exists eff _ (wit, c) hRow with ⟨n2, hn2Eff, hPair⟩
       unfold checkPairWithDefeaters at hPair
-      by_cases hOrd : n1.normId < n2.normId
+      by_cases hOrd : (decide (n1.normId < n2.normId) || (n1.normId == n2.normId)) = true
       · simp only [hOrd, ↓reduceIte] at hPair
         cases hEffC : effectsConflict n1.effect n2.effect with
         | none => simp [hEffC] at hPair
@@ -1360,14 +1777,17 @@ theorem proveCorpusConsistent_witness_refutes
                         have hAnyDef : defeaters.any (fun k => isTriggered k d wit.toFactEnv) = true :=
                           List.any_eq_true.mpr ⟨m, hmDef, hmFilt.2⟩
                         simp [hAnyDef] at hNoDef
-                  have hMemFind : VerifiedConflict.mk n1.normId n2.normId k (conflictDetail k) ∈
-                      findConflictsAt corpus d wit.toFactEnv := by
-                    unfold findConflictsAt
+                  have hMemPair : VerifiedConflict.mk n1.normId n2.normId k (conflictDetail k) ∈
+                      findPairConflictsAt corpus d wit.toFactEnv := by
+                    unfold findPairConflictsAt
                     rw [List.mem_flatMap]
                     refine ⟨n1, hn1Win, ?_⟩
                     rw [List.mem_filterMap]
                     refine ⟨n2, hn2Win, ?_⟩
                     simp [checkPairConflict, hOrd, hEffC]
+                  have hMemFind : VerifiedConflict.mk n1.normId n2.normId k (conflictDetail k) ∈
+                      findConflictsAt corpus d wit.toFactEnv :=
+                    List.mem_append.mpr (Or.inl hMemPair)
                   intro hCons
                   have hEmpty := hCons wit.toFactEnv
                   simp [hEmpty] at hMemFind

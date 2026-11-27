@@ -62,7 +62,7 @@ def check_axioms_and_mutations() -> tuple[dict, dict]:
     ]
     sorry_cnt = sum(1 for ln in thms if "sorryAx" in ln)
     rb_cnt = sum(1 for ln in thms if "Lean.ofReduceBool" in ln)
-    if len(thms) != 126 or sorry_cnt != 0 or rb_cnt != 0:
+    if len(thms) != 132 or sorry_cnt != 0 or rb_cnt != 0:
         raise AssertionError(f"Unexpected axiom audit: thms={len(thms)}, sorry={sorry_cnt}, rb={rb_cnt}")
 
     mut_path = os.path.join(RESULTS_DIR, "v20_mutation_report.json")
@@ -95,8 +95,14 @@ def check_benchmarks_and_cli() -> dict:
     sozd = json.load(open(os.path.join(RESULTS_DIR, "v12_sozd_benchmark.json"), "r", encoding="utf-8"))
 
     assert pp761["regions_count"] == 89, pp761["regions_count"]
+    assert pp761["raw_json_naive_50_broken_regions"] == 0, pp761["raw_json_naive_50_broken_regions"]
     assert pp761["naive_50_reform_broken_regions"] == 84, pp761["naive_50_reform_broken_regions"]
     assert pp761["sharp_bound_monotone_regions"] == 89, pp761["sharp_bound_monotone_regions"]
+
+    exp2 = json.load(open(os.path.join(RESULTS_DIR, "exp2_diff_results.json"), "r", encoding="utf-8"))
+    assert exp2["total_profiles"] == 52000, exp2["total_profiles"]
+    assert exp2["unknown_cmd_count"] == 0, exp2["unknown_cmd_count"]
+    assert exp2["mismatch_count"] == 0, exp2["mismatch_count"]
 
     assert sozd["corpora_count"] == 16, sozd["corpora_count"]
     assert sozd["total_norms"] == 40, sozd["total_norms"]
@@ -130,12 +136,19 @@ def check_benchmarks_and_cli() -> dict:
     return {
         "pp761_89": {
             "total": pp761["regions_count"],
+            "raw_baseline_broken": pp761["raw_json_naive_50_broken_regions"],
             "naive50_broken": pp761["naive_50_reform_broken_regions"],
             "sharp_monotone": pp761["sharp_bound_monotone_regions"],
             "emtr_min_pct": pp761["min_marginal_pct_near_pm"],
             "emtr_max_pct": pp761["max_marginal_pct_near_pm"],
             "max_quadratic_bonus_rub": pp761["max_quadratic_bonus_rub"],
             "by_district": by_district,
+        },
+        "exp2_oracle": {
+            "total_profiles": exp2["total_profiles"],
+            "unknown_cmd_count": exp2["unknown_cmd_count"],
+            "mismatch_count": exp2["mismatch_count"],
+            "ndfl_zero_month_carry_cases": exp2.get("ndfl_zero_month_carry_cases", 0),
         },
         "sozd_16": {
             "corpora": sozd["corpora_count"],
@@ -157,7 +170,7 @@ def main() -> int:
     ax_info, mut_info = check_axioms_and_mutations()
     bench_info = check_benchmarks_and_cli()
     out = {
-        "version": "2.0.0",
+        "version": "2.0.1",
         "latex": tex_info,
         "axioms": ax_info,
         "mutations": mut_info,

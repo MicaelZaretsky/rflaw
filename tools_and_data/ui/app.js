@@ -745,7 +745,7 @@ function renderSocial(d) {
       ? '<span><b>EMTR тройной (текущий +1 000 ₽):</b> ' + Math.round(((1000 - jt.plus_1k_cur_delta_rub) / 1000) * 100) + '%</span>'
         + '<span><b>EMTR реформы:</b> ' + Math.round(((1000 - jt.plus_1k_seam_delta_rub) / 1000) * 100) + '%</span>'
         + '<span><b>Гарантия (joint_work_incentive_floor):</b> ≥' + Math.round(jt.work_incentive_floor_pct) + '%</span>'
-        + '<span><b>Точная ПП № 761 (K=Y/ПМ):</b> ' + (2 * (jt.mdd_pct || 22)) + '% у ПМ · 84/89 ломаются при 50% taper → 89/89 по точной границе</span>'
+        + '<span><b>Точная ПП № 761 (K=Y/ПМ):</b> ' + (2 * (jt.mdd_pct || 22)) + '% у ПМ · стресс-тест 84/89 (базовая таблица 0/89) → 89/89 по достаточной границе</span>'
       : '<span><b>EMTR (+1 000 ₽ по ПП № 2330):</b> ' + emtrCurPct + '%</span>'
         + '<span><b>EMTR (бесшовный):</b> ' + emtrSeamPct + '%</span>'
         + '<span><b>Условие монотонности:</b> taperBps ≤ 10000 (' + (taperBps <= 10000 ? 'выполнено' : 'нарушено') + ')</span>')
@@ -1296,8 +1296,8 @@ function renderMathView() {
     + '<div class="math-feat-desc">Квантификация по всей будущей оси времени: находит отложенные ухудшения вроде 2027-01-01 уже сегодня.</div></div>'
     + '<div class="math-feat-card" onclick="openMathModule(\'Social.HousingSubsidy761\',\'jointExact761_monotone_sharp_bound\')">'
     + '<div class="math-feat-tag">Прорыв v2.0 · Точная ПП № 761 K = Y/ПМ</div>'
-    + '<div class="math-feat-formula">ΔOwnShare ≤ 2·МДД·ΔY | 84/89 сломаны → 89/89 OK</div>'
-    + '<div class="math-feat-desc">Квадратичная формула удваивает скрытую ставку до 44%; точная граница возвращает монотонность 89/89.</div></div>'
+    + '<div class="math-feat-formula">ΔOwnShare ≤ 2·МДД·ΔY | стресс-тест 84/89 (raw 0/89) → 89/89 OK</div>'
+    + '<div class="math-feat-desc">Квадратичная формула удваивает скрытую ставку до 44%; достаточная граница (→) возвращает неубывание 89/89.</div></div>'
     + '<div class="math-feat-card" onclick="openMathModule(\'Blanket.CrossGraph\',\'dangling_in_cascadeAffected\')">'
     + '<div class="math-feat-tag">Прорыв v2.0 · Межотраслевые бланкеты СОЗД-16</div>'
     + '<div class="math-feat-formula">danglingEdge u v → cascadeAffected u (CrossGraph)</div>'
@@ -1535,7 +1535,7 @@ function calcShieldDemo(p) {
   const miny = (p.minyust || 'NONE').trim();
   const kind = p.act_kind || 'ФОИВ';
   const reg = p.act_regime || 'ОБЩИЙ_5ФЗ';
-  let minLegal = _addDaysIso(pub, 10);
+  let minLegal = _addDaysIso(pub, 11);
   if (reg === 'НАЛОГ_ГОД') {
     const yr = +pub.slice(0, 4) || 2025;
     minLegal = _addDaysIso(pub, 31) > (yr + 1) + '-01-01' ? _addDaysIso(pub, 31) : (yr + 1) + '-01-01';

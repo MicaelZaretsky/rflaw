@@ -537,7 +537,7 @@ def audit_v10_artifacts() -> bool:
 
 
 def audit_v20_artifacts() -> bool:
-    print("Auditing v2.0.0 breakthrough artifacts...")
+    print("Auditing v2.0.1 breakthrough & audit-hardened artifacts...")
     ok = True
 
     build_log = RES_DIR / "lake_v20_build.log"
@@ -557,11 +557,23 @@ def audit_v20_artifacts() -> bool:
             ln for ln in atxt.splitlines()
             if "depends on axioms:" in ln or "does not depend on any axioms" in ln
         ]
-        if len(thm_lines) != 126 or "sorryAx" in atxt or "Lean.ofReduceBool" in atxt:
+        if len(thm_lines) != 132 or "sorryAx" in atxt or "Lean.ofReduceBool" in atxt:
             print(f"  FAIL: axioms_v20_audit.log count={len(thm_lines)}, sorry={'sorryAx' in atxt}, rb={'Lean.ofReduceBool' in atxt}")
             ok = False
         else:
-            print("  OK: axioms_v20_audit.log (126 theorems, 0 sorryAx, 0 ofReduceBool)")
+            print("  OK: axioms_v20_audit.log (132 theorems, 0 sorryAx, 0 ofReduceBool)")
+
+    exp2_file = RES_DIR / "exp2_diff_results.json"
+    if not exp2_file.exists():
+        print("  FAIL: exp2_diff_results.json missing")
+        ok = False
+    else:
+        e2 = json.loads(exp2_file.read_text(encoding="utf-8"))
+        if not (e2.get("total_profiles") == 52000 and e2.get("unknown_cmd_count") == 0 and e2.get("mismatch_count") == 0):
+            print(f"  FAIL: exp2_diff_results.json -> total={e2.get('total_profiles')}, unk={e2.get('unknown_cmd_count')}, mis={e2.get('mismatch_count')}")
+            ok = False
+        else:
+            print(f"  OK: exp2_diff_results.json (52000/52000 profiles, 0 unknown, 0 mismatches, ndfl_carry={e2.get('ndfl_zero_month_carry_cases', 0)})")
 
     mut20_file = RES_DIR / "v20_mutation_report.json"
     if not mut20_file.exists():

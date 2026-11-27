@@ -28,6 +28,9 @@ theorem right_le_maxDate (a b : ValidDate) : b.toYMD ≤ (maxDate a b).toYMD := 
   · exact Nat.le_refl _
   · omega
 
+def isWindow247 (d : ValidDate) : Bool :=
+  d.day == 1 && (d.month == 3 || d.month == 9)
+
 /-- Ближайшее регуляторное окно по ч. 1 ст. 3 247-ФЗ (1 марта или 1 сентября). -/
 def nearestWindow247 (minDate : ValidDate) : ValidDate :=
   let w1 := mkMonthDay1 minDate.year 3 (by decide) (by decide)
@@ -35,6 +38,13 @@ def nearestWindow247 (minDate : ValidDate) : ValidDate :=
   if minDate.toYMD ≤ w1.toYMD then w1
   else if minDate.toYMD ≤ w2.toYMD then w2
   else mkMonthDay1 (minDate.year + 1) 3 (by decide) (by decide)
+
+theorem isWindow247_nearestWindow247 (d : ValidDate) : isWindow247 (nearestWindow247 d) = true := by
+  unfold nearestWindow247
+  dsimp only
+  split
+  · rfl
+  · split <;> rfl
 
 theorem le_nearestWindow247 (d : ValidDate) : d.toYMD ≤ (nearestWindow247 d).toYMD := by
   have hm2 := d.hMonthHigh
@@ -77,7 +87,7 @@ inductive EntryRegime where
   (2) 1-е число очередного налогового периода на или после этой даты (`periodStartOnOrAfter`).
 -/
 def minLegalEntry (pub : ValidDate) : EntryRegime → ValidDate
-  | .generalFz5 => addDays pub 10
+  | .generalFz5 => addDays pub 11
   | .taxWorseningArt5 p => periodStartOnOrAfter p (nextDay (addOneMonth pub))
   | .taxImprovingRetro => pub
   | .mandatoryReq247 => nearestWindow247 (addDays pub 90)
@@ -86,7 +96,7 @@ def minLegalEntry (pub : ValidDate) : EntryRegime → ValidDate
 theorem le_minLegalEntry (pub : ValidDate) (reg : EntryRegime) :
     pub.toYMD ≤ (minLegalEntry pub reg).toYMD := by
   cases reg with
-  | generalFz5 => exact toYMD_le_addDays pub 10
+  | generalFz5 => exact toYMD_le_addDays pub 11
   | taxWorseningArt5 p =>
       have h1 := toYMD_lt_addOneMonth pub
       have h2 := toYMD_lt_nextDay (addOneMonth pub)
@@ -123,7 +133,7 @@ def effectiveFromOfPub (a : ActMetadata) (pub : ValidDate) : ValidDate :=
   match a.regime with
   | .generalFz5 =>
       match a.declaredEffective with
-      | none => addDays pub 10
+      | none => minLegalEntry pub .generalFz5
       | some dec => maxDate pub dec
   | .taxWorseningArt5 p =>
       let floor := minLegalEntry pub (.taxWorseningArt5 p)
@@ -135,7 +145,9 @@ def effectiveFromOfPub (a : ActMetadata) (pub : ValidDate) : ValidDate :=
       let floor := if a.emergencyEx247 then pub else minLegalEntry pub .mandatoryReq247
       match a.declaredEffective with
       | none => floor
-      | some dec => maxDate floor dec
+      | some dec =>
+          if a.emergencyEx247 then maxDate floor dec
+          else nearestWindow247 (maxDate floor dec)
   | .criminalMitigatingArt10 =>
       match a.declaredEffective with
       | none => pub
@@ -168,7 +180,7 @@ theorem pub_le_effectiveFrom (a : ActMetadata) (pub eff : ValidDate)
       | generalFz5 =>
           dsimp only
           cases a.declaredEffective with
-          | none => exact toYMD_le_addDays pub 10
+          | none => exact toYMD_le_addDays pub 11
           | some dec => exact left_le_maxDate pub dec
       | taxWorseningArt5 p =>
           dsimp only
@@ -184,7 +196,9 @@ theorem pub_le_effectiveFrom (a : ActMetadata) (pub eff : ValidDate)
             exact le_minLegalEntry pub .mandatoryReq247
           · rename_i dec
             simp only [Bool.false_eq_true, ↓reduceIte]
-            exact Nat.le_trans (le_minLegalEntry pub .mandatoryReq247) (left_le_maxDate _ dec)
+            exact Nat.le_trans
+              (Nat.le_trans (le_minLegalEntry pub .mandatoryReq247) (left_le_maxDate _ dec))
+              (le_nearestWindow247 _)
           · simp only [↓reduceIte]
             exact Nat.le_refl _
           · rename_i dec
@@ -216,7 +230,8 @@ def violatesEntryFloor (a : ActMetadata) : Bool :=
         | .generalFz5, some dec => dec.toYMD < pub.toYMD
         | .taxWorseningArt5 p, some dec => dec.toYMD < (minLegalEntry pub (.taxWorseningArt5 p)).toYMD
         | .mandatoryReq247, some dec =>
-            (!a.emergencyEx247) && (dec.toYMD < (minLegalEntry pub .mandatoryReq247).toYMD)
+            (!a.emergencyEx247) &&
+              (dec.toYMD < (minLegalEntry pub .mandatoryReq247).toYMD || !(isWindow247 dec))
         | _, _ => false
 
 theorem notEffectiveBeforePublication (a : ActMetadata) (pub d : ValidDate)
@@ -299,9 +314,34 @@ theorem mandatory247OnlyAfterWindow (a : ActMetadata) (pub d : ValidDate)
             simp only [effectiveFromOfPub, hReg, hNoEx, Bool.false_eq_true, ↓reduceIte]
             cases a.declaredEffective with
             | none => exact Nat.le_refl _
-            | some dec => exact left_le_maxDate _ dec
+            | some dec => exact Nat.le_trans (left_le_maxDate _ dec) (le_nearestWindow247 _)
       have hNot : ¬ (eff.toYMD ≤ d.toYMD) := by omega
       simp [hNot]
+
+/-- Ч. 1 ст. 3 № 247-ФЗ: без чрезвычайного исключения реальная дата вступления обязательных
+    требований всегда попадает в регуляторное окно (1 марта или 1 сентября). -/
+theorem mandatory247_effectiveIsWindow (a : ActMetadata) (eff : ValidDate)
+    (hReg : a.regime = .mandatoryReq247)
+    (hNoEx : a.emergencyEx247 = false)
+    (hEff : effectiveFrom? a = some eff) :
+    isWindow247 eff = true := by
+  unfold effectiveFrom? at hEff
+  cases hPub : a.publishedDate with
+  | none => simp [hPub] at hEff
+  | some pub =>
+      rw [hPub] at hEff
+      dsimp only at hEff
+      by_cases h1 : (a.kind == .foivOrder && a.minyustRegNo.isNone) = true
+      · simp [h1] at hEff
+      · by_cases h2 : (a.kind == .internationalTreaty && a.blockedByKsArt79) = true
+        · simp [h1, h2] at hEff
+        · simp [h1, h2] at hEff
+          subst hEff
+          unfold effectiveFromOfPub
+          simp only [hReg, hNoEx, Bool.false_eq_true, ↓reduceIte]
+          cases a.declaredEffective with
+          | none => exact isWindow247_nearestWindow247 (addDays pub 90)
+          | some dec => exact isWindow247_nearestWindow247 _
 
 /-- Структурированное сравнение санкций по ст. 10 УК РФ (обратная сила смягчающего закона). -/
 inductive SanctionKind where
